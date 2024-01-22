@@ -1,0 +1,21 @@
+{
+    "script": {
+        "publisher": "Insight",
+        "name": "American Greetings - Imaging LTI",
+        "version": "1.1",
+        "folders": {
+            "assets": ".\\assets",
+            "bin": ".\\bin",
+            "configs": ".\\configs",
+            "modules": ".\\modules"
+        }
+    },
+    "environment": {
+        "path": "$env:USERPROFILE\\Downloads\\Temp",
+        "user": "[System.Security.Principal.WindowsIdentity]::GetCurrent()"
+    },
+    "logging": {
+        "path": "C:\\AG\\MECM\\Logs\\Imaging LTI",
+        "filename": "Testing.log"
+    }
+}

@@ -1,0 +1,9 @@
+{
+    "configuration": {
+        "tsinteractionwhendebugging": true
+    },
+    "customvariables": {
+        "AG_DeviceType": "Get-MECM_DeviceType",
+        "AG_DeviceIsVirtual": "Get-MECM_DeviceIsVirtual"
+    }
+}

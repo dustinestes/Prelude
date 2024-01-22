@@ -1,0 +1,47 @@
+{
+    "globalproperties": {
+        "padding": 10
+    },
+
+    "text": {
+        "Description": "Configures the introduction field.",
+        "properties": {
+            "size": "365,12"
+        }
+    },
+
+    "divider": {
+        "Description": "Configures the horizontal divider.",
+        "properties": {
+            "size": "365,1"
+        }
+    },
+
+    "1/4": {
+        "Description": "This configures the element to fit 1/4 of the form field.",
+        "properties": {
+            "size": "76.25,15"
+        }
+    },
+
+    "2/4": {
+        "Description": "This configures the element to fit 2/4 of the form field. Otherwise known as 1/2 or half the width.",
+        "properties": {
+            "size": "172.5,15"
+        }
+    },
+
+    "3/4": {
+        "Description": "This configures the element to fit 3/4 of the form field.",
+        "properties": {
+            "size": "268.75,15"
+        }
+    },
+
+    "4/4": {
+        "Description": "This configures the element to fit 4/4 of the form field. Otherwise known as 1/1 or the whole width.",
+        "properties": {
+            "size": "365,15"
+        }
+    }
+}

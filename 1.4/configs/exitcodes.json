@@ -1,0 +1,159 @@
+{
+    "config": {
+        "severity": {
+            "0": "Informational",
+            "1": "Warning",
+            "2": "Error"
+        },
+        "terminating": {
+            "0": "False",
+            "1": "True"
+        }
+    },
+
+
+
+    "#": {
+        "severity": "0",
+        "message": "Value",
+        "detailed": "Value",
+        "terminating": "1"
+    },
+
+
+    "0": {
+        "severity": "0",
+        "message": "Script execution completed successfully",
+        "terminating": "0"
+    },
+
+
+    "1001": {
+        "severity": "0",
+        "message": "User quit the script",
+        "terminating": "1"
+    },
+
+
+    "1101": {
+        "severity": "2",
+        "message": "Failed to start the transcript logging",
+        "terminating": "1"
+    },
+
+
+    "1200": {
+        "severity": "2",
+        "message": "Unknown error occurred during Import Content Steps",
+        "terminating": "1"
+    },
+    "1201": {
+        "severity": "2",
+        "message": "Failed to Import PowerShell Module",
+        "terminating": "1"
+    },
+    "1202": {
+        "severity": "2",
+        "message": "Failed to Import JSON Config File",
+        "terminating": "1"
+    },
+    "1203": {
+        "severity": "2",
+        "message": "Failed to Import Field Source File",
+        "terminating": "1"
+    },
+
+
+    "1300": {
+        "severity": "2",
+        "message": "Unknown error occurred during MECM Task Sequence Environment Steps",
+        "terminating": "1"
+    },
+    "1301": {
+        "severity": "2",
+        "message": "Failed to confirm Task Sequence Environment",
+        "terminating": "1"
+    },
+    "1302": {
+        "severity": "2",
+        "message": "Failed to create TSEnvironment COM Object",
+        "terminating": "1"
+    },
+    "1303": {
+        "severity": "2",
+        "message": "Failed to stop TSProgressUI window",
+        "terminating": "1"
+    },
+    "1304": {
+        "severity": "2",
+        "message": "Failed to Confirm TSEnvironment COM Object Exists",
+        "terminating": "1"
+    },
+    "1305": {
+        "severity": "2",
+        "message": "Failed to get the value from the Specified Task Sequence Environment Variable",
+        "terminating": "1"
+    },
+    "1306": {
+        "severity": "2",
+        "message": "Failed to set the value on the Specified Task Sequence Environment Variable",
+        "terminating": "1"
+    },
+    "1307": {
+        "severity": "2",
+        "message": "Failed to perform the Set Task Sequence Variables steps",
+        "terminating": "1"
+    },
+    "1308": {
+        "severity": "2",
+        "message": "An invalid value was found in the MECM Enabled field",
+        "terminating": "1"
+    },
+    "1309": {
+        "severity": "2",
+        "message": "A value was not found in the TS Variable Name field",
+        "terminating": "1"
+    },
+    "1310": {
+        "severity": "2",
+        "message": "An invalid value was found in the MECM TSVariableName field",
+        "terminating": "1"
+    },
+    "1311": {
+        "severity": "2",
+        "message": "An unknown error occurred during MECM Set Task Sequence Environment Variable steps",
+        "terminating": "1"
+    },
+    "1312": {
+        "severity": "2",
+        "message": "Unknown error occurred while trying to set the MECM Custom Variables",
+        "terminating": "1"
+    },
+    "1313": {
+        "severity": "2",
+        "message": "Failed to set the MECM Custom Variable",
+        "terminating": "1"
+    },
+
+
+    "1400": {
+        "severity": "2",
+        "message": "Unknown error occurred during Field event creation",
+        "terminating": "1"
+    },
+    "1401": {
+        "severity": "2",
+        "message": "Failed to find the defined function within the events.psm1 module file",
+        "terminating": "1"
+    },
+    "1402": {
+        "severity": "2",
+        "message": "Failed to update the control when the event was triggered",
+        "terminating": "1"
+    },
+    "1403": {
+        "severity": "2",
+        "message": "Failed to run the event when the form was shown (Invoke-ag_Event_FormShown)",
+        "terminating": "1"
+    }
+}

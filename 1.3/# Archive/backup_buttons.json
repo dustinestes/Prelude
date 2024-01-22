@@ -1,0 +1,48 @@
+{
+    "Button_OK": {
+        "type": "System.Windows.Forms.Button",
+        "properties": {
+            "name": "Button_OK",
+            "dialogresult": "OK",
+            "enabled": true,
+            "location": "220,380",
+            "size": "75,23",
+            "tabindex": 100,
+            "text": "OK",
+            "visible": true
+        },
+        "form": {
+            "acceptbutton": true
+        },
+        "events": {
+            "Add_Click": {
+                "enabled": true,
+                "function": "Invoke-ag_Event_FormSubmitted"
+            }
+        }
+    },
+
+    "Button_Cancel": {
+        "type": "System.Windows.Forms.Button",
+        "properties": {
+            "name": "Button_Cancel",
+            "dialogresult": "Cancel",
+            "enabled": true,
+            "location": "300,380",
+            "size": "75,23",
+            "tabindex": 101,
+            "text": "Cancel",
+            "visible": true
+        },
+        "form": {
+            "acceptbutton": false
+        },
+        "events": {
+            "Add_Click": {
+                "enabled": false,
+                "function": ""
+            }
+        }
+    }
+
+}

@@ -1,0 +1,419 @@
+[
+    {
+        "tabindex": 0,
+        "name": "Introduction",
+        "content": {
+            "type": "System.Windows.Forms.Label",
+            "text": "New: Here is some text that I hope will show up in the top part of the form 1 2 3 4 5 6 7 window so we can move on. And now we add some more to see how it might handle 3 lines.",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 20
+            },
+            "size": "custom_introduction",
+            "borderstyle": "None",
+            "color": ""
+        }
+    },
+    
+    {
+        "tabindex": 1,
+        "name": "Divider",
+        "content": {
+            "type": "System.Windows.Forms.Label",
+            "text": ""
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 65
+            },
+            "size": "divider",
+            "borderstyle": "FixedSingle",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 2,
+        "name": "ComputerName_Label",
+        "content": {
+            "type": "System.Windows.Forms.Label",
+            "text": "Computer Name",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 75
+            },
+            "size": "3/4",
+            "borderstyle": "None",
+            "color": ""
+        },
+        "mecm": {
+            "tsvariable": "AG_ComputerName"
+        }
+    },
+
+    {
+        "tabindex": 3,
+        "name": "ComputerName_Input",
+        "content": {
+            "type": "System.Windows.Forms.TextBox",
+            "text": "Default Value",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 90
+            },
+            "size": "3/4",
+            "borderstyle": "FixedSingle",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 4,
+        "name": "AutoCreateName_Label",
+        "content": {
+            "type": "System.Windows.Forms.Label",
+            "text": "Auto Create",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 298.75,
+                "vertical": 75
+            },
+            "size": "1/4",
+            "borderstyle": "None",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 5,
+        "name": "AutoCreateName_Input",
+        "content": {
+            "type": "System.Windows.Forms.CheckBox",
+            "text": "Enable",
+            "checked": "true",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 298.75,
+                "vertical": 90
+            },
+            "size": "1/4",
+            "borderstyle": "FixedSingle",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 6,
+        "name": "BuildType_Label",
+        "content": {
+            "type": "System.Windows.Forms.Label",
+            "text": "Build Type",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 115
+            },
+            "size": "4/4",
+            "borderstyle": "None",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 7,
+        "name": "BuildType_Input",
+        "content": {
+            "type": "System.Windows.Forms.ComboBox",
+            "text": "Standard",
+            "items": {
+                "Standard": "Standard",
+                "Accounting": "Accounting",
+                "Engineering": "Engineering",
+                "Legal": "Legal",
+                "Manufacturing": "Manufacturing",
+                "POSTerminal": "POS Terminal"
+            },
+            "sorted": "false",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 130
+            },
+            "size": "4/4",
+            "borderstyle": "FixedSingle",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 8,
+        "name": "OperatingSystem_Label",
+        "content": {
+            "type": "System.Windows.Forms.Label",
+            "text": "Operating System",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 155
+            },
+            "size": "4/4",
+            "borderstyle": "None",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 9,
+        "name": "OperatingSystem_Input",
+        "content": {
+            "type": "System.Windows.Forms.ComboBox",
+            "text": "Windows 10",
+            "items": {
+                "Windows10": "Windows 10",
+                "Windows11": "Windows 11"
+            },
+            "sorted": "true",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 170
+            },
+            "size": "4/4",
+            "borderstyle": "FixedSingle",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 10,
+        "name": "AssignedUser_Label",
+        "content": {
+            "type": "System.Windows.Forms.Label",
+            "text": "Assigned User",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 195
+            },
+            "size": "3/4",
+            "borderstyle": "None",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 11,
+        "name": "AssignedUser_Input",
+        "content": {
+            "type": "System.Windows.Forms.ComboBox",
+            "text": "",
+            "items": {
+                "Victoria": "Victoria Coren-Mitchell",
+                "David": "David Mitchell"
+            },
+            "sorted": "true",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 210
+            },
+            "size": "3/4",
+            "borderstyle": "FixedSingle",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 12,
+        "name": "PrimaryUser_Label",
+        "content": {
+            "type": "System.Windows.Forms.Label",
+            "text": "Primary User",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 298.75,
+                "vertical": 195
+            },
+            "size": "1/4",
+            "borderstyle": "None",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 13,
+        "name": "PrimaryUser_Input",
+        "content": {
+            "type": "System.Windows.Forms.Checkbox",
+            "text": "Enable",
+            "checked": "false",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 298.75,
+                "vertical": 210
+            },
+            "size": "1/4",
+            "borderstyle": "FixedSingle",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 14,
+        "name": "Site_Label",
+        "content": {
+            "type": "System.Windows.Forms.Label",
+            "text": "Site",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 235
+            },
+            "size": "4/4",
+            "borderstyle": "None",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 15,
+        "name": "Site_Input",
+        "content": {
+            "type": "System.Windows.Forms.ComboBox",
+            "text": "Cleveland, OH",
+            "items": {
+                "ClevelandOH": "Cleveland, OH",
+                "DewsburyUK": "Dewsbury, United Kingdom"
+            },
+            "sorted": "true",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 250
+            },
+            "size": "4/4",
+            "borderstyle": "FixedSingle",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 16,
+        "name": "TargetOU_Label",
+        "content": {
+            "type": "System.Windows.Forms.Label",
+            "text": "Target OU",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 275
+            },
+            "size": "4/4",
+            "borderstyle": "None",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 17,
+        "name": "TargetOU_Input",
+        "content": {
+            "type": "System.Windows.Forms.ComboBox",
+            "text": "Domain.com/Cleveland, OH/Computers",
+            "items": {
+                "ClevelandOH": "Domain.com/Cleveland, OH/Computers",
+                "DewsburyUK": "Domain.com/Dewsbury, UK/Computers"
+            },
+            "sorted": "true",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 290
+            },
+            "size": "4/4",
+            "borderstyle": "FixedSingle",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 18,
+        "name": "TimeZone_Label",
+        "content": {
+            "type": "System.Windows.Forms.Label",
+            "text": "Time Zone",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 315
+            },
+            "size": "4/4",
+            "borderstyle": "None",
+            "color": ""
+        }
+    },
+
+    {
+        "tabindex": 19,
+        "name": "TimeZone_Input",
+        "content": {
+            "type": "System.Windows.Forms.ComboBox",
+            "text": "Eastern Daylight Time (GMT-4)",
+            "items": {
+                "ClevelandOH": "Eastern Daylight Time (GMT-4)",
+                "DewsburyUK": "British Summer Time (GMT+1)"
+            },
+            "sorted": "true",
+            "enabled": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 10,
+                "vertical": 330
+            },
+            "size": "4/4",
+            "borderstyle": "FixedSingle",
+            "color": ""
+        }
+    }
+]

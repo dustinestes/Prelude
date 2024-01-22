@@ -1,0 +1,42 @@
+[
+    {
+        "name": "Button_OK",
+        "content": {
+            "type": "System.Windows.Forms.Button",
+            "text": "OK",
+            "acceptbutton": "true"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 220,
+                "vertical": 370
+            },
+            "size": {
+                "width": 75,
+                "height": 23
+            },
+            "dialogresult": "OK"
+        }
+    },
+
+    {
+        "name": "Button_Cancel",
+        "content": {
+            "type": "System.Windows.Forms.Button",
+            "text": "Cancel",
+            "acceptbutton": "false"
+        },
+        "properties": {
+            "location": {
+                "horizontal": 300,
+                "vertical": 370
+            },
+            "size": {
+                "width": 75,
+                "height": 23
+            },
+            "dialogresult": "Cancel"
+        }
+    }
+
+]
