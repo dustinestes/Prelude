@@ -1,9 +1,0 @@
-{
-    "configuration": {
-        "tsinteractionwhendebugging": true
-    },
-    "customvariables": {
-        "vr_DeviceType": "Get-MECM_DeviceType",
-        "vr_DeviceIsVirtual": "Get-MECM_DeviceIsVirtual"
-    }
-}
