@@ -1,0 +1,17 @@
+{
+    "type": "System.Windows.Forms.Form",
+    "properties": {
+        "backcolor": "240, 240, 240",
+        "formborderstyle": "FixedSingle",
+        "icon": ".\\assets\\icon.ico",
+        "size": "400,455",
+        "startposition": "CenterScreen",
+        "text": "  VividRock - Light Touch Interface (LTI)",
+        "topmost": true,
+
+        "controlbox": true,
+        "helpbutton": false,
+        "minimizebox": false,
+        "maximizeBox": false
+    }
+}
