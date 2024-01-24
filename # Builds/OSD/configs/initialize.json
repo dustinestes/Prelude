@@ -1,0 +1,24 @@
+{
+    "script": {
+        "publisher": "VividRock",
+        "name": "VividRock - Light Touch Interface (LTI)",
+        "version": "1.1",
+        "folders": {
+            "assets": ".\\assets",
+            "bin": ".\\bin",
+            "configs": ".\\configs",
+            "modules": ".\\modules"
+        }
+    },
+    "environment": {
+        "path": "$env:USERPROFILE\\Downloads\\Temp",
+        "user": "[System.Security.Principal.WindowsIdentity]::GetCurrent()"
+    },
+    "logging": {
+        "path": "C:\\VividRock\\MECM\\Logs\\Light Touch Interface (LTI)",
+        "filename": "$($Script_TimeStamp_Start)_LightTouchInterface(LTI).log"
+    },
+    "debugging": {
+        "enabled": false
+    }
+}
