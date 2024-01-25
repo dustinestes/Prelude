@@ -10,7 +10,7 @@
             "location": "10,20",
             "size": "text",
             "tabindex": 0,
-            "text": "New: Here is some text that I hope will show up in the top part of the form 1 2 3 4 5 6 7 window so we can move on. And now we add some more to see how it might handle 3 lines.",
+            "text": "Provide the name of the source computer that you want to restore data from. The device must have a state store on the server with the same name.",
             "visible": true
         }
     },
@@ -31,10 +31,10 @@
         }
     },
 
-    "ComputerName_Label": {
+    "SourceComputerName_Label": {
         "type": "System.Windows.Forms.Label",
         "properties": {
-            "name": "ComputerName_Label",
+            "name": "SourceComputerName_Label",
             "backcolor": "",
             "borderstyle": "None",
             "enabled": true,
@@ -42,15 +42,15 @@
             "location": "10,75",
             "size": "3/4",
             "tabindex": 2,
-            "text": "Computer Name",
+            "text": "Source Computer Name",
             "visible": true
         }
     },
 
-    "ComputerName_Input": {
+    "SourceComputerName_Input": {
         "type": "System.Windows.Forms.TextBox",
         "properties": {
-            "name": "ComputerName_Input",
+            "name": "SourceComputerName_Input",
             "backcolor": "",
             "borderstyle": "FixedSingle",
             "enabled": true,
@@ -64,8 +64,8 @@
         },
         "events": {
             "Add_HandleCreated": {
-                "enabled": true,
-                "function": "Invoke-vr_Event_ConstructComputerName"
+                "enabled": false,
+                "function": ""
             }
         },
         "validation": {
@@ -78,455 +78,17 @@
         },
         "mecm": {
             "enabled": true,
-            "tsvariablename": "vr_ComputerName"
+            "tsvariablename": "vr_USMT_SourceComputerName"
         }
     },
 
-    "CustomizeName_Label": {
-        "type": "System.Windows.Forms.Label",
-        "properties": {
-            "name": "CustomizeName_Label",
-            "backcolor": "",
-            "borderstyle": "None",
-            "enabled": true,
-            "forecolor": "",
-            "location": "298,75",
-            "size": "1/4",
-            "tabindex": 4,
-            "text": "",
-            "visible": true
-        }
-    },
-
-    "CustomizeName_Input": {
-        "type": "System.Windows.Forms.CheckBox",
-        "properties": {
-            "name": "CustomizeName_Input",
-            "backcolor": "",
-            "checked": false,
-            "enabled": false,
-            "forecolor": "",
-            "location": "298,90",
-            "size": "1/4",
-            "tabindex": 5,
-            "text": "Custom",
-            "visible": true
-        },
-        "events": {
-            "Add_CheckStateChanged": {
-                "enabled": true,
-                "function": "Invoke-vr_Event_CustomizeName"
-            }
-        },
-        "validation": {
-            "enabled": false
-
-        },
-        "mecm": {
-            "enabled": false,
-            "tsvariablename": ""
-        }
-    },
-
-    "BuildType_Label": {
-        "type": "System.Windows.Forms.Label",
-        "properties": {
-            "name": "BuildType_Label",
-            "backcolor": "",
-            "borderstyle": "None",
-            "enabled": true,
-            "forecolor": "",
-            "location": "10,115",
-            "size": "2/4",
-            "tabindex": 6,
-            "text": "Build Type",
-            "visible": true
-        }
-    },
-
-    "BuildType_Input": {
-        "type": "System.Windows.Forms.ComboBox",
-        "properties": {
-            "name": "BuildType_Input",
-            "backcolor": "",
-            "enabled": true,
-            "forecolor": "",
-            "items": [
-                "Test",
-                "Test2"
-            ],
-            "location": "10,130",
-            "size": "2/4",
-            "sorted": false,
-            "tabindex": 7,
-            "text": "Standard",
-            "visible": true
-        },
-        "events": {
-
-        },
-        "validation": {
-            "enabled": false
-
-        },
-        "source": {
-            "type": "file",
-            "path": ".\\source\\buildtype.json"
-        },
-        "mecm": {
-            "enabled": true,
-            "tsvariablename": "vr_BuildType"
-        }
-    },
-
-    "OperatingSystem_Label": {
-        "type": "System.Windows.Forms.Label",
-        "properties": {
-            "name": "OperatingSystem_Label",
-            "backcolor": "",
-            "borderstyle": "None",
-            "enabled": true,
-            "forecolor": "",
-            "location": "203,115",
-            "size": "2/4",
-            "tabindex": 8,
-            "text": "Operating System",
-            "visible": true
-        }
-    },
-
-    "OperatingSystem_Input": {
-        "type": "System.Windows.Forms.ComboBox",
-        "properties": {
-            "name": "OperatingSystem_Input",
-            "backcolor": "",
-            "enabled": true,
-            "forecolor": "",
-            "items": [
-                "Test",
-                "Test2"
-            ],
-            "location": "203,130",
-            "size": "2/4",
-            "sorted": true,
-            "tabindex": 9,
-            "text": "Windows 10",
-            "visible": true
-        },
-        "events": {
-            "Add_SelectedIndexChanged": {
-                "enabled": false,
-                "function": "Invoke-vr_Event_OperatingSystem"
-            }
-        },
-        "validation": {
-            "enabled": false
-
-        },
-        "source": {
-            "type": "file",
-            "path": ".\\source\\operatingsystem.json"
-        },
-        "mecm": {
-            "enabled": true,
-            "tsvariablename": "vr_OperatingSystem"
-        }
-    },
-
-    "AssignedUser_Label": {
-        "type": "System.Windows.Forms.Label",
-        "properties": {
-            "name": "AssignedUser_Label",
-            "backcolor": "",
-            "borderstyle": "None",
-            "enabled": true,
-            "forecolor": "",
-            "location": "10,155",
-            "size": "4/4",
-            "tabindex": 10,
-            "text": "Assigned User",
-            "visible": true
-        }
-    },
-
-    "AssignedUser_Input": {
-        "type": "System.Windows.Forms.ComboBox",
-        "properties": {
-            "name": "AssignedUser_Input",
-            "backcolor": "",
-            "enabled": false,
-            "forecolor": "",
-            "items": [
-                "Test",
-                "Test2"
-            ],
-            "location": "10,170",
-            "size": "4/4",
-            "sorted": true,
-            "tabindex": 11,
-            "text": "[Not currently used]",
-            "visible": true
-        },
-        "events": {
-            "Add_SelectedIndexChanged": {
-                "enabled": true,
-                "function": "Invoke-vr_Event_AssignedUser"
-            }
-        },
-        "validation": {
-            "enabled": false
-
-        },
-        "source": {
-            "type": "file",
-            "path": ".\\source\\assigneduser.json"
-        },
-        "mecm": {
-            "enabled": true,
-            "tsvariablename": "vr_AssignedUser"
-        }
-    },
-
-    "Site_Label": {
-        "type": "System.Windows.Forms.Label",
-        "properties": {
-            "name": "Site_Label",
-            "backcolor": "",
-            "borderstyle": "None",
-            "enabled": true,
-            "forecolor": "",
-            "location": "10,195",
-            "size": "3/4",
-            "tabindex": 12,
-            "text": "Site",
-            "visible": true
-        }
-    },
-
-    "Site_Input": {
-        "type": "System.Windows.Forms.ComboBox",
-        "properties": {
-            "name": "Site_Input",
-            "backcolor": "",
-            "enabled": true,
-            "forecolor": "",
-            "items": [
-                "Test",
-                "Test2"
-            ],
-            "location": "10,210",
-            "size": "3/4",
-            "sorted": true,
-            "tabindex": 13,
-            "text": "Cleveland",
-            "visible": true
-        },
-        "events": {
-            "Add_SelectedIndexChanged": {
-                "enabled": true,
-                "function": "Invoke-vr_Event_AutomateSiteData"
-            }
-        },
-        "validation": {
-            "enabled": true
-
-        },
-        "source": {
-            "type": "file",
-            "path": ".\\source\\site.json"
-        },
-        "mecm": {
-            "enabled": true,
-            "tsvariablename": "vr_Site"
-        }
-    },
-
-    "CustomizeSiteData_Label": {
-        "type": "System.Windows.Forms.Label",
-        "properties": {
-            "name": "CustomizeSiteData_Label",
-            "backcolor": "",
-            "borderstyle": "None",
-            "enabled": true,
-            "forecolor": "",
-            "location": "298,195",
-            "size": "1/4",
-            "tabindex": 14,
-            "text": "",
-            "visible": true
-        }
-    },
-
-    "CustomizeSiteData_Input": {
-        "type": "System.Windows.Forms.CheckBox",
-        "properties": {
-            "name": "CustomizeSiteData_Input",
-            "backcolor": "",
-            "checked": false,
-            "enabled": true,
-            "forecolor": "",
-            "location": "298,210",
-            "size": "1/4",
-            "tabindex": 15,
-            "text": "Custom",
-            "visible": true
-        },
-        "events": {
-            "Add_Click": {
-                "enabled": true,
-                "function": "Invoke-vr_Event_CustomizeSiteData"
-            }
-        },
-        "validation": {
-            "enabled": false
-
-        },
-        "mecm": {
-            "enabled": false,
-            "tsvariablename": ""
-        }
-    },
-
-    "Divider_02": {
-        "type": "System.Windows.Forms.Label",
-        "properties": {
-            "name": "Divider_02",
-            "backcolor": "",
-            "borderstyle": "FixedSingle",
-            "enabled": true,
-            "forecolor": "",
-            "location": "10,245",
-            "size": "divider",
-            "tabindex": 16,
-            "text": "",
-            "visible": true
-        }
-    },
-
-    "Description": {
-        "type": "System.Windows.Forms.Label",
-        "properties": {
-            "name": "Description",
-            "backcolor": "",
-            "borderstyle": "None",
-            "enabled": true,
-            "forecolor": "",
-            "location": "10,255",
-            "size": "text",
-            "tabindex": 17,
-            "text": "The values in these fields are automatically assigned to the device based on the site chosen in the field above.",
-            "visible": true
-        }
-    },
-
-    "ActiveDirectoryOU_Label": {
-        "type": "System.Windows.Forms.Label",
-        "properties": {
-            "name": "ActiveDirectoryOU_Label",
-            "backcolor": "",
-            "borderstyle": "None",
-            "enabled": false,
-            "forecolor": "",
-            "location": "10,290",
-            "size": "4/4",
-            "tabindex": 18,
-            "text": "Active Directory OU",
-            "visible": true
-        }
-    },
-
-    "ActiveDirectoryOU_Input": {
-        "type": "System.Windows.Forms.ComboBox",
-        "properties": {
-            "name": "ActiveDirectoryOU_Input",
-            "backcolor": "",
-            "enabled": false,
-            "forecolor": "",
-            "items": [
-                "Test",
-                "Test2"
-            ],
-            "location": "10,305",
-            "size": "4/4",
-            "sorted": false,
-            "tabindex": 19,
-            "text": "",
-            "visible": true
-        },
-        "events": {
-
-        },
-        "validation": {
-            "enabled": false
-        },
-        "source": {
-            "type": "property",
-            "path": ".\\source\\site.json",
-            "propertyname": "activedirectoryou"
-        },
-        "mecm": {
-            "enabled": true,
-            "tsvariablename": "vr_ActiveDirectoryOU"
-        }
-    },
-
-    "TimeZone_Label": {
-        "type": "System.Windows.Forms.Label",
-        "properties": {
-            "name": "TimeZone_Label",
-            "backcolor": "",
-            "borderstyle": "None",
-            "enabled": false,
-            "forecolor": "",
-            "location": "10,330",
-            "size": "4/4",
-            "tabindex": 20,
-            "text": "Time Zone",
-            "visible": true
-        }
-    },
-
-    "TimeZone_Input": {
-        "type": "System.Windows.Forms.ComboBox",
-        "properties": {
-            "name": "TimeZone_Input",
-            "backcolor": "",
-            "enabled": false,
-            "forecolor": "",
-            "items": [
-                "Test",
-                "Test2"
-            ],
-            "location": "10,345",
-            "size": "4/4",
-            "sorted": true,
-            "tabindex": 21,
-            "text": "",
-            "visible": true
-        },
-        "events": {
-
-        },
-        "validation": {
-            "enabled": false
-        },
-        "source": {
-            "type": "property",
-            "path": ".\\source\\site.json",
-            "propertyname": "timezone"
-        },
-        "mecm": {
-            "enabled": true,
-            "tsvariablename": "vr_TimeZone"
-        }
-    },
     "Button_OK": {
         "type": "System.Windows.Forms.Button",
         "properties": {
             "name": "Button_OK",
             "dialogresult": "OK",
             "enabled": true,
-            "location": "220,380",
+            "location": "220,120",
             "size": "75,23",
             "tabindex": 100,
             "text": "OK",
@@ -549,7 +111,7 @@
             "name": "Button_Cancel",
             "dialogresult": "Cancel",
             "enabled": true,
-            "location": "300,380",
+            "location": "300,120",
             "size": "75,23",
             "tabindex": 101,
             "text": "Cancel",
