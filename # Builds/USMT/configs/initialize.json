@@ -15,8 +15,8 @@
         "user": "[System.Security.Principal.WindowsIdentity]::GetCurrent()"
     },
     "logging": {
-        "path": "C:\\VividRock\\MECM\\Logs\\Light Touch Interface (LTI)",
-        "filename": "$($Script_TimeStamp_Start)_LightTouchInterface(LTI).log"
+        "path": "C:\\VividRock\\MECM\\Logs\\VR Interfaces\\$($Script_TimeStamp_Start)",
+        "filename": "vr_USMT.log"
     },
     "debugging": {
         "enabled": false
