@@ -15,8 +15,8 @@
     Version:    1.0
 
     Description:
-        Presents a Light Touch Interface (LTI) to the user during the Imaging Task Sequence. The LTI is used to gather information from the
-        user that determines the desired image and configuration that should be applied to the device.
+        Presents a Light Touch Interface (LTI) to the user during the User State Migration process. The LTI is used to gather information from the
+        user that determines the state store and configurations to use for backup and restore processes.
 
     Note:
         This has not been tested from a remote device or console; only from the Local Server.
@@ -292,7 +292,7 @@ Clear-Host
         }
 
     # Set Custom Variables Stored in mecm.json File
-        Write-Host "    - Set Cutom Variables Stored in mecm.json File"
+        Write-Host "    - Set Custom Variables Stored in mecm.json File"
 
         if (($MECM_TaskSequenceRunning -eq $true) -or ($Config_Initialize.debugging.enabled -eq $true)) {
             try {
