@@ -488,265 +488,265 @@
         }
     }
 
-    function Invoke-vr_Event_CustomizeName {
-        <#
-        .SYNOPSIS
-        This function runs the event configured on the Computer Name field. It enables the field if it was previously disabled. If it as already enabled, there is no observable change.
+    # function Invoke-vr_Event_CustomizeName {
+    #     <#
+    #     .SYNOPSIS
+    #     This function runs the event configured on the Computer Name field. It enables the field if it was previously disabled. If it as already enabled, there is no observable change.
 
-        .DESCRIPTION
-        This is a basic, user defined function for performing event-driven actions when called by an event on a field.
+    #     .DESCRIPTION
+    #     This is a basic, user defined function for performing event-driven actions when called by an event on a field.
 
-        .LINK
-        fields.json
-        #>
+    #     .LINK
+    #     fields.json
+    #     #>
 
-        [CmdletBinding()]
-        Param(
-        #     [Parameter(Mandatory=$true,ValueFromPipeline=$false,
-        #     HelpMessage="",
-        #     Position=0)]
-        #     [string]
-        #         $Name
-        )
+    #     [CmdletBinding()]
+    #     Param(
+    #     #     [Parameter(Mandatory=$true,ValueFromPipeline=$false,
+    #     #     HelpMessage="",
+    #     #     Position=0)]
+    #     #     [string]
+    #     #         $Name
+    #     )
 
-        begin {
-            # Verbose Output
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-                Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #     begin {
+    #         # Verbose Output
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #             Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
-            # Console Output
-                Write-Verbose "    - Event Triggered"
-                Write-Host "    - Event Triggered"
-                Write-Host "        Function: $($MyInvocation.MyCommand)"
-        }
+    #         # Console Output
+    #             Write-Verbose "    - Event Triggered"
+    #             Write-Host "    - Event Triggered"
+    #             Write-Host "        Function: $($MyInvocation.MyCommand)"
+    #     }
 
-        process {
-            # CheckBox Event Triggered
-                Write-Verbose "    CheckBox Event Triggered"
+    #     process {
+    #         # CheckBox Event Triggered
+    #             Write-Verbose "    CheckBox Event Triggered"
 
-                try {
-                    if ($vr_Field_CustomizeName_Input_control.checked -eq $true) {
-                        # Set Label to Enabled
-                            $vr_Field_ComputerName_Label_control.enabled = $true
-                            Write-Verbose "      - Enable Computer Name Label Field"
-                            Write-Host "        Computer Name (Label): Enabled"
-                            Write-Verbose "          Success"
+    #             try {
+    #                 if ($vr_Field_CustomizeName_Input_control.checked -eq $true) {
+    #                     # Set Label to Enabled
+    #                         $vr_Field_ComputerName_Label_control.enabled = $true
+    #                         Write-Verbose "      - Enable Computer Name Label Field"
+    #                         Write-Host "        Computer Name (Label): Enabled"
+    #                         Write-Verbose "          Success"
 
-                        # Set Input to Enabled
-                            $vr_Field_ComputerName_Input_control.enabled = $true
-                            Write-Verbose "      - Enable Computer Name Input Field"
-                            Write-Host "        Computer Name (Input): Enabled"
-                            Write-Verbose "          Success"
-                    }
-                    elseif ($vr_Field_CustomizeName_Input_control.checked -eq $false) {
-                        # Set Label to Disabled
-                            $vr_Field_ComputerName_Label_control.enabled = $false
-                            Write-Verbose "      - Enable Computer Name Label Field"
-                            Write-Host "        Computer Name (Label): Disabled"
-                            Write-Verbose "          Success"
+    #                     # Set Input to Enabled
+    #                         $vr_Field_ComputerName_Input_control.enabled = $true
+    #                         Write-Verbose "      - Enable Computer Name Input Field"
+    #                         Write-Host "        Computer Name (Input): Enabled"
+    #                         Write-Verbose "          Success"
+    #                 }
+    #                 elseif ($vr_Field_CustomizeName_Input_control.checked -eq $false) {
+    #                     # Set Label to Disabled
+    #                         $vr_Field_ComputerName_Label_control.enabled = $false
+    #                         Write-Verbose "      - Enable Computer Name Label Field"
+    #                         Write-Host "        Computer Name (Label): Disabled"
+    #                         Write-Verbose "          Success"
 
-                        # Set Input to Disabled
-                            $vr_Field_ComputerName_Input_control.enabled = $false
-                            Write-Verbose "      - Enable Computer Name Input Field"
-                            Write-Host "        Computer Name (Input): Disabled"
-                            Write-Verbose "          Success"
+    #                     # Set Input to Disabled
+    #                         $vr_Field_ComputerName_Input_control.enabled = $false
+    #                         Write-Verbose "      - Enable Computer Name Input Field"
+    #                         Write-Host "        Computer Name (Input): Disabled"
+    #                         Write-Verbose "          Success"
 
-                        # Reconstruct Computer Name
-                            Write-Host "        Running Sub Functions: Invoke-vr_Event_ConstructComputerName"
-                            Invoke-vr_Event_ConstructComputerName -ErrorAction Stop
-                    }
-                }
-                catch {
-                    Write-Error "          Error: Failed to update the control when the event was triggered"
-                    Write-Error "          $($PSItem.Exception.Message)"
-                    Exit 1402
-                }
-        }
+    #                     # Reconstruct Computer Name
+    #                         Write-Host "        Running Sub Functions: Invoke-vr_Event_ConstructComputerName"
+    #                         Invoke-vr_Event_ConstructComputerName -ErrorAction Stop
+    #                 }
+    #             }
+    #             catch {
+    #                 Write-Error "          Error: Failed to update the control when the event was triggered"
+    #                 Write-Error "          $($PSItem.Exception.Message)"
+    #                 Exit 1402
+    #             }
+    #     }
 
-        end {
-            # Verbose Output
-                Write-Verbose ""
-                Write-Verbose "    Return: $($Return)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-                Write-Verbose "  End: $($MyInvocation.MyCommand)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #     end {
+    #         # Verbose Output
+    #             Write-Verbose ""
+    #             Write-Verbose "    Return: $($Return)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #             Write-Verbose "  End: $($MyInvocation.MyCommand)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
-            # Return
-                Return $Return
-        }
-    }
+    #         # Return
+    #             Return $Return
+    #     }
+    # }
 
-    function Invoke-vr_Event_CustomizeSiteData {
-        <#
-        .SYNOPSIS
-        This function runs the event configured on the Customize Site field. It enables the Active Directory OU and Time Zone fields if they were previously disabled. If they were already enabled, there is no observable change.
+    # function Invoke-vr_Event_CustomizeSiteData {
+    #     <#
+    #     .SYNOPSIS
+    #     This function runs the event configured on the Customize Site field. It enables the Active Directory OU and Time Zone fields if they were previously disabled. If they were already enabled, there is no observable change.
 
-        .DESCRIPTION
-        This is a basic, user defined function for performing event-driven actions when called by an event on a field.
+    #     .DESCRIPTION
+    #     This is a basic, user defined function for performing event-driven actions when called by an event on a field.
 
-        .LINK
-        fields.json
-        #>
+    #     .LINK
+    #     fields.json
+    #     #>
 
-        [CmdletBinding()]
-        Param(
-        #     [Parameter(Mandatory=$true,ValueFromPipeline=$false,
-        #     HelpMessage="",
-        #     Position=0)]
-        #     [string]
-        #         $Name
-        )
+    #     [CmdletBinding()]
+    #     Param(
+    #     #     [Parameter(Mandatory=$true,ValueFromPipeline=$false,
+    #     #     HelpMessage="",
+    #     #     Position=0)]
+    #     #     [string]
+    #     #         $Name
+    #     )
 
-        begin {
-            # Verbose Output
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-                Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #     begin {
+    #         # Verbose Output
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #             Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
-            # Console Output
-                Write-Verbose "    - Event Triggered"
-                Write-Host "    - Event Triggered"
-                Write-Host "        Function: $($MyInvocation.MyCommand)"
-        }
+    #         # Console Output
+    #             Write-Verbose "    - Event Triggered"
+    #             Write-Host "    - Event Triggered"
+    #             Write-Host "        Function: $($MyInvocation.MyCommand)"
+    #     }
 
-        process {
-            # CheckBox Event Triggered
-                Write-Verbose "    CheckBox Event Triggered"
-                try {
-                    if ($vr_Field_CustomizeSiteData_Input_control.checked -eq $true) {
-                        # Set Label to Enabled
-                            $vr_Field_ActiveDirectoryOU_Label_control.enabled = $true
-                            Write-Verbose "      - Enable Active Directory OU Label Field"
-                            Write-Host "        Active Directory OU (Label): Enabled"
-                            Write-Verbose "          Success"
+    #     process {
+    #         # CheckBox Event Triggered
+    #             Write-Verbose "    CheckBox Event Triggered"
+    #             try {
+    #                 if ($vr_Field_CustomizeSiteData_Input_control.checked -eq $true) {
+    #                     # Set Label to Enabled
+    #                         $vr_Field_ActiveDirectoryOU_Label_control.enabled = $true
+    #                         Write-Verbose "      - Enable Active Directory OU Label Field"
+    #                         Write-Host "        Active Directory OU (Label): Enabled"
+    #                         Write-Verbose "          Success"
 
-                        # Set Input to Enabled
-                            $vr_Field_ActiveDirectoryOU_Input_control.enabled = $true
-                            Write-Verbose "      - Enable Active Directory OU Input Field"
-                            Write-Host "        Active Directory OU (Input): Enabled"
-                            Write-Verbose "          Success"
+    #                     # Set Input to Enabled
+    #                         $vr_Field_ActiveDirectoryOU_Input_control.enabled = $true
+    #                         Write-Verbose "      - Enable Active Directory OU Input Field"
+    #                         Write-Host "        Active Directory OU (Input): Enabled"
+    #                         Write-Verbose "          Success"
 
-                        # Set Label to Enabled
-                            $vr_Field_TimeZone_Label_control.enabled = $true
-                            Write-Verbose "      - Enable Time Zone Label Field"
-                            Write-Host "        Time Zone (Label): Enabled"
-                            Write-Verbose "          Success"
+    #                     # Set Label to Enabled
+    #                         $vr_Field_TimeZone_Label_control.enabled = $true
+    #                         Write-Verbose "      - Enable Time Zone Label Field"
+    #                         Write-Host "        Time Zone (Label): Enabled"
+    #                         Write-Verbose "          Success"
 
-                        # Set Input to Enabled
-                            $vr_Field_TimeZone_Input_control.enabled = $true
-                            Write-Verbose "      - Enable Time Zone Input Field"
-                            Write-Host "        Time Zone (Label): Enabled"
-                            Write-Verbose "          Success"
-                    }
-                    elseif ($vr_Field_CustomizeSiteData_Input_control.checked -eq $false) {
-                        # Set Label to Disabled
-                            $vr_Field_ActiveDirectoryOU_Label_control.enabled = $false
-                            Write-Verbose "      - Enable Active Directory OU Label Field"
-                            Write-Host "        Active Directory OU (Label): Disabled"
-                            Write-Verbose "          Success"
+    #                     # Set Input to Enabled
+    #                         $vr_Field_TimeZone_Input_control.enabled = $true
+    #                         Write-Verbose "      - Enable Time Zone Input Field"
+    #                         Write-Host "        Time Zone (Label): Enabled"
+    #                         Write-Verbose "          Success"
+    #                 }
+    #                 elseif ($vr_Field_CustomizeSiteData_Input_control.checked -eq $false) {
+    #                     # Set Label to Disabled
+    #                         $vr_Field_ActiveDirectoryOU_Label_control.enabled = $false
+    #                         Write-Verbose "      - Enable Active Directory OU Label Field"
+    #                         Write-Host "        Active Directory OU (Label): Disabled"
+    #                         Write-Verbose "          Success"
 
-                        # Set Input to Disabled
-                            $vr_Field_ActiveDirectoryOU_Input_control.enabled = $false
-                            Write-Verbose "      - Enable Active Directory OU Input Field"
-                            Write-Host "        Active Directory OU (Input): Disabled"
-                            Write-Verbose "          Success"
+    #                     # Set Input to Disabled
+    #                         $vr_Field_ActiveDirectoryOU_Input_control.enabled = $false
+    #                         Write-Verbose "      - Enable Active Directory OU Input Field"
+    #                         Write-Host "        Active Directory OU (Input): Disabled"
+    #                         Write-Verbose "          Success"
 
-                        # Set Label to Disabled
-                            $vr_Field_TimeZone_Label_control.enabled = $false
-                            Write-Verbose "      - Enable Time Zone Label Field"
-                            Write-Host "        Time Zone (Label): Disabled"
-                            Write-Verbose "          Success"
+    #                     # Set Label to Disabled
+    #                         $vr_Field_TimeZone_Label_control.enabled = $false
+    #                         Write-Verbose "      - Enable Time Zone Label Field"
+    #                         Write-Host "        Time Zone (Label): Disabled"
+    #                         Write-Verbose "          Success"
 
-                        # Set Input to Disabled
-                            $vr_Field_TimeZone_Input_control.enabled = $false
-                            Write-Verbose "      - Enable Time Zone Input Field"
-                            Write-Host "        Time Zone (Label): Disabled"
-                            Write-Verbose "          Success"
+    #                     # Set Input to Disabled
+    #                         $vr_Field_TimeZone_Input_control.enabled = $false
+    #                         Write-Verbose "      - Enable Time Zone Input Field"
+    #                         Write-Host "        Time Zone (Label): Disabled"
+    #                         Write-Verbose "          Success"
 
-                        # Reset Fields to Site Data from site.json
-                            Invoke-vr_Event_AutomateSiteData -ErrorAction Stop
-                    }
-                }
-                catch {
-                    Write-Error "          Error: Failed to update the control when the event was triggered"
-                    Write-Error "          $($PSItem.Exception.Message)"
-                    Exit 1402
-                }
-        }
+    #                     # Reset Fields to Site Data from site.json
+    #                         Invoke-vr_Event_AutomateSiteData -ErrorAction Stop
+    #                 }
+    #             }
+    #             catch {
+    #                 Write-Error "          Error: Failed to update the control when the event was triggered"
+    #                 Write-Error "          $($PSItem.Exception.Message)"
+    #                 Exit 1402
+    #             }
+    #     }
 
-        end {
-            # Verbose Output
-                Write-Verbose ""
-                Write-Verbose "    Return: $($Return)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-                Write-Verbose "  End: $($MyInvocation.MyCommand)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #     end {
+    #         # Verbose Output
+    #             Write-Verbose ""
+    #             Write-Verbose "    Return: $($Return)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #             Write-Verbose "  End: $($MyInvocation.MyCommand)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
-            # Return
-                Return $Return
-        }
-    }
+    #         # Return
+    #             Return $Return
+    #     }
+    # }
 
-    function Invoke-vr_Event_OperatingSystem {
-        <#
-        .SYNOPSIS
-        This function executes when an event is triggered on the fields.json form to utilize this function.
+    # function Invoke-vr_Event_OperatingSystem {
+    #     <#
+    #     .SYNOPSIS
+    #     This function executes when an event is triggered on the fields.json form to utilize this function.
 
-        .DESCRIPTION
-        This is a basic, user defined function for performing event-driven actions when called by an event on a field.
+    #     .DESCRIPTION
+    #     This is a basic, user defined function for performing event-driven actions when called by an event on a field.
 
-        .LINK
-        fields.json
-        #>
+    #     .LINK
+    #     fields.json
+    #     #>
 
-        [CmdletBinding()]
-        Param(
-        #     [Parameter(Mandatory=$true,ValueFromPipeline=$false,
-        #     HelpMessage="",
-        #     Position=0)]
-        #     [string]
-        #         $Name
-        )
+    #     [CmdletBinding()]
+    #     Param(
+    #     #     [Parameter(Mandatory=$true,ValueFromPipeline=$false,
+    #     #     HelpMessage="",
+    #     #     Position=0)]
+    #     #     [string]
+    #     #         $Name
+    #     )
 
-        begin {
-            # Verbose Output
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-                Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #     begin {
+    #         # Verbose Output
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #             Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
-            # Console Output
-                Write-Verbose "    - Event Triggered"
-                Write-Host "    - Event Triggered"
-                Write-Host "        Function: $($MyInvocation.MyCommand)"
-        }
+    #         # Console Output
+    #             Write-Verbose "    - Event Triggered"
+    #             Write-Host "    - Event Triggered"
+    #             Write-Host "        Function: $($MyInvocation.MyCommand)"
+    #     }
 
-        process {
+    #     process {
 
-                try {
-                    # Reconstruct Computer Name
-                        Write-Host "        Running Sub Functions: Invoke-vr_Event_ConstructComputerName"
-                        Invoke-vr_Event_ConstructComputerName -ErrorAction Stop
-                }
-                catch {
-                    Write-Error "          Error: Failed to update the control when the event was triggered"
-                    Write-Error "          $($PSItem.Exception.Message)"
-                    Exit 1402
-                }
-        }
+    #             try {
+    #                 # Reconstruct Computer Name
+    #                     Write-Host "        Running Sub Functions: Invoke-vr_Event_ConstructComputerName"
+    #                     Invoke-vr_Event_ConstructComputerName -ErrorAction Stop
+    #             }
+    #             catch {
+    #                 Write-Error "          Error: Failed to update the control when the event was triggered"
+    #                 Write-Error "          $($PSItem.Exception.Message)"
+    #                 Exit 1402
+    #             }
+    #     }
 
-        end {
-            # Verbose Output
-                Write-Verbose ""
-                Write-Verbose "    Return: $($Return)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-                Write-Verbose "  End: $($MyInvocation.MyCommand)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #     end {
+    #         # Verbose Output
+    #             Write-Verbose ""
+    #             Write-Verbose "    Return: $($Return)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #             Write-Verbose "  End: $($MyInvocation.MyCommand)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
-            # Return
-                Return $Return
-        }
-    }
+    #         # Return
+    #             Return $Return
+    #     }
+    # }
 
 #EndRegion User Defined Functions
 
