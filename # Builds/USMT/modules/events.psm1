@@ -883,10 +883,6 @@
                             $Item.Value.SelectedItem = $Item.Value.Text
                         }
                     }
-
-                # Reconstruct Computer Name
-                    Write-Host "        Running Sub Functions: Invoke-vr_Event_ConstructComputerName"
-                    Invoke-vr_Event_ConstructComputerName -ErrorAction Stop
             }
             catch {
                 Write-Error "          Error: Failed to run the event when the form was shown (Invoke-vr_Event_FormShown)"
