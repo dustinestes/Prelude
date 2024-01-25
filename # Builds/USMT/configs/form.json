@@ -4,7 +4,7 @@
         "backcolor": "240, 240, 240",
         "formborderstyle": "FixedSingle",
         "icon": ".\\assets\\icon.ico",
-        "size": "400,455",
+        "size": "400,200",
         "startposition": "CenterScreen",
         "text": "  VividRock - Light Touch Interface (LTI)",
         "topmost": true,
