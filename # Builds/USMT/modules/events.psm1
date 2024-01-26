@@ -86,407 +86,377 @@
 #-------------------------------------------------------------------------------------------------------------#
 #Region
 
-    function Invoke-vr_Event_AssignedUser {
-        <#
-        .SYNOPSIS
-        This function executes when an event is triggered on the fields.json form to utilize this function.
-
-        .DESCRIPTION
-        This is a basic, user defined function for performing event-driven actions when called by an event on a field.
-
-        .LINK
-        fields.json
-        #>
-
-        [CmdletBinding()]
-        Param(
-        #     [Parameter(Mandatory=$true,ValueFromPipeline=$false,
-        #     HelpMessage="",
-        #     Position=0)]
-        #     [string]
-        #         $Name
-        )
-
-        begin {
-            # Verbose Output
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-                Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-
-            # Console Output
-                Write-Verbose "    - Event Triggered"
-                Write-Host "    - Event Triggered"
-                Write-Host "        Function: $($MyInvocation.MyCommand)"
-        }
-
-        process {
-
-                try {
-                    # Reconstruct Computer Name
-                        Write-Host "        Running Sub Functions: Invoke-vr_Event_ConstructComputerName"
-                        Invoke-vr_Event_ConstructComputerName -ErrorAction Stop
-                }
-                catch {
-                    Write-Error "          Error: Failed to update the control when the event was triggered"
-                    Write-Error "          $($PSItem.Exception.Message)"
-                    Exit 1402
-                }
-        }
-
-        end {
-            # Verbose Output
-                Write-Verbose ""
-                Write-Verbose "    Return: $($Return)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-                Write-Verbose "  End: $($MyInvocation.MyCommand)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-
-            # Return
-                Return $Return
-        }
-    }
-
-    function Invoke-vr_Event_AutomateSiteData {
-        <#
-        .SYNOPSIS
-        This function configures the Site field with an event that causes the AD OU and Time Zone fields to update their values when the Site field is updated. The values chosen for AD OU and Time Zone are determined by comparing the choice in the Site field to the options in the sites.json file.
-
-        .DESCRIPTION
-        This is a basic, user defined function for performing event-driven actions when called by an event on a field.
-
-        .LINK
-        fields.json
-        #>
-
-        [CmdletBinding()]
-        Param(
-        #     [Parameter(Mandatory=$true,ValueFromPipeline=$false,
-        #     HelpMessage="",
-        #     Position=0)]
-        #     [string]
-        #         $Name
-        )
-
-        begin {
-            # Verbose Output
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-                Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-
-            # Console Output
-                Write-Verbose "    - Event Triggered"
-                Write-Host "    - Event Triggered"
-                Write-Host "        Function: $($MyInvocation.MyCommand)"
-        }
-
-        process {
-
-                try {
-                    # -----------------------------------------------------------------------------------------------------------------------
-                    # Active Directory OU
-                    # -----------------------------------------------------------------------------------------------------------------------
-                    #Region Active Directory OU
-                        # Clear Previous Field Entries
-                            $vr_Field_ActiveDirectoryOU_Input_control.Items.Clear()
-
-                        # Set Variables
-                            $Temp_Source_Items = $vr_Field_ActiveDirectoryOU_Input_source_content.$($vr_Field_Site_Input_control.SelectedItem).$($vr_Field_ActiveDirectoryOU_Input_source.propertyname)
-
-                        # Add Items
-                            switch ($Temp_Source_Items.GetType().Name) {
-                                'Object[]' {
-                                    foreach ($Item in $Temp_Source_Items) {
-                                        if ($Item -notin "",$null) {
-                                            [void] $vr_Field_ActiveDirectoryOU_Input_control.Items.Add($Item)
-                                        }
-                                        else {
-                                            # Do Nothing. The Value is empty or null and should not appear in list of items.
-                                        }
-                                    }
-                                }
-                                'PSCustomObject' {
-                                    foreach ($Item in $Temp_Source_Items.psobject.Properties.Value) {
-                                        if ($Item -notin "",$null) {
-                                            [void] $vr_Field_ActiveDirectoryOU_Input_control.Items.Add($Item)
-                                        }
-                                        else {
-                                            # Do Nothing. The Value is empty or null and should not appear in list of items.
-                                        }
-                                    }
-                                }
-                                'String' {
-                                    [void] $vr_Field_ActiveDirectoryOU_Input_control.Items.Add($Item)
-                                }
-                                Default {}
-                            }
-
-                        # Set Form Field Selected Item
-                            switch ($vr_DeviceType) {
-                                'Desktop' {
-                                    if ($($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop) -notin "",$null) {
-                                        $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop)
-                                    }
-                                    else {
-                                        $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
-                                    }
-                                }
-                                'Laptop' {
-                                    if ($($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop) -notin "",$null) {
-                                        $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Laptop)
-                                    }
-                                    else {
-                                        $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
-                                    }
-                                }
-                                'Server' {
-                                    if ($($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop) -notin "",$null) {
-                                        $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Server)
-                                    }
-                                    else {
-                                        $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
-                                    }
-                                }
-                                Default {
-                                    $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
-                                }
-                            }
-
-                            # Override Above Device Type OU if the Guest is a Virtual Device
-                            switch ($vr_DeviceIsVirtual) {
-                                $true {
-                                    if ($($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.VM) -notin "",$null) {
-                                        $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.VM)
-                                    }
-                                    else {
-                                        # Do Nothing. We want to keep the selection made by the above Device Type logic if the device is not virtual.
-                                    }
-                                }
-                                $false {
-                                    # Do Nothing. We want to keep the selection made by the above Device Type logic if the device is not virtual.
-                                }
-                                Default {
-                                    # Do Nothing. We want to keep the selection made by the above Device Type logic if the device is not virtual.
-                                }
-                            }
-
-                            # Clear Field if No Valid Choice Was Found
-                                if (($vr_Field_ActiveDirectoryOU_Input_control.SelectedItem -in "",$null) -and ($vr_Field_ActiveDirectoryOU_Input_control.Text -notin "",$null)) {
-                                    $vr_Field_ActiveDirectoryOU_Input_control.Text = $null
-                                }
-
-                    #EndRegion Active Directory OU
-                    # -----------------------------------------------------------------------------------------------------------------------
-
-                    # -----------------------------------------------------------------------------------------------------------------------
-                    # Time Zone
-                    # -----------------------------------------------------------------------------------------------------------------------
-                    #Region Time Zone
-                        # Clear Previous Field Entries
-                            $vr_Field_TimeZone_Input_control.Items.Clear()
-
-                        # Set Variables
-                            $Temp_Source_Items = $vr_Field_TimeZone_Input_source_content.$($vr_Field_Site_Input_control.SelectedItem).$($vr_Field_TimeZone_Input_source.propertyname)
-
-                        # Set DropDown Value
-                            [void] $vr_Field_TimeZone_Input_control.Items.Add($Temp_Source_Items)
-
-                        # Set Form Field Selected Item
-                            $vr_Field_TimeZone_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).timezone)
-
-                        # Clear Field if No Valid Choice Was Found
-                            if (($vr_Field_TimeZone_Input_control.SelectedItem -in "",$null) -and ($vr_Field_TimeZone_Input_control.Text -notin "",$null)) {
-                                $vr_Field_TimeZone_Input_control.Text = $null
-                            }
-
-                    #EndRegion Time Zone
-                    # -----------------------------------------------------------------------------------------------------------------------
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                        # #$vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou)
-                        # Write-Verbose "      Active Directory OU: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou)"
-                        # # Write-Host "          Active Directory OU: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou)"
-                        # Write-Host "          Active Directory OUs: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.psobject.Properties.Value.Count)"
-                        # Write-Verbose "          Success"
-
-                        # $vr_Field_TimeZone_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).timezone)
-                        # Write-Verbose "      Time Zone: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).timezone)"
-                        # Write-Host "          Time Zone: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).timezone)"
-                        # Write-Verbose "          Success"
-
-                    # Reconstruct Computer Name
-                        Write-Host "        Running Sub Functions: Invoke-vr_Event_ConstructComputerName"
-                        Invoke-vr_Event_ConstructComputerName -ErrorAction Stop
-                }
-                catch {
-                    Write-Error "          Error: Failed to update the control when the event was triggered"
-                    Write-Error "          $($PSItem.Exception.Message)"
-                    Exit 1402
-                }
-        }
-
-        end {
-            # Verbose Output
-                Write-Verbose ""
-                Write-Verbose "    Return: $($Return)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-                Write-Verbose "  End: $($MyInvocation.MyCommand)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-
-            # Return
-                Return $Return
-        }
-    }
-
-    function Invoke-vr_Event_ConstructComputerName {
-        <#
-        .SYNOPSIS
-        This function runs the event configured on the Computer Name field. It enables the field if it was previously disabled. If it as already enabled, there is no observable change.
-
-        .DESCRIPTION
-        This is a basic, user defined function for performing event-driven actions when called by an event on a field.
-
-        .LINK
-        fields.json
-        #>
-
-        [CmdletBinding()]
-        Param(
-        #     [Parameter(Mandatory=$true,ValueFromPipeline=$false,
-        #     HelpMessage="",
-        #     Position=0)]
-        #     [string]
-        #         $Name
-        )
-
-        begin {
-            # Verbose Output
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-                Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-
-            # Console Output
-                Write-Verbose "    - Event Triggered"
-                Write-Host "    - Event Triggered"
-                Write-Host "        Function: $($MyInvocation.MyCommand)"
-        }
-
-        process {
-            # Determine if Should Run
-                if ($vr_Field_CustomizeName_Input_control.Checked -eq $True) {
-                    Write-Host "          Customize Name: Enabled"
-                    Write-Host "          Status: Skipping Automatic Name Construction"
-                    Return
-                }
-
-            # Use OSDComputerName
-                try {
-                    $vr_TSEnvironment = New-Object -ComObject Microsoft.SMS.TSEnvironment
-
-                    $Temp_ComputerName = $vr_TSEnvironment.Value("OSDComputerName")
-                }
-                catch {
-                    Write-Host "    - Error: Could not get computer name from OSDComputerName"
-                    Write-Host "          $($PSItem.Exception.Message)"
-                }
-
-            # # Set Variables
-            #     $Temp_Location = "XXX"
-            #     $Temp_DeviceType = "X"
-            #     $Temp_OperatingSystem = "XX"
-            #     $Temp_Hyphen = "-"
-            #     $Temp_UID = "XXXXXX"
-
-            # # Get Data
-            #     # Location = Abbreviation of the Selected Site found in the site.json
-            #         $Temp_Location = $vr_Field_Site_Input_source_content.($vr_Field_Site_Input_control.SelectedItem).abbreviation
-
-            #         if ($Temp_Location -in "",$null) {
-            #             $Temp_Location = "XXX"
-            #         }
-
-            #     # Device Type = Single Digit Code for Device Type
-            #         $Temp_DeviceType = $vr_DeviceType
-
-            #         switch ($Temp_DeviceType) {
-            #             'Laptop' {$Temp_DeviceType = "L"}
-            #             'Desktop' {$Temp_DeviceType = "D"}
-            #             'Server' {$Temp_DeviceType = "S"}
-            #             Default {$Temp_DeviceType = "X"}
-            #         }
-
-            #         if ($vr_DeviceIsVirtual -eq $true) {
-            #             $Temp_DeviceType = "V"
-            #         }
-
-            #     # Operating System = Version Number of Windows OS
-            #         $Temp_OperatingSystem = $vr_Field_OperatingSystem_Input_control.SelectedItem
-
-            #         switch ($Temp_OperatingSystem) {
-            #             'Windows 7' {$Temp_OperatingSystem = "07"}
-            #             'Windows 8.1' {$Temp_OperatingSystem = "81"}
-            #             'Windows 10' {$Temp_OperatingSystem = "10"}
-            #             'Windows 11' {$Temp_OperatingSystem = "11"}
-            #             Default {$Temp_OperatingSystem = "00"}
-            #         }
-
-            #     # Hyphen = Static Value
-            #         # Do Nothing
-
-            #     # UID Prefix = Static Value Defined by Corporate Standard
-            #         # Do Nothing
-
-            #     # UID = Last 6 Characters of Serial Number
-            #         $Temp_UID = (Get-CimInstance -ClassName Win32_SystemEnclosure).SerialNumber
-            #         $Temp_UID = $Temp_UID.Substring($Temp_UID.Length - 6)
-
-            # # Concatenate Computer Name
-            #     $Temp_ComputerName = $Temp_Location + $Temp_DeviceType + $Temp_OperatingSystem + $Temp_Hyphen + $Temp_UID
-
-            # Add to Form Field
-                $vr_Field_ComputerName_Input_control.Text = $Temp_ComputerName
-        }
-
-        end {
-            # Verbose Output
-                Write-Verbose ""
-                Write-Verbose "    Return: $($Return)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-                Write-Verbose "  End: $($MyInvocation.MyCommand)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-
-            # Return
-                Return $Return
-        }
-    }
+    # function Invoke-vr_Event_AssignedUser {
+    #     <#
+    #     .SYNOPSIS
+    #     This function executes when an event is triggered on the fields.json form to utilize this function.
+
+    #     .DESCRIPTION
+    #     This is a basic, user defined function for performing event-driven actions when called by an event on a field.
+
+    #     .LINK
+    #     fields.json
+    #     #>
+
+    #     [CmdletBinding()]
+    #     Param(
+    #     #     [Parameter(Mandatory=$true,ValueFromPipeline=$false,
+    #     #     HelpMessage="",
+    #     #     Position=0)]
+    #     #     [string]
+    #     #         $Name
+    #     )
+
+    #     begin {
+    #         # Verbose Output
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #             Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+
+    #         # Console Output
+    #             Write-Verbose "    - Event Triggered"
+    #             Write-Host "    - Event Triggered"
+    #             Write-Host "        Function: $($MyInvocation.MyCommand)"
+    #     }
+
+    #     process {
+
+    #             try {
+    #                 # Reconstruct Computer Name
+    #                     Write-Host "        Running Sub Functions: Invoke-vr_Event_ConstructComputerName"
+    #                     Invoke-vr_Event_ConstructComputerName -ErrorAction Stop
+    #             }
+    #             catch {
+    #                 Write-Error "          Error: Failed to update the control when the event was triggered"
+    #                 Write-Error "          $($PSItem.Exception.Message)"
+    #                 Exit 1402
+    #             }
+    #     }
+
+    #     end {
+    #         # Verbose Output
+    #             Write-Verbose ""
+    #             Write-Verbose "    Return: $($Return)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #             Write-Verbose "  End: $($MyInvocation.MyCommand)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+
+    #         # Return
+    #             Return $Return
+    #     }
+    # }
+
+    # function Invoke-vr_Event_AutomateSiteData {
+    #     <#
+    #     .SYNOPSIS
+    #     This function configures the Site field with an event that causes the AD OU and Time Zone fields to update their values when the Site field is updated. The values chosen for AD OU and Time Zone are determined by comparing the choice in the Site field to the options in the sites.json file.
+
+    #     .DESCRIPTION
+    #     This is a basic, user defined function for performing event-driven actions when called by an event on a field.
+
+    #     .LINK
+    #     fields.json
+    #     #>
+
+    #     [CmdletBinding()]
+    #     Param(
+    #     #     [Parameter(Mandatory=$true,ValueFromPipeline=$false,
+    #     #     HelpMessage="",
+    #     #     Position=0)]
+    #     #     [string]
+    #     #         $Name
+    #     )
+
+    #     begin {
+    #         # Verbose Output
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #             Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+
+    #         # Console Output
+    #             Write-Verbose "    - Event Triggered"
+    #             Write-Host "    - Event Triggered"
+    #             Write-Host "        Function: $($MyInvocation.MyCommand)"
+    #     }
+
+    #     process {
+
+    #             try {
+    #                 # -----------------------------------------------------------------------------------------------------------------------
+    #                 # Active Directory OU
+    #                 # -----------------------------------------------------------------------------------------------------------------------
+    #                 #Region Active Directory OU
+    #                     # Clear Previous Field Entries
+    #                         $vr_Field_ActiveDirectoryOU_Input_control.Items.Clear()
+
+    #                     # Set Variables
+    #                         $Temp_Source_Items = $vr_Field_ActiveDirectoryOU_Input_source_content.$($vr_Field_Site_Input_control.SelectedItem).$($vr_Field_ActiveDirectoryOU_Input_source.propertyname)
+
+    #                     # Add Items
+    #                         switch ($Temp_Source_Items.GetType().Name) {
+    #                             'Object[]' {
+    #                                 foreach ($Item in $Temp_Source_Items) {
+    #                                     if ($Item -notin "",$null) {
+    #                                         [void] $vr_Field_ActiveDirectoryOU_Input_control.Items.Add($Item)
+    #                                     }
+    #                                     else {
+    #                                         # Do Nothing. The Value is empty or null and should not appear in list of items.
+    #                                     }
+    #                                 }
+    #                             }
+    #                             'PSCustomObject' {
+    #                                 foreach ($Item in $Temp_Source_Items.psobject.Properties.Value) {
+    #                                     if ($Item -notin "",$null) {
+    #                                         [void] $vr_Field_ActiveDirectoryOU_Input_control.Items.Add($Item)
+    #                                     }
+    #                                     else {
+    #                                         # Do Nothing. The Value is empty or null and should not appear in list of items.
+    #                                     }
+    #                                 }
+    #                             }
+    #                             'String' {
+    #                                 [void] $vr_Field_ActiveDirectoryOU_Input_control.Items.Add($Item)
+    #                             }
+    #                             Default {}
+    #                         }
+
+    #                     # Set Form Field Selected Item
+    #                         switch ($vr_DeviceType) {
+    #                             'Desktop' {
+    #                                 if ($($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop) -notin "",$null) {
+    #                                     $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop)
+    #                                 }
+    #                                 else {
+    #                                     $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
+    #                                 }
+    #                             }
+    #                             'Laptop' {
+    #                                 if ($($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop) -notin "",$null) {
+    #                                     $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Laptop)
+    #                                 }
+    #                                 else {
+    #                                     $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
+    #                                 }
+    #                             }
+    #                             'Server' {
+    #                                 if ($($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop) -notin "",$null) {
+    #                                     $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Server)
+    #                                 }
+    #                                 else {
+    #                                     $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
+    #                                 }
+    #                             }
+    #                             Default {
+    #                                 $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
+    #                             }
+    #                         }
+
+    #                         # Override Above Device Type OU if the Guest is a Virtual Device
+    #                         switch ($vr_DeviceIsVirtual) {
+    #                             $true {
+    #                                 if ($($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.VM) -notin "",$null) {
+    #                                     $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.VM)
+    #                                 }
+    #                                 else {
+    #                                     # Do Nothing. We want to keep the selection made by the above Device Type logic if the device is not virtual.
+    #                                 }
+    #                             }
+    #                             $false {
+    #                                 # Do Nothing. We want to keep the selection made by the above Device Type logic if the device is not virtual.
+    #                             }
+    #                             Default {
+    #                                 # Do Nothing. We want to keep the selection made by the above Device Type logic if the device is not virtual.
+    #                             }
+    #                         }
+
+    #                         # Clear Field if No Valid Choice Was Found
+    #                             if (($vr_Field_ActiveDirectoryOU_Input_control.SelectedItem -in "",$null) -and ($vr_Field_ActiveDirectoryOU_Input_control.Text -notin "",$null)) {
+    #                                 $vr_Field_ActiveDirectoryOU_Input_control.Text = $null
+    #                             }
+
+    #                 #EndRegion Active Directory OU
+    #                 # -----------------------------------------------------------------------------------------------------------------------
+
+    #                 # -----------------------------------------------------------------------------------------------------------------------
+    #                 # Time Zone
+    #                 # -----------------------------------------------------------------------------------------------------------------------
+    #                 #Region Time Zone
+    #                     # Clear Previous Field Entries
+    #                         $vr_Field_TimeZone_Input_control.Items.Clear()
+
+    #                     # Set Variables
+    #                         $Temp_Source_Items = $vr_Field_TimeZone_Input_source_content.$($vr_Field_Site_Input_control.SelectedItem).$($vr_Field_TimeZone_Input_source.propertyname)
+
+    #                     # Set DropDown Value
+    #                         [void] $vr_Field_TimeZone_Input_control.Items.Add($Temp_Source_Items)
+
+    #                     # Set Form Field Selected Item
+    #                         $vr_Field_TimeZone_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).timezone)
+
+    #                     # Clear Field if No Valid Choice Was Found
+    #                         if (($vr_Field_TimeZone_Input_control.SelectedItem -in "",$null) -and ($vr_Field_TimeZone_Input_control.Text -notin "",$null)) {
+    #                             $vr_Field_TimeZone_Input_control.Text = $null
+    #                         }
+
+    #                 #EndRegion Time Zone
+    #                 # -----------------------------------------------------------------------------------------------------------------------
+
+    #                     # #$vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou)
+    #                     # Write-Verbose "      Active Directory OU: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou)"
+    #                     # # Write-Host "          Active Directory OU: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou)"
+    #                     # Write-Host "          Active Directory OUs: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.psobject.Properties.Value.Count)"
+    #                     # Write-Verbose "          Success"
+
+    #                     # $vr_Field_TimeZone_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).timezone)
+    #                     # Write-Verbose "      Time Zone: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).timezone)"
+    #                     # Write-Host "          Time Zone: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).timezone)"
+    #                     # Write-Verbose "          Success"
+
+    #                 # Reconstruct Computer Name
+    #                     Write-Host "        Running Sub Functions: Invoke-vr_Event_ConstructComputerName"
+    #                     Invoke-vr_Event_ConstructComputerName -ErrorAction Stop
+    #             }
+    #             catch {
+    #                 Write-Error "          Error: Failed to update the control when the event was triggered"
+    #                 Write-Error "          $($PSItem.Exception.Message)"
+    #                 Exit 1402
+    #             }
+    #     }
+
+    #     end {
+    #         # Verbose Output
+    #             Write-Verbose ""
+    #             Write-Verbose "    Return: $($Return)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #             Write-Verbose "  End: $($MyInvocation.MyCommand)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+
+    #         # Return
+    #             Return $Return
+    #     }
+    # }
+
+    # function Invoke-vr_Event_ConstructComputerName {
+    #     <#
+    #     .SYNOPSIS
+    #     This function runs the event configured on the Computer Name field. It enables the field if it was previously disabled. If it as already enabled, there is no observable change.
+
+    #     .DESCRIPTION
+    #     This is a basic, user defined function for performing event-driven actions when called by an event on a field.
+
+    #     .LINK
+    #     fields.json
+    #     #>
+
+    #     [CmdletBinding()]
+    #     Param(
+    #     #     [Parameter(Mandatory=$true,ValueFromPipeline=$false,
+    #     #     HelpMessage="",
+    #     #     Position=0)]
+    #     #     [string]
+    #     #         $Name
+    #     )
+
+    #     begin {
+    #         # Verbose Output
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #             Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+
+    #         # Console Output
+    #             Write-Verbose "    - Event Triggered"
+    #             Write-Host "    - Event Triggered"
+    #             Write-Host "        Function: $($MyInvocation.MyCommand)"
+    #     }
+
+    #     process {
+    #         # Determine if Should Run
+    #             if ($vr_Field_CustomizeName_Input_control.Checked -eq $True) {
+    #                 Write-Host "          Customize Name: Enabled"
+    #                 Write-Host "          Status: Skipping Automatic Name Construction"
+    #                 Return
+    #             }
+
+    #         # Use OSDComputerName
+    #             try {
+    #                 $vr_TSEnvironment = New-Object -ComObject Microsoft.SMS.TSEnvironment
+
+    #                 $Temp_ComputerName = $vr_TSEnvironment.Value("OSDComputerName")
+    #             }
+    #             catch {
+    #                 Write-Host "    - Error: Could not get computer name from OSDComputerName"
+    #                 Write-Host "          $($PSItem.Exception.Message)"
+    #             }
+
+    #         # # Set Variables
+    #         #     $Temp_Location = "XXX"
+    #         #     $Temp_DeviceType = "X"
+    #         #     $Temp_OperatingSystem = "XX"
+    #         #     $Temp_Hyphen = "-"
+    #         #     $Temp_UID = "XXXXXX"
+
+    #         # # Get Data
+    #         #     # Location = Abbreviation of the Selected Site found in the site.json
+    #         #         $Temp_Location = $vr_Field_Site_Input_source_content.($vr_Field_Site_Input_control.SelectedItem).abbreviation
+
+    #         #         if ($Temp_Location -in "",$null) {
+    #         #             $Temp_Location = "XXX"
+    #         #         }
+
+    #         #     # Device Type = Single Digit Code for Device Type
+    #         #         $Temp_DeviceType = $vr_DeviceType
+
+    #         #         switch ($Temp_DeviceType) {
+    #         #             'Laptop' {$Temp_DeviceType = "L"}
+    #         #             'Desktop' {$Temp_DeviceType = "D"}
+    #         #             'Server' {$Temp_DeviceType = "S"}
+    #         #             Default {$Temp_DeviceType = "X"}
+    #         #         }
+
+    #         #         if ($vr_DeviceIsVirtual -eq $true) {
+    #         #             $Temp_DeviceType = "V"
+    #         #         }
+
+    #         #     # Operating System = Version Number of Windows OS
+    #         #         $Temp_OperatingSystem = $vr_Field_OperatingSystem_Input_control.SelectedItem
+
+    #         #         switch ($Temp_OperatingSystem) {
+    #         #             'Windows 7' {$Temp_OperatingSystem = "07"}
+    #         #             'Windows 8.1' {$Temp_OperatingSystem = "81"}
+    #         #             'Windows 10' {$Temp_OperatingSystem = "10"}
+    #         #             'Windows 11' {$Temp_OperatingSystem = "11"}
+    #         #             Default {$Temp_OperatingSystem = "00"}
+    #         #         }
+
+    #         #     # Hyphen = Static Value
+    #         #         # Do Nothing
+
+    #         #     # UID Prefix = Static Value Defined by Corporate Standard
+    #         #         # Do Nothing
+
+    #         #     # UID = Last 6 Characters of Serial Number
+    #         #         $Temp_UID = (Get-CimInstance -ClassName Win32_SystemEnclosure).SerialNumber
+    #         #         $Temp_UID = $Temp_UID.Substring($Temp_UID.Length - 6)
+
+    #         # # Concatenate Computer Name
+    #         #     $Temp_ComputerName = $Temp_Location + $Temp_DeviceType + $Temp_OperatingSystem + $Temp_Hyphen + $Temp_UID
+
+    #         # Add to Form Field
+    #             $vr_Field_ComputerName_Input_control.Text = $Temp_ComputerName
+    #     }
+
+    #     end {
+    #         # Verbose Output
+    #             Write-Verbose ""
+    #             Write-Verbose "    Return: $($Return)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+    #             Write-Verbose "  End: $($MyInvocation.MyCommand)"
+    #             Write-Verbose "--------------------------------------------------------------------------------------------------"
+
+    #         # Return
+    #             Return $Return
+    #     }
+    # }
 
     # function Invoke-vr_Event_CustomizeName {
     #     <#
@@ -752,7 +722,7 @@
 
 
 #-------------------------------------------------------------------------------------------------------------#
-# Built-In Functions (Do Not Rename)
+# Built-In Functions (Do Not Rename or Modify)
 #-------------------------------------------------------------------------------------------------------------#
 #Region
 
@@ -889,6 +859,26 @@
                 Write-Error "          $($PSItem.Exception.Message)"
                 Exit 1402
             }
+
+        # Get USMT State Stores
+            try {
+                $Temp_StorePath = Get-MECM_TSEnvironmentVariable -Name "vr_USMT_StorePath" -ErrorAction Stop
+                $Temp_SourceComputers = (Get-ChildItem -Path $Temp_StorePath -Directory -ErrorAction Stop).Name
+            }
+            catch {
+                Write-Host "        Error: Failed to get list of USMT State Stores from vr_USMT_StorePath"
+                Exit 1401
+            }
+
+        # Add Form Items
+            try {
+                $Temp_Field_Control = Get-Variable -Name "vr_Field_SourceComputerName_Input_control"
+                $Temp_Field_Control.Value.Items.AddRange($Temp_SourceComputers)
+            }
+            catch {
+                Write-Host "        Error: Failed to add USMT State Store options to form control"
+                Exit 1402
+            }
         }
 
         end {
@@ -900,4 +890,4 @@
         }
     }
 
-#EndRegion Built-In Functions (Do Not Rename)
+#EndRegion Built-In Functions (Do Not Rename or Modify)
