@@ -143,7 +143,12 @@
 
                                         'System.Object' {
                                             foreach ($Item in $Field.Value.properties.items.psobject.Properties) {
-                                                [void] $Temp_Field.Items.Add($Item.Name)
+                                                if ($Item.Name -ne "Length") {
+                                                    [void] $Temp_Field.Items.Add($Item.Name)
+                                                }
+                                                else {
+                                                    # Do Nothing
+                                                }
                                             }
                                         }
                                         Default { <# Do Nothing #>}
