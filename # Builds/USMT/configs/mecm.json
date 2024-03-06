@@ -4,6 +4,6 @@
     },
     "customvariables": {
         "vr_DeviceType": "Get-MECM_DeviceType",
-        "vr_DeviceIsVirtual": "Get-MECM_DeviceIsVirtual"
+        "vr_Device_Virtual": "Get-MECM_DeviceIsVirtual"
     }
 }

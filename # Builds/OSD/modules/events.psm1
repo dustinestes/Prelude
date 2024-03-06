@@ -252,7 +252,7 @@
                             }
 
                             # Override Above Device Type OU if the Guest is a Virtual Device
-                            switch ($vr_DeviceIsVirtual) {
+                            switch ($vr_Device_Virtual) {
                                 $true {
                                     if ($($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.VM) -notin "",$null) {
                                         $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.VM)
@@ -443,7 +443,7 @@
             #             Default {$Temp_DeviceType = "X"}
             #         }
 
-            #         if ($vr_DeviceIsVirtual -eq $true) {
+            #         if ($vr_Device_Virtual -eq $true) {
             #             $Temp_DeviceType = "V"
             #         }
 
@@ -832,7 +832,7 @@
 
                 # Determine if Device is Virtual
                     # Set Variables
-                        $Temp_Variable_Name = "vr_DeviceIsVirtual"
+                        $Temp_Variable_Name = "vr_Device_Virtual"
 
                     # Get Data
                         $Temp_Device_Model = (Get-CimInstance Win32_ComputerSystem -Verbose:$false).Model
