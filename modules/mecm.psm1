@@ -3,7 +3,7 @@
 #-------------------------------------------------------------------------------------------------------------#
 #
 #    Module Name:  Prelude_MECM
-#    Description:  Module for including MECM functions.
+#    Description:  Module for MECM Task Sequence integration.
 #    Version:      1.0.0
 #    Author:       Dustin Estes
 #    Created:      2015-02-12
@@ -23,7 +23,7 @@
         Determines if the current execution environment is an MECM Task Sequence.
 
         .DESCRIPTION
-        Determines if the current execution environment is an MECM Task Sequence by checking for the "TSManager" process name.
+        Checks for the TSManager process, which is only present during an active MECM Task Sequence.
 
         .EXAMPLE
         Confirm-MECM_InTaskSequence
@@ -33,15 +33,12 @@
 
         .OUTPUTS
         Boolean
-        True = Task Sequence is running
-        False = Task Sequence is not running
 
         .NOTES
         None
 
         .LINK
         None
-
         #>
 
         [CmdletBinding()]
@@ -54,21 +51,11 @@
         }
 
         process {
-            Write-Verbose "    Confirm MECM Task Sequence"
-            Write-Verbose "      - Check Process: TSManager"
-
             try {
-                if (Get-Process -Name TSManager -ErrorAction SilentlyContinue) {
-                    Write-Verbose "          Status: Running"
-                    $Return = $true
-                }
-                else {
-                    Write-Verbose "          Status: Not Running"
-                    $Return = $false
-                }
+                $Return = [bool](Get-Process -Name TSManager -ErrorAction SilentlyContinue)
             }
             catch {
-                Write-Error "          Error: Failed to confirm Task Sequence Environment"
+                Write-Error "          Error: Failed to confirm Task Sequence environment"
                 Write-Error "          $($PSItem.Exception.Message)"
                 Exit 1301
             }
@@ -90,12 +77,8 @@
         .SYNOPSIS
         Creates a COM Object of the TSEnvironment type.
 
-        .DESCRIPTION
-        Creates a COM Object of the TSEnvironment type for interacting with MECM Task Sequence environments.
-
         .EXAMPLE
         New-MECM_TSEnvironmentObject
-        Creates the COM Object.
 
         .INPUTS
         None
@@ -108,7 +91,6 @@
 
         .LINK
         None
-
         #>
 
         [CmdletBinding()]
@@ -121,13 +103,8 @@
         }
 
         process {
-            Write-Verbose "    MECM Task Sequence Environment"
-            Write-Verbose "      - Create TSEnvironment COM Object"
-
             try {
                 $Return = New-Object -ComObject Microsoft.SMS.TSEnvironment -ErrorAction Stop
-                Write-Verbose "          Status: Success"
-                Write-Verbose "          Value: $($Return)"
             }
             catch {
                 Write-Error "          Error: Failed to create TSEnvironment COM Object"
@@ -152,27 +129,20 @@
         .SYNOPSIS
         Closes the TSProgressUI window during a Task Sequence.
 
-        .DESCRIPTION
-        Closes the TSProgressUI window during a Task Sequence which allows for custom UI interfaces to be seen without the progress bar overlaying and remaining the topmost window.
-
         .EXAMPLE
         Stop-MECM_TSProgressUI
-        Closes the TSProgressUI window during a Task Sequence.
 
         .INPUTS
         None
 
         .OUTPUTS
-        Result
-        Success = Window closed successfully
-        Failure = Window failed to close
+        None
 
         .NOTES
         None
 
         .LINK
         None
-
         #>
 
         [CmdletBinding()]
@@ -185,110 +155,66 @@
         }
 
         process {
-            Write-Verbose "    MECM Task Sequence Environment"
-            Write-Verbose "      - Stop TSProgressUI Window"
-
             try {
                 $Object_TSProgressUI = New-Object -ComObject Microsoft.SMS.TSProgressUI -ErrorAction Stop
                 $Object_TSProgressUI.CloseProgressDialog()
-                Write-Verbose "          Status: Success"
-                $Return = "Success"
             }
             catch {
                 Write-Error "          Error: Failed to stop TSProgressUI window"
                 Write-Error "          $($PSItem.Exception.Message)"
-                $Return = "Failure"
                 Exit 1303
             }
         }
 
         end {
-            Write-Verbose ""
-            Write-Verbose "    Return: $($Return)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
             Write-Verbose "  End: $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-
-            Return $Return
         }
     }
 
     function Get-MECM_TSEnvironmentVariable {
         <#
         .SYNOPSIS
-        Gets the value of the specified Task Sequence Environment Variable.
-
-        .DESCRIPTION
-        Gets the value of the specified Task Sequence Environment Variable.
+        Gets the value of the specified Task Sequence variable.
 
         .PARAMETER Name
-        The name of the variable.
+        The name of the Task Sequence variable.
 
         .EXAMPLE
         Get-MECM_TSEnvironmentVariable -Name "OSDComputerName"
-        Gets the value stored in the Task Sequence Environment Variable named "OSDComputerName".
 
         .INPUTS
         None
 
         .OUTPUTS
-        String: Value stored within the variable.
+        String
 
         .NOTES
         None
 
         .LINK
         https://learn.microsoft.com/en-us/mem/configmgr/osd/understand/task-sequence-variables
-
         #>
 
         [CmdletBinding()]
         Param(
-            [Parameter(Mandatory=$true,ValueFromPipeline=$false,
-            HelpMessage="Provide the name of the Task Sequence Variable.",
-            Position=0)]
-            [string]
-                $Name
+            [Parameter(Mandatory=$true, Position=0)]
+            [string] $Name
         )
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
             Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-
-            Write-Verbose "    Confirm TSEnvironment COM Object Exists"
-            Write-Verbose "      - Variable Name: MECM_TSEnvironmentObject"
-
-            try {
-                if (Get-Variable -Name MECM_TSEnvironmentObject -ErrorAction SilentlyContinue) {
-                    Write-Verbose "          Status: Exists"
-                }
-                else {
-                    Write-Verbose "          Status: Not Exists"
-                    Write-Warning "          Warning: TSEnvironment COM Object does not exist. Creating now."
-
-                    Write-Verbose "      - Create Variable: MECM_TSEnvironmentObject"
-                    $MECM_TSEnvironmentObject = New-MECM_TSEnvironmentObject -ErrorAction Stop
-                    Write-Verbose "          Status: Success"
-                }
-            }
-            catch {
-                Write-Error "          Error: Failed to Confirm TSEnvironment COM Object Exists"
-                Write-Error "          $($PSItem.Exception.Message)"
-                Exit 1304
-            }
         }
 
         process {
-            Write-Verbose "    Get Task Sequence Variable Value"
-            Write-Verbose "      - TS Variable Name: $($Name)"
-
             try {
-                $Return = $MECM_TSEnvironmentObject.Value("$($Name)")
-                Write-Verbose "          Value: $($Return)"
+                $Return = $MECM_TSEnvironmentObject.Value($Name)
             }
             catch {
-                Write-Error "          Error: Failed to get the value from the Specified Task Sequence Environment Variable"
+                Write-Error "          Error: Failed to get Task Sequence variable '$Name'"
                 Write-Error "          $($PSItem.Exception.Message)"
                 Exit 1305
             }
@@ -308,102 +234,59 @@
     function Set-MECM_TSEnvironmentVariable {
         <#
         .SYNOPSIS
-        Sets the value of the specified Task Sequence Environment Variable to the provided value.
-
-        .DESCRIPTION
-        Sets the value of the specified Task Sequence Environment Variable to the provided value.
+        Sets the value of the specified Task Sequence variable.
 
         .PARAMETER Name
-        The name of the variable.
+        The name of the Task Sequence variable.
 
         .PARAMETER Value
-        The value to set on the variable.
+        The value to assign.
 
         .EXAMPLE
         Set-MECM_TSEnvironmentVariable -Name "OSDComputerName" -Value "WIN10PC01"
-        Sets the value of the Task Sequence Environment Variable named "OSDComputerName" to the provided value.
 
         .INPUTS
         None
 
         .OUTPUTS
-        Status: Success/Failure
+        None
 
         .NOTES
         None
 
         .LINK
         https://learn.microsoft.com/en-us/mem/configmgr/osd/understand/task-sequence-variables
-
         #>
 
         [CmdletBinding()]
         Param(
-            [Parameter(Mandatory=$true,ValueFromPipeline=$false,
-            HelpMessage="Provide the name of the Task Sequence Variable.",
-            Position=0)]
-            [string]
-                $Name,
-            [Parameter(Mandatory=$true,ValueFromPipeline=$false,
-            HelpMessage="Provide the value for the Task Sequence Variable.",
-            Position=1)]
-            [string]
-                $Value
+            [Parameter(Mandatory=$true, Position=0)]
+            [string] $Name,
+            [Parameter(Mandatory=$true, Position=1)]
+            [string] $Value
         )
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
             Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-
-            Write-Verbose "    Confirm TSEnvironment COM Object Exists"
-            Write-Verbose "      - Variable Name: MECM_TSEnvironmentObject"
-
-            try {
-                if (Get-Variable -Name MECM_TSEnvironmentObject -ErrorAction SilentlyContinue) {
-                    Write-Verbose "          Status: Exists"
-                }
-                else {
-                    Write-Verbose "          Status: Not Exists"
-                    Write-Warning "          Warning: TSEnvironment COM Object does not exist. Creating now."
-
-                    Write-Verbose "      - Create Variable: MECM_TSEnvironmentObject"
-                    $MECM_TSEnvironmentObject = New-MECM_TSEnvironmentObject -ErrorAction Stop
-                    Write-Verbose "          Status: Success"
-                }
-            }
-            catch {
-                Write-Error "          Error: Failed to Confirm TSEnvironment COM Object Exists"
-                Write-Error "          $($PSItem.Exception.Message)"
-                Exit 1304
-            }
         }
 
         process {
-            Write-Verbose "    Set Task Sequence Variable Value"
-            Write-Verbose "      - TS Variable Name: $($Name)"
-            Write-Verbose "      - TS Variable Value: $($Value)"
-
             try {
-                $MECM_TSEnvironmentObject.Value("$($Name)") = $Value
-                $Return = "Success"
-                Write-Verbose "          Value: $($Return)"
+                $MECM_TSEnvironmentObject.Value($Name) = $Value
             }
             catch {
-                Write-Error "          Error: Failed to set the value on the Specified Task Sequence Environment Variable"
+                Write-Error "          Error: Failed to set Task Sequence variable '$Name'"
                 Write-Error "          $($PSItem.Exception.Message)"
                 Exit 1306
             }
         }
 
         end {
-            Write-Verbose ""
-            Write-Verbose "    Return: $($Return)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
             Write-Verbose "  End: $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-
-            Return $Return
         }
     }
 
@@ -418,32 +301,31 @@
     function Invoke-MECM_SetTaskSequenceVariables {
         <#
         .SYNOPSIS
-        The main process function for enumerating over the fields and setting the Task Sequence Variable values.
+        Writes submitted form values to their corresponding Task Sequence variables.
 
         .DESCRIPTION
-        The main process function for enumerating over the fields and setting the Task Sequence Variable values. It
-        performs the analysis of the fields, gathers the MECM settings from the fields.json file, and then sets the
-        Task Sequence variables if the requirements are met.
+        Iterates through the form definition, reads each submitted field value from
+        $Prelude_SubmittedValues, and sets the corresponding Task Sequence variable.
+        Skips fields with mecm.enabled = false or no mecm.variable defined.
 
         .EXAMPLE
         Invoke-MECM_SetTaskSequenceVariables
-        Sets the Task Sequence Environment Variables to their respective form field values.
 
         .INPUTS
         None
 
         .OUTPUTS
-        System.Boolean
+        None
 
         .NOTES
-        None
+        Reads from $Prelude_SubmittedValues (hashtable set by Show-Prelude_Renderer)
+        and $Config_Form (the loaded form definition).
 
         .LINK
         prelude.ps1
 
         .LINK
-        fields.json
-
+        forms/osd.json
         #>
 
         [CmdletBinding()]
@@ -459,124 +341,65 @@
 
         process {
             try {
-                if (($MECM_TaskSequenceRunning -eq $true) -or ($Config_Initialize.debugging.enabled -eq $true)) {
-                    foreach ($Item in $Config_fields.psobject.properties) {
-                        # Set Variables
-                            $MECM_Continue = $true
+                if (-not ($MECM_TaskSequenceRunning -eq $true) -and -not ($Config_Initialize.debugging.enabled -eq $true)) {
+                    Write-Host "        Status: Skipped — Task Sequence not running"
+                    return
+                }
 
-                        # Iterate Through Fields
-                            Write-Host "        $($Item.Name)"
+                foreach ($FieldName in $Config_Form.fields.psobject.Properties.Name) {
+                    $FieldDef = $Config_Form.fields.$FieldName
 
-                        # Determine if MECM Configuration is Enabled
-                            if ($Item.Value.mecm.enabled -eq $false) {
-                                Write-Host "            MECM Enabled: $($Item.Value.mecm.enabled)"
-                                $MECM_Continue = $false
-                            }
-                            elseif ($Item.Value.mecm.enabled -in "",$null) {
-                                Write-Host "            MECM Enabled: $($Item.Value.mecm.enabled)"
-                                $MECM_Continue = $false
-                            }
-                            elseif ($Item.Value.mecm.enabled -eq $true) {
-                                Write-Host "            MECM Enabled: $($Item.Value.mecm.enabled)"
-                                $MECM_Continue = $true
-                            }
-                            else {
-                                Write-Host "            MECM Enabled: $($Item.Value.mecm.enabled)"
-                                Write-Host "            Error: An invalid value was found in the MECM Enabled field"
-                                Exit 1308
-                            }
+                    Write-Host "        $FieldName"
 
-                        # Determine if Variable Name is Set
-                            if ($MECM_Continue -eq $true) {
-                                if ($Item.Value.mecm.tsvariablename -notin "",$null) {
-                                    Write-Host "            TS Variable Name: $($Item.Value.mecm.tsvariablename)"
-
-                                    $Field_Type = Get-Variable -Name "Prelude_Field_$($Item.Name)_Type" -ValueOnly
-                                    $MECM_TSVariable_Value = Get-Variable -Name "Prelude_Field_$($Item.Name)_control" -ValueOnly
-
-                                    switch ($Field_Type) {
-                                        'System.Windows.Forms.TextBox' {
-                                            Write-Host "            Value: $($MECM_TSVariable_Value.Text)"
-                                        }
-                                        'System.Windows.Forms.ComboBox' {
-                                            Write-Host "            Value: $($MECM_TSVariable_Value.SelectedItem)"
-                                        }
-                                        'System.Windows.Forms.CheckBox' {
-                                            Write-Host "            Value: $($MECM_TSVariable_Value.Checked)"
-                                        }
-                                        Default {
-                                            Write-Host "            Value: $($MECM_TSVariable_Value.Text)"
-                                        }
-                                    }
-
-                                    $MECM_Continue = $true
-                                }
-                                elseif ($Item.Value.mecm.tsvariablename -in "",$null) {
-                                    Write-Host "            TS Variable Name: Value Not Found"
-                                    Write-Host "            Error: A value was not found in the TS Variable Name field"
-                                    Exit 1309
-                                }
-                                else {
-                                    Write-Host "            TS Variable Name: $($Item.Value.mecm.tsvariablename)"
-                                    Write-Host "            Error: An invalid value was found in the MECM TSVariableName field"
-                                    Exit 1310
-                                }
-                            }
-                            else {
-                                Write-Host "            Status: Not Processed"
-                            }
-
-                            if ($Item.Value.mecm.tsvariablename -eq "Prelude_AssignedUser") {
-                                Write-Host "            Resolved Value: $($Prelude_Field_AssignedUser_Input_source_content.$($MECM_TSVariable_Value.SelectedItem).SMSID)"
-                            }
-
-                        # Set TSVariable Unless Disabled Using mecm.json Configuration Setting
-                            if (($MECM_Continue -eq $true) -and ($Config_mecm.configuration.tsinteractionwhendebugging -eq $true)) {
-                                switch ($Field_Type) {
-                                    'System.Windows.Forms.TextBox' {
-                                        Set-MECM_TSEnvironmentVariable -Name $Item.Value.mecm.tsvariablename -Value $MECM_TSVariable_Value.Text -ErrorAction Stop
-                                        Write-Host "            Status: Success"
-                                    }
-                                    'System.Windows.Forms.ComboBox' {
-                                        if ($Item.Value.mecm.tsvariablename -eq "Prelude_AssignedUser") {
-                                            Set-MECM_TSEnvironmentVariable -Name $Item.Value.mecm.tsvariablename -Value $Prelude_Field_AssignedUser_Input_source_content.$($MECM_TSVariable_Value.SelectedItem).SMSID -ErrorAction Stop
-                                            Write-Host "            Resolved Value: $($Prelude_Field_AssignedUser_Input_source_content.$($MECM_TSVariable_Value.SelectedItem).SMSID)"
-                                        }
-                                        else {
-                                            Set-MECM_TSEnvironmentVariable -Name $Item.Value.mecm.tsvariablename -Value $MECM_TSVariable_Value.SelectedItem -ErrorAction Stop
-                                        }
-                                        Write-Host "            Status: Success"
-                                    }
-                                    'System.Windows.Forms.CheckBox' {
-                                        Set-MECM_TSEnvironmentVariable -Name $Item.Value.mecm.tsvariablename -Value $MECM_TSVariable_Value.Checked -ErrorAction Stop
-                                        Write-Host "            Status: Success"
-                                    }
-                                    Default {
-                                        Set-MECM_TSEnvironmentVariable -Name $Item.Value.mecm.tsvariablename -Value $MECM_TSVariable_Value.Text -ErrorAction Stop
-                                        Write-Host "            Status: Success"
-                                    }
-                                }
-                            }
-                            elseif (($MECM_Continue -eq $true) -and ($Config_mecm.configuration.tsinteractionwhendebugging -eq $false)) {
-                                Write-Host "            Status: Skipping because Task Sequence interaction is disabled in the mecm.json file."
-                            }
+                    # Skip fields with MECM disabled or no variable name
+                    if ($FieldDef.mecm.enabled -ne $true) {
+                        Write-Host "            Status: Skipped — mecm.enabled is false"
+                        continue
                     }
-                }
-                elseif ($MECM_TaskSequenceRunning -eq $false) {
-                    Write-Host "        Status: Skipping due to MECM Task Sequence Environment not running"
-                }
-                else {
-                    Write-Host "        Error: Failed to perform the Set Task Sequence Variables steps"
-                    Exit 1307
+                    if ($FieldDef.mecm.variable -in "",$null) {
+                        Write-Host "            Status: Skipped — no mecm.variable defined"
+                        continue
+                    }
+
+                    $TSVariable = $FieldDef.mecm.variable
+                    $RawValue   = $Prelude_SubmittedValues[$FieldName]
+
+                    Write-Host "            TS Variable: $TSVariable"
+                    Write-Host "            Raw Value:   $RawValue"
+
+                    # Resolve valueProperty for fields like AssignedUser (need SMSID not display name)
+                    $ResolvedValue = $RawValue
+                    if ($FieldDef.mecm.valueProperty -and $FieldDef.source.type -ieq "file") {
+                        try {
+                            $SourceContent = Get-Content -Path $FieldDef.source.path -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+                            if ($SourceContent.$RawValue) {
+                                $ResolvedValue = $SourceContent.$RawValue.$($FieldDef.mecm.valueProperty)
+                                Write-Host "            Resolved Value: $ResolvedValue"
+                            }
+                        }
+                        catch {
+                            Write-Host "            Warning: Could not resolve valueProperty — using raw value"
+                        }
+                    }
+
+                    # Write to Task Sequence (guarded by tsinteractionwhendebugging in debug mode)
+                    $ShouldWrite = $MECM_TaskSequenceRunning -eq $true -or
+                                  ($Config_Initialize.debugging.enabled -eq $true -and $Config_mecm.configuration.tsinteractionwhendebugging -eq $true)
+
+                    if ($ShouldWrite) {
+                        Set-MECM_TSEnvironmentVariable -Name $TSVariable -Value "$ResolvedValue" -ErrorAction Stop
+                        Write-Host "            Status: Set"
+                    }
+                    else {
+                        Write-Host "            Status: Skipped — TS interaction disabled in debug mode"
+                    }
                 }
             }
             catch {
-                Write-Host "        Error: Failed to perform the Set Task Sequence Variables steps"
+                Write-Host "        Error: Failed during Set Task Sequence Variables"
                 Write-Host "            $($PSItem.Exception.Message)"
                 Exit 1307
             }
-
-            $Return = $true
         }
 
         end {
@@ -601,35 +424,31 @@
     function Get-MECM_DeviceType {
         <#
         .SYNOPSIS
-        Determines the device type by getting the Enclosure Chassis Type from WMI and comparing it to a list of known device types.
+        Determines the device type from WMI chassis type and sets the specified Task Sequence variable.
+
+        .PARAMETER VariableName
+        The Task Sequence variable to set.
 
         .EXAMPLE
         Get-MECM_DeviceType -VariableName "Prelude_DeviceType"
-        Gets the device type and sets the specified Task Sequence variable.
 
         .INPUTS
         None
 
         .OUTPUTS
-        System.Array [string]DeviceType,[string]Status
-            DeviceType: Laptop, Desktop, Server, Unknown
-            Status: Success, Skipped because Task Sequence Environment is not running
+        Array: [string]DeviceType, [string]Status
+
+        .NOTES
+        None
 
         .LINK
         prelude.ps1
-
-        .LINK
-        mecm.json
-
         #>
 
         [CmdletBinding()]
         Param(
-            [Parameter(Mandatory=$true,ValueFromPipeline=$false,
-            HelpMessage="Provide the key name in the mecm.json value field called customvariables",
-            Position=0)]
-            [string]
-                $VariableName
+            [Parameter(Mandatory=$true, Position=0)]
+            [string] $VariableName
         )
 
         begin {
@@ -641,58 +460,36 @@
         }
 
         process {
-            Write-Verbose "    Determine Device Type"
-            Write-Verbose "      - Get Device Information"
+            $ChassisType_Laptop  = @(8, 9, 10, 11, 12, 14, 18, 21, 30, 31, 32)
+            $ChassisType_Desktop = @(3, 4, 5, 6, 7, 13, 15, 16, 35, 36)
+            $ChassisType_Server  = @(23, 28)
 
-            # Logic Tables
-                $ChassisType_Laptop = @(
-                    8, 9, 10, 11, 12, 14, 18, 21, 30, 31, 32
-                )
-                $ChassisType_Desktop = @(
-                    3, 4, 5, 6, 7, 13, 15, 16, 35, 36
-                )
-                $ChassisType_Server = @(
-                    23, 28
-                )
+            $Temp_ChassisType = $((Get-CimInstance Win32_SystemEnclosure -Verbose:$false).ChassisTypes).ToString()
 
-            # Get Data
-                $Temp_ChassisType = $((Get-CimInstance Win32_SystemEnclosure -Verbose:$false).ChassisTypes).ToString()
-                Write-Verbose "          Chassis Type: $($Temp_ChassisType)"
+            switch ($Temp_ChassisType) {
+                {$ChassisType_Laptop  -eq $_} { $Device_Type = "Laptop"  }
+                {$ChassisType_Desktop -eq $_} { $Device_Type = "Desktop" }
+                {$ChassisType_Server  -eq $_} { $Device_Type = "Server"  }
+                Default                       { $Device_Type = "Unknown" }
+            }
 
-            # Determine Device Type
-                switch ($Temp_ChassisType) {
-                    {$ChassisType_Laptop  -eq $_} { $Device_Type = "Laptop" }
-                    {$ChassisType_Desktop -eq $_} { $Device_Type = "Desktop" }
-                    {$ChassisType_Server  -eq $_} { $Device_Type = "Server" }
-                    Default                       { $Device_Type = "Unknown" }
-                }
-                Write-Verbose "          Chassis Name: $($Device_Type)"
+            $ShouldWrite = $MECM_TaskSequenceRunning -eq $true -or
+                           ($Config_Initialize.debugging.enabled -eq $true -and $Config_mecm.configuration.tsinteractionwhendebugging -eq $true)
 
-            # Set Task Sequence Variable
-                Write-Verbose "      - Set Task Sequence Environment Variable"
-                Write-Verbose "          Name: $($VariableName)"
-                Write-Verbose "          Value: $($Device_Type)"
+            if ($ShouldWrite) {
+                Set-MECM_TSEnvironmentVariable -Name $VariableName -Value $Device_Type -ErrorAction Stop
+                $Status = "Success"
+            }
+            else {
+                $Status = "Skipped"
+            }
 
-                if (($MECM_TaskSequenceRunning -eq $true) -or (($Config_Initialize.debugging.enabled -eq $true) -and ($Config_mecm.configuration.tsinteractionwhendebugging -eq $true))) {
-                    Set-MECM_TSEnvironmentVariable -Name $VariableName -Value $Device_Type -ErrorAction Stop
-                    Write-Verbose "          Status: Success"
-                    $Status = "Success"
-                }
-                elseif (($Config_Initialize.debugging.enabled -eq $true) -and ($Config_mecm.configuration.tsinteractionwhendebugging -eq $false)) {
-                    Write-Verbose "          Status: Skipped because Task Sequence Interaction When Debugging is not enabled in the mecm.json config file."
-                    $Status = "Skipped because Task Sequence Interaction When Debugging is not enabled in the mecm.json config file."
-                }
-                else {
-                    Write-Verbose "          Status: Skipped because Task Sequence Environment is not running"
-                    $Status = "Skipped because Task Sequence Environment is not running"
-                }
-
-            $Return = $Device_Type,$Status
+            $Return = $Device_Type, $Status
         }
 
         end {
             Write-Verbose ""
-            Write-Verbose "    Return: $($Return -join ",")"
+            Write-Verbose "    Return: $($Return -join ',')"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
             Write-Verbose "  End: $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
@@ -704,33 +501,31 @@
     function Get-MECM_DeviceIsVirtual {
         <#
         .SYNOPSIS
-        Determines if the device is a Virtual Machine by comparing the Model from WMI against a list of known virtual platform strings.
+        Determines if the device is a virtual machine and sets the specified Task Sequence variable.
+
+        .PARAMETER VariableName
+        The Task Sequence variable to set.
 
         .EXAMPLE
         Get-MECM_DeviceIsVirtual -VariableName "Prelude_Device_Virtual"
-        Determines if the device is a Virtual Machine and sets the specified Task Sequence variable.
 
         .INPUTS
         None
 
         .OUTPUTS
-        System.Array [bool]IsVirtual,[string]Status
+        Array: [bool]IsVirtual, [string]Status
+
+        .NOTES
+        None
 
         .LINK
         prelude.ps1
-
-        .LINK
-        mecm.json
-
         #>
 
         [CmdletBinding()]
         Param(
-            [Parameter(Mandatory=$true,ValueFromPipeline=$false,
-            HelpMessage="Provide the key name in the mecm.json value field called customvariables",
-            Position=0)]
-            [string]
-                $VariableName
+            [Parameter(Mandatory=$true, Position=0)]
+            [string] $VariableName
         )
 
         begin {
@@ -742,47 +537,32 @@
         }
 
         process {
-            Write-Verbose "    Determine if Device is a Virtual Machine"
-            Write-Verbose "      - Get Device Information"
+            $Temp_Model      = (Get-CimInstance Win32_ComputerSystem -Verbose:$false).Model
+            $Device_IsVirtual = $false
 
-            # Get Data
-                $Temp_Model = (Get-CimInstance Win32_ComputerSystem -Verbose:$false).Model
-                Write-Verbose "          Model: $($Temp_Model)"
+            switch -Wildcard ($Temp_Model) {
+                "*Virtual Machine*" { $Device_IsVirtual = $true }   # Microsoft Hyper-V
+                "*VirtualBox*"      { $Device_IsVirtual = $true }   # Oracle VirtualBox
+                "*VMware Virtual*"  { $Device_IsVirtual = $true }   # VMware
+            }
 
-            # Determine if Device Is Virtual
-                $Device_IsVirtual = $false
+            $ShouldWrite = $MECM_TaskSequenceRunning -eq $true -or
+                           ($Config_Initialize.debugging.enabled -eq $true -and $Config_mecm.configuration.tsinteractionwhendebugging -eq $true)
 
-                switch -Wildcard ($Temp_Model) {
-                    "*Virtual Machine*"     { $Device_IsVirtual = $true }   # Microsoft Hyper-V
-                    "*VirtualBox*"          { $Device_IsVirtual = $true }   # Oracle VirtualBox
-                    "*VMware Virtual*"      { $Device_IsVirtual = $true }   # VMware
-                }
+            if ($ShouldWrite) {
+                Set-MECM_TSEnvironmentVariable -Name $VariableName -Value "$Device_IsVirtual" -ErrorAction Stop
+                $Status = "Success"
+            }
+            else {
+                $Status = "Skipped"
+            }
 
-            # Set Task Sequence Variable
-                Write-Verbose "      - Set Task Sequence Environment Variable"
-                Write-Verbose "          Name: $($VariableName)"
-                Write-Verbose "          Value: $($Device_IsVirtual)"
-
-                if (($MECM_TaskSequenceRunning -eq $true) -or (($Config_Initialize.debugging.enabled -eq $true) -and ($Config_mecm.configuration.tsinteractionwhendebugging -eq $true))) {
-                    Set-MECM_TSEnvironmentVariable -Name $VariableName -Value $Device_IsVirtual -ErrorAction Stop
-                    Write-Verbose "          Status: Success"
-                    $Status = "Success"
-                }
-                elseif (($Config_Initialize.debugging.enabled -eq $true) -and ($Config_mecm.configuration.tsinteractionwhendebugging -eq $false)) {
-                    Write-Verbose "          Status: Skipped because Task Sequence Interaction When Debugging is not enabled in the mecm.json config file."
-                    $Status = "Skipped because Task Sequence Interaction When Debugging is not enabled in the mecm.json config file."
-                }
-                else {
-                    Write-Verbose "          Status: Skipped because Task Sequence Environment is not running"
-                    $Status = "Skipped because Task Sequence Environment is not running"
-                }
-
-            $Return = $Device_IsVirtual,$Status
+            $Return = $Device_IsVirtual, $Status
         }
 
         end {
             Write-Verbose ""
-            Write-Verbose "    Return: $($Return -join ",")"
+            Write-Verbose "    Return: $($Return -join ',')"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
             Write-Verbose "  End: $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"

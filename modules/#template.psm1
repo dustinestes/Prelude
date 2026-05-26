@@ -55,11 +55,8 @@
     #
     #     [CmdletBinding()]
     #     Param(
-    #         [Parameter(Mandatory=$true,ValueFromPipeline=$false,
-    #         HelpMessage="",
-    #         Position=0)]
-    #         [string]
-    #             $Name
+    #         [Parameter(Mandatory=$true, Position=0)]
+    #         [string] $Name
     #     )
     #
     #     begin {

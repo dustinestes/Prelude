@@ -1,0 +1,11 @@
+{
+    "title": "USMT — User State Migration",
+    "description": "Complete the fields below to configure the user state migration task sequence.",
+    "sequence": [
+        "capture",
+        "restore"
+    ],
+    "currentStep": 0,
+    "fields": {},
+    "layout": []
+}

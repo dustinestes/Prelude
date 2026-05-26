@@ -4,30 +4,29 @@ Clear-Host
 <# ------------------------------------------------------------------------------------------------------------------------------------------
     Initialize Script
 ---------------------------------------------------------------------------------------------------------------------------------------------
-    Section for initializing the script
+    Load the initial config, modules, and logging infrastructure.
 ------------------------------------------------------------------------------------------------------------------------------------------ #>
 #Region
 
-    # Import Initial Files
+    # Load bootstrap config and initialize module
         $Config_Initialize          = Get-Content -Raw ".\configs\initialize.json" | ConvertFrom-Json
         Import-Module -Name ".\modules\initialize.psm1"
 
-    # Script Information
+    # Script metadata
         $Script_Timestamp_Start     = Get-Prelude_TimeStamp
         $Script_Start_DateTimeObject= (Get-Date).ToUniversalTime()
         $Script_Start_DateUTC       = $Script_Start_DateTimeObject.ToString("yyyy-MM-dd")
         $Script_Start_TimeUTC       = $Script_Start_DateTimeObject.ToString("HH:mm:ssZ")
         $Script_Start_UnixEquinox   = (New-TimeSpan -Start (Get-Date "01/01/1970") -End $Script_Start_DateTimeObject).TotalSeconds
 
-    # User Information
-        $User_SecurityObject        = Invoke-Expression $Config_Initialize.environment.user -ErrorAction Stop
-
     # Paths
-        $Path_OutputFolder          = $ExecutionContext.InvokeCommand.ExpandString($Config_Initialize.environment.path)
         $Path_Assets                = $Config_Initialize.script.folders.assets
         $Path_Bin                   = $Config_Initialize.script.folders.bin
         $Path_Configs               = $Config_Initialize.script.folders.configs
+        $Path_Forms                 = $Config_Initialize.script.folders.forms
         $Path_Modules               = $Config_Initialize.script.folders.modules
+        $Path_Source                = $Config_Initialize.script.folders.source
+        $Path_UI                    = $Config_Initialize.script.folders.ui
 
     # Logging
         $Log_Folder                 = $ExecutionContext.InvokeCommand.ExpandString($Config_Initialize.logging.path)
@@ -41,54 +40,49 @@ Clear-Host
 <# ------------------------------------------------------------------------------------------------------------------------------------------
     Initialize Logging
 ---------------------------------------------------------------------------------------------------------------------------------------------
-    Section for initializing the logging
+    Start transcript logging to disk.
 ------------------------------------------------------------------------------------------------------------------------------------------ #>
 #Region
 
-    # Start Section Logging
-        Write-Host "  Initialize Logging"
+    Write-Host "  Initialize Logging"
 
-    # Set Log Path
-        Write-Host "    - Set Variables"
-        Write-Host "        Folder:"$Log_Folder
-        Write-Host "        Name:"$Log_Name
-        Write-Host "        Path:"$Log_Path
+    Write-Host "    - Set Variables"
+    Write-Host "        Folder: $Log_Folder"
+    Write-Host "        Name:   $Log_Name"
+    Write-Host "        Path:   $Log_Path"
 
-    # Begin Transcript Logging
-        Write-Host "    - Start Transcript: " -NoNewline
-        try {
-            Start-Transcript -Path $Log_Path -Append -Force -ErrorAction Stop | Out-Null
-            Write-Host "Success" -ForegroundColor Green
-        }
-        catch {
-            Write-Host "Failure" -ForegroundColor Red
-            Write-Host "        $($PSItem.Exception.Message)"
-            Exit 1101
-        }
+    Write-Host "    - Start Transcript: " -NoNewline
+    try {
+        Start-Transcript -Path $Log_Path -Append -Force -ErrorAction Stop | Out-Null
+        Write-Host "Success" -ForegroundColor Green
+    }
+    catch {
+        Write-Host "Failure" -ForegroundColor Red
+        Write-Host "        $($PSItem.Exception.Message)"
+        Exit 1101
+    }
 
-    # End Section Logging
-        Write-Host "  End: Initialize Logging"
-        Write-Host ""
+    Write-Host "  End: Initialize Logging"
+    Write-Host ""
 
-    # Write Log Header
-        Write-Host "------------------------------------------------------------------------------"
-        Write-Host "  Prelude"
-        Write-Host "------------------------------------------------------------------------------"
-        Write-Host "    Author:    Dustin Estes"
-        Write-Host "    Date:      2015-02-12"
-        Write-Host "    Copyright: Dustin Estes | All rights reserved"
-        Write-Host "    Purpose:   Presents the Prelude configuration interface to the operator during"
-        Write-Host "               the Task Sequence."
-        Write-Host "------------------------------------------------------------------------------"
-        Write-Host ""
-        Write-Host "    Note: All times are in UTC Format"
-        Write-Host ""
-        Write-Host "    Start Date:       " $Script_Start_DateUTC
-        Write-Host "    Start Time:       " $Script_Start_TimeUTC
-        Write-Host "    Start Time (Unix):" $Script_Start_UnixEquinox
-        Write-Host ""
-        Write-Host "------------------------------------------------------------------------------"
-        Write-Host ""
+    Write-Host "------------------------------------------------------------------------------"
+    Write-Host "  Prelude"
+    Write-Host "------------------------------------------------------------------------------"
+    Write-Host "    Author:    Dustin Estes"
+    Write-Host "    Date:      2015-02-12"
+    Write-Host "    Copyright: Dustin Estes | All rights reserved"
+    Write-Host "    Purpose:   Presents the Prelude configuration interface to the operator"
+    Write-Host "               during the Task Sequence."
+    Write-Host "------------------------------------------------------------------------------"
+    Write-Host ""
+    Write-Host "    Note: All times are in UTC"
+    Write-Host ""
+    Write-Host "    Start Date:        $Script_Start_DateUTC"
+    Write-Host "    Start Time:        $Script_Start_TimeUTC"
+    Write-Host "    Start Time (Unix): $Script_Start_UnixEquinox"
+    Write-Host ""
+    Write-Host "------------------------------------------------------------------------------"
+    Write-Host ""
 
 #EndRegion Initialize Logging
 <# --------------------------------------------------------------------------------------------------------------------------------------- #>
@@ -97,41 +91,40 @@ Clear-Host
 <# ------------------------------------------------------------------------------------------------------------------------------------------
     Import Content
 ---------------------------------------------------------------------------------------------------------------------------------------------
-    Import all content necessary for use within the script
+    Import all PowerShell modules and JSON config files.
 ------------------------------------------------------------------------------------------------------------------------------------------ #>
 #Region
 
     Write-Host "  Import Content"
 
-    # Import PowerShell Modules
+    # PowerShell Modules
         Write-Host "    - PowerShell Modules"
 
-        foreach ($File in (Get-ChildItem -Path $Path_Modules -Recurse | Where-Object -FilterScript { $_.Extension -eq ".psm1" })) {
+        foreach ($File in (Get-ChildItem -Path $Path_Modules -Recurse | Where-Object { $_.Extension -eq ".psm1" -and $_.Name -notlike "#*" })) {
             try {
                 Import-Module -Name $($Path_Modules + "\" + $File.Name) -Force -ErrorAction Stop
                 Write-Host "        $($File.Name): Success"
             }
             catch {
-                Write-Host "        $($File.Name): Failed to Import PowerShell Module"
+                Write-Host "        $($File.Name): Failed to import module"
                 Write-Host "            $($PSItem.Exception.Message)"
                 Exit 1201
             }
         }
 
-    # Import JSON Config Files
+    # JSON Config Files
         Write-Host "    - JSON Config Files"
 
-        foreach ($File in (Get-ChildItem -Path $Path_Configs -Recurse | Where-Object -FilterScript { $_.Extension -eq ".json" })) {
+        foreach ($File in (Get-ChildItem -Path $Path_Configs -Recurse | Where-Object { $_.Extension -eq ".json" })) {
             try {
-                $Variable_Name = "Config_" + $File.BaseName
+                $Variable_Name  = "Config_" + $File.BaseName
                 $Variable_Value = Get-Content -Path $($Path_Configs + "\" + $File.Name) -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-
                 New-Variable -Name $Variable_Name -Value $Variable_Value -Force -ErrorAction Stop
                 Write-Host "        $($File.Name): Success"
-                Write-Host "            Variable Name: $($Variable_Name)"
+                Write-Host "            Variable: $($Variable_Name)"
             }
             catch {
-                Write-Host "        $($File.Name): Failed to Import JSON Config File"
+                Write-Host "        $($File.Name): Failed to import config"
                 Write-Host "            $($PSItem.Exception.Message)"
                 Exit 1202
             }
@@ -147,100 +140,79 @@ Clear-Host
 <# ------------------------------------------------------------------------------------------------------------------------------------------
     Initialize MECM Environment
 ---------------------------------------------------------------------------------------------------------------------------------------------
-    Validate and initialize the MECM Environment and COM Objects
+    Confirm the Task Sequence environment and prepare MECM COM objects.
 ------------------------------------------------------------------------------------------------------------------------------------------ #>
 #Region
 
     Write-Host "  Initialize MECM Environment"
 
-    # Confirm Task Sequence Environment
+    # Confirm Task Sequence
         Write-Host "    - Confirm Task Sequence Environment"
         $MECM_TaskSequenceRunning = $false
 
         try {
             $MECM_TaskSequenceRunning = Confirm-MECM_InTaskSequence -ErrorAction Stop
-
-            if ($MECM_TaskSequenceRunning -eq $true) {
-                Write-Host "        Status: Running"
-            }
-            elseif ($MECM_TaskSequenceRunning -eq $false) {
-                Write-Host "        Status: Not Running"
-            }
-            else {
-                Write-Host "        Error: Failed to confirm Task Sequence Environment"
-                Exit 1301
-            }
+            Write-Host "        Status: $(if ($MECM_TaskSequenceRunning) { 'Running' } else { 'Not Running' })"
         }
         catch {
-            Write-Host "        Error: Failed to confirm Task Sequence Environment"
-            Write-Host "            $($PSItem.Exception.Message)"
+            Write-Host "        Error: $($PSItem.Exception.Message)"
             Exit 1301
         }
 
     # Create TSEnvironment COM Object
         Write-Host "    - Create TSEnvironment COM Object"
 
-        if ($MECM_TaskSequenceRunning -eq $true) {
-            $MECM_TSEnvironmentObject = New-MECM_TSEnvironmentObject -ErrorAction Stop
-            Write-Host "        Status: Success"
-        }
-        elseif ($MECM_TaskSequenceRunning -eq $false) {
-            Write-Host "        Status: Skipped. Task Sequence not running."
+        if ($MECM_TaskSequenceRunning) {
+            try {
+                $MECM_TSEnvironmentObject = New-MECM_TSEnvironmentObject -ErrorAction Stop
+                Write-Host "        Status: Success"
+            }
+            catch {
+                Write-Host "        Error: $($PSItem.Exception.Message)"
+                Exit 1302
+            }
         }
         else {
-            Write-Host "        Error: Unknown error occurred during MECM Task Sequence Environment Steps"
-            Exit 1300
+            Write-Host "        Status: Skipped — Task Sequence not running"
         }
 
-    # Close TSProgressUI Window
+    # Close TSProgressUI
         Write-Host "    - Close TSProgressUI Window"
 
-        if ($MECM_TaskSequenceRunning -eq $true) {
+        if ($MECM_TaskSequenceRunning) {
             try {
                 Stop-MECM_TSProgressUI -ErrorAction Stop
                 Write-Host "        Status: Success"
             }
             catch {
-                Write-Host "        Error: Failed to stop TSProgressUI window"
-                Write-Host "            $($PSItem.Exception.Message)"
+                Write-Host "        Error: $($PSItem.Exception.Message)"
                 Exit 1303
             }
         }
-        elseif ($MECM_TaskSequenceRunning -eq $false) {
-            Write-Host "        Status: Skipped. Task Sequence not running."
-        }
         else {
-            Write-Host "        Error: Unknown error occurred during MECM Task Sequence Environment Steps"
-            Exit 1303
+            Write-Host "        Status: Skipped — Task Sequence not running"
         }
 
-    # Set Custom Variables Stored in mecm.json File
-        Write-Host "    - Set Custom Variables Stored in mecm.json File"
+    # Set Custom Variables
+        Write-Host "    - Set Custom Variables"
 
-        if (($MECM_TaskSequenceRunning -eq $true) -or ($Config_Initialize.debugging.enabled -eq $true)) {
+        if ($MECM_TaskSequenceRunning -or $Config_Initialize.debugging.enabled) {
             try {
                 foreach ($Item in $Config_mecm.customvariables.psobject.Properties) {
-                    Write-Host "        Variable Name: $($Item.Name)"
+                    Write-Host "        Variable: $($Item.Name)"
                     Write-Host "            Function: $($Item.Value)"
-
-                    $Return = & $Item.Value -VariableName $Item.Name
-
-                    Write-Host "            Variable Value: $($Return[0])"
-                    Write-Host "            Status: $($Return[1])"
+                    $Result = & $Item.Value -VariableName $Item.Name
+                    Write-Host "            Value:  $($Result[0])"
+                    Write-Host "            Status: $($Result[1])"
                 }
             }
             catch {
-                Write-Host "        Error: Failed to set the MECM Custom Variable"
-                Write-Host "            $($PSItem.Exception.Message)"
-                Exit 1313
+                Write-Host "        Error: $($PSItem.Exception.Message)"
+                Exit 1309
             }
         }
-        elseif ($MECM_TaskSequenceRunning -eq $false) {
-            Write-Host "        Status: Skipped. Task Sequence not running."
-        }
         else {
-            Write-Host "        Error: Unknown error occurred while trying to set the MECM Custom Variables"
-            Exit 1312
+            Write-Host "        Status: Skipped — Task Sequence not running"
         }
 
     Write-Host "    - Section Complete"
@@ -251,67 +223,49 @@ Clear-Host
 
 
 <# ------------------------------------------------------------------------------------------------------------------------------------------
-    Windows Form
+    Show Configuration UI
 ---------------------------------------------------------------------------------------------------------------------------------------------
-    Prepare and present the Windows Form.
+    Launch the renderer, serve the form, and wait for the user to submit or cancel.
 ------------------------------------------------------------------------------------------------------------------------------------------ #>
 #Region
 
-    Write-Host "  Windows Form"
+    Write-Host "  Show Configuration UI"
 
-    # Present the Windows Form On Screen
-        Write-Host "    - Present the Windows Form On Screen"
+    Write-Host "    - Launch Renderer"
 
-        Show-Prelude_Form | Out-Null
+    Show-Prelude_Renderer -FormPath ".\forms\osd.json" | Out-Null
 
-        Write-Host "        Button Choice: $($Return_ButtonChoice)"
+    Write-Host "        Button Choice: $Return_ButtonChoice"
 
-    # Return User Input
-        Write-Host "    - Return User Input"
-
-        foreach ($Item in (Get-Variable -Name "Prelude_Field_*Input_Control")) {
-            switch (Get-Variable -Name "Prelude_Field_$($Item.Value.Name)_Type" -ValueOnly) {
-                'System.Windows.Forms.TextBox' {
-                    Write-Host "        $($Item.Value.name): $($Item.Value.text)"
-                }
-                'System.Windows.Forms.ComboBox' {
-                    Write-Host "        $($Item.Value.name): $($Item.Value.SelectedItem)"
-                }
-                'System.Windows.Forms.CheckBox' {
-                    Write-Host "        $($Item.Value.name): $($Item.Value.Checked)"
-                }
-                Default {
-                    Write-Host "        $($Item.Value.name): $($Item.Value.text)"
-                }
-            }
-        }
+    Write-Host "    - Submitted Values"
+    foreach ($Key in $Prelude_SubmittedValues.Keys) {
+        Write-Host "        $Key : $($Prelude_SubmittedValues[$Key])"
+    }
 
     Write-Host "    - Section Complete"
     Write-Host ""
 
-#EndRegion Windows Form
+#EndRegion Show Configuration UI
 <# --------------------------------------------------------------------------------------------------------------------------------------- #>
 
 
 <# ------------------------------------------------------------------------------------------------------------------------------------------
     Configure MECM Environment
 ---------------------------------------------------------------------------------------------------------------------------------------------
-    Configure the MECM Environment and prepare it for imaging.
+    Write submitted form values to Task Sequence variables.
 ------------------------------------------------------------------------------------------------------------------------------------------ #>
 #Region
 
     Write-Host "  Configure MECM Environment"
 
-    # Set Task Sequence Variables (fields.json)
-        Write-Host "    - Set Task Sequence Variables (fields.json)"
-        try {
-            $Return = Invoke-MECM_SetTaskSequenceVariables -ErrorAction Stop
-        }
-        catch {
-            Write-Host "        Error: Failed to perform the Set Task Sequence Variables steps"
-            Write-Host "            $($PSItem.Exception.Message)"
-            Exit 1307
-        }
+    Write-Host "    - Set Task Sequence Variables"
+    try {
+        Invoke-MECM_SetTaskSequenceVariables -ErrorAction Stop
+    }
+    catch {
+        Write-Host "        Error: $($PSItem.Exception.Message)"
+        Exit 1307
+    }
 
     Write-Host "    - Section Complete"
     Write-Host ""
@@ -322,34 +276,28 @@ Clear-Host
 
 <# ------------------------------------------------------------------------------------------------------------------------------------------
     Output Log Footer
----------------------------------------------------------------------------------------------------------------------------------------------
-    Outputs footer information and data to the SMSTS.log file for auditing and troubleshooting.
 ------------------------------------------------------------------------------------------------------------------------------------------ #>
 #Region
 
-    # Get Data
-        $Script_Stop_DateTimeObject = (Get-Date).ToUniversalTime()
-        $Script_Stop_DateUTC        = $Script_Stop_DateTimeObject.ToString("yyyy-MM-dd")
-        $Script_Stop_TimeUTC        = $Script_Stop_DateTimeObject.ToString("HH:mm:ssZ")
-        $Script_Stop_UnixEquinox    = (New-TimeSpan -Start (Get-Date "01/01/1970") -End $Script_Stop_DateTimeObject).TotalSeconds
-        $Script_Execution_Duration  = (New-TimeSpan -Start $Script_Start_DateTimeObject -End $Script_Stop_DateTimeObject)
+    $Script_Stop_DateTimeObject = (Get-Date).ToUniversalTime()
+    $Script_Stop_DateUTC        = $Script_Stop_DateTimeObject.ToString("yyyy-MM-dd")
+    $Script_Stop_TimeUTC        = $Script_Stop_DateTimeObject.ToString("HH:mm:ssZ")
+    $Script_Stop_UnixEquinox    = (New-TimeSpan -Start (Get-Date "01/01/1970") -End $Script_Stop_DateTimeObject).TotalSeconds
+    $Script_Execution_Duration  = New-TimeSpan -Start $Script_Start_DateTimeObject -End $Script_Stop_DateTimeObject
 
-    # Write Output
-        Write-Host "------------------------------------------------------------------------------"
-        Write-Host "    Stop Date:       " $Script_Stop_DateUTC
-        Write-Host "    Stop Time:       " $Script_Stop_TimeUTC
-        Write-Host "    Stop Time (Unix):" $Script_Stop_UnixEquinox
-        Write-Host "    Duration:         $($Script_Execution_Duration.Days) days $($Script_Execution_Duration.Hours) hours $($Script_Execution_Duration.Minutes) minutes $($Script_Execution_Duration.Seconds) seconds $($Script_Execution_Duration.Milliseconds) milliseconds"
-        Write-Host "------------------------------------------------------------------------------"
-        Write-Host "  End Script"
-        Write-Host "------------------------------------------------------------------------------"
-        Write-Host ""
+    Write-Host "------------------------------------------------------------------------------"
+    Write-Host "    Stop Date:        $Script_Stop_DateUTC"
+    Write-Host "    Stop Time:        $Script_Stop_TimeUTC"
+    Write-Host "    Stop Time (Unix): $Script_Stop_UnixEquinox"
+    Write-Host "    Duration:         $($Script_Execution_Duration.Days)d $($Script_Execution_Duration.Hours)h $($Script_Execution_Duration.Minutes)m $($Script_Execution_Duration.Seconds)s $($Script_Execution_Duration.Milliseconds)ms"
+    Write-Host "------------------------------------------------------------------------------"
+    Write-Host "  End Script"
+    Write-Host "------------------------------------------------------------------------------"
+    Write-Host ""
 
-    # Stop Log Transcript
-        Stop-Transcript
+    Stop-Transcript
 
-    # Exit Script
-        Exit 0
+    Exit 0
 
 #EndRegion Output Log Footer
 <# --------------------------------------------------------------------------------------------------------------------------------------- #>

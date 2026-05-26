@@ -29,10 +29,10 @@
     function Get-Prelude_TimeStamp {
         <#
         .SYNOPSIS
-        Gets the current timestamp in UTC and outputs using the desired format.
+        Returns the current UTC date/time as a sortable timestamp string.
 
         .DESCRIPTION
-        Gets the current timestamp in UTC and outputs using the desired format: yyyy-MM-dd_HHmmssZ
+        Returns the current UTC date/time formatted as yyyy-MM-dd_HHmmssZ for use in log filenames and audit output.
 
         .EXAMPLE
         Get-Prelude_TimeStamp
@@ -41,14 +41,13 @@
         None
 
         .OUTPUTS
-        UTC Timestamp in the format: yyyy-MM-dd_HHmmssZ
+        String
 
         .NOTES
         None
 
         .LINK
         None
-
         #>
 
         [CmdletBinding()]
@@ -61,22 +60,19 @@
         }
 
         process {
-            Write-Verbose "    Get Timestamp"
-            Write-Verbose "      - Format: yyyy-MM-dd_HHmmssZ"
-
             try {
-                $Return = $($(Get-Date).ToUniversalTime().ToString("yyyy-MM-dd_HHmmssZ"))
+                $Return = $(Get-Date).ToUniversalTime().ToString("yyyy-MM-dd_HHmmssZ")
             }
             catch {
-                Write-Error "      - Error: Could not get Timestamp"
+                Write-Error "          Error: Failed to generate timestamp"
                 Write-Error "          $($PSItem.Exception.Message)"
                 Exit 1000
             }
-
-            Write-Verbose "      - Return: $($Return)"
         }
 
         end {
+            Write-Verbose ""
+            Write-Verbose "    Return: $($Return)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
             Write-Verbose "  End: $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"

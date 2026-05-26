@@ -1,0 +1,9 @@
+{
+    "configuration": {
+        "tsinteractionwhendebugging": true
+    },
+    "customvariables": {
+        "Prelude_DeviceType": "Get-MECM_DeviceType",
+        "Prelude_Device_Virtual": "Get-MECM_DeviceIsVirtual"
+    }
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Prelude — automation config</title>
+<link rel="stylesheet" href="prelude.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="titlebar">
+    <div class="titlebar-dot"></div>
+    <div class="titlebar-dot"></div>
+    <div class="titlebar-dot"></div>
+    <div class="titlebar-text" id="titlebar-text">PRELUDE — AUTOMATION CONFIG</div>
+  </div>
+
+  <div class="body">
+    <div class="sidebar">
+      <div class="brand-mark">
+        <div class="brand-top">
+          <div class="brand-accent"></div>
+          <div class="brand-rule"></div>
+        </div>
+        <div class="brand-name">PRELUDE</div>
+        <div class="brand-bottom">
+          <div class="brand-short-rule"></div>
+          <div class="brand-sub">automation config</div>
+        </div>
+      </div>
+
+      <div class="seq-label">SEQUENCE</div>
+      <div class="seq-list" id="seq-list"></div>
+
+      <div class="sidebar-status" id="sidebar-status"></div>
+    </div>
+
+    <div class="main">
+      <div class="main-header">
+        <div class="main-title" id="main-title"></div>
+        <div class="main-desc" id="main-desc"></div>
+      </div>
+      <div class="rule"></div>
+
+      <div class="field-group" id="field-group"></div>
+
+      <div class="footer">
+        <div class="footer-meta" id="footer-meta">v1.0.0 · prelude</div>
+        <div class="footer-actions">
+          <button class="btn-cancel" onclick="cancelForm()">CANCEL</button>
+          <button class="btn-primary" id="btn-submit" onclick="submitForm()">BEGIN SEQUENCE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="prelude.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+{
+    "title": "OSD — Device Configuration",
+    "description": "Complete the fields below. These values will be passed to the task sequence and cannot be changed after submission.",
+    "sequence": [
+        "config",
+        "partition",
+        "image",
+        "drivers",
+        "finalize"
+    ],
+    "currentStep": 0,
+    "fields": {
+        "ComputerName": {
+            "type": "text",
+            "label": "Computer Name",
+            "placeholder": "WKS-CORP-0042",
+            "maxlength": 15,
+            "hint": "Must follow naming convention: prefix-site-number",
+            "mecm": {
+                "enabled": true,
+                "variable": "Prelude_ComputerName"
+            }
+        },
+        "BuildType": {
+            "type": "select",
+            "label": "Build Type",
+            "placeholder": "Select build type...",
+            "source": {
+                "type": "file",
+                "path": ".\\source\\buildtype.json"
+            },
+            "mecm": {
+                "enabled": true,
+                "variable": "Prelude_BuildType"
+            }
+        },
+        "OperatingSystem": {
+            "type": "select",
+            "label": "Operating System",
+            "placeholder": "Select OS...",
+            "source": {
+                "type": "file",
+                "path": ".\\source\\operatingsystem.json"
+            },
+            "mecm": {
+                "enabled": true,
+                "variable": "Prelude_OperatingSystem"
+            }
+        },
+        "AssignedUser": {
+            "type": "select",
+            "label": "Assigned User",
+            "placeholder": "[Not currently used]",
+            "enabled": false,
+            "source": {
+                "type": "file",
+                "path": ".\\source\\assigneduser.json"
+            },
+            "mecm": {
+                "enabled": true,
+                "variable": "Prelude_AssignedUser",
+                "valueProperty": "SMSID"
+            }
+        },
+        "Site": {
+            "type": "select",
+            "label": "Site",
+            "placeholder": "Select site...",
+            "source": {
+                "type": "file",
+                "path": ".\\source\\site.json"
+            },
+            "events": {
+                "change": "AutomateSiteData"
+            },
+            "mecm": {
+                "enabled": true,
+                "variable": "Prelude_Site"
+            }
+        },
+        "ActiveDirectoryOU": {
+            "type": "select",
+            "label": "Active Directory OU",
+            "placeholder": "",
+            "enabled": false,
+            "source": {
+                "type": "property",
+                "path": ".\\source\\site.json",
+                "property": "activedirectoryou"
+            },
+            "mecm": {
+                "enabled": true,
+                "variable": "Prelude_ActiveDirectoryOU"
+            }
+        },
+        "TimeZone": {
+            "type": "select",
+            "label": "Time Zone",
+            "placeholder": "",
+            "enabled": false,
+            "source": {
+                "type": "property",
+                "path": ".\\source\\site.json",
+                "property": "timezone"
+            },
+            "mecm": {
+                "enabled": true,
+                "variable": "Prelude_TimeZone"
+            }
+        }
+    },
+    "layout": [
+        ["ComputerName"],
+        ["BuildType", "OperatingSystem"],
+        ["AssignedUser"],
+        ["Site"],
+        ["ActiveDirectoryOU"],
+        ["TimeZone"]
+    ]
+}

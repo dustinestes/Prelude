@@ -11,29 +11,17 @@
         }
     },
 
-
-
-    "#": {
-        "severity": "0",
-        "message": "Value",
-        "detailed": "Value",
-        "terminating": "1"
-    },
-
-
     "0": {
         "severity": "0",
         "message": "Script execution completed successfully",
         "terminating": "0"
     },
 
-
     "1001": {
         "severity": "0",
-        "message": "User quit the script",
+        "message": "User cancelled the form",
         "terminating": "1"
     },
-
 
     "1101": {
         "severity": "2",
@@ -41,32 +29,30 @@
         "terminating": "1"
     },
 
-
     "1200": {
         "severity": "2",
-        "message": "Unknown error occurred during Import Content Steps",
+        "message": "Unknown error occurred during Import Content steps",
         "terminating": "1"
     },
     "1201": {
         "severity": "2",
-        "message": "Failed to Import PowerShell Module",
+        "message": "Failed to import PowerShell module",
         "terminating": "1"
     },
     "1202": {
         "severity": "2",
-        "message": "Failed to Import JSON Config File",
+        "message": "Failed to import JSON config file",
         "terminating": "1"
     },
     "1203": {
         "severity": "2",
-        "message": "Failed to Import Field Source File",
+        "message": "Failed to import form definition file",
         "terminating": "1"
     },
 
-
     "1300": {
         "severity": "2",
-        "message": "Unknown error occurred during MECM Task Sequence Environment Steps",
+        "message": "Unknown error occurred during MECM Task Sequence Environment steps",
         "terminating": "1"
     },
     "1301": {
@@ -86,74 +72,68 @@
     },
     "1304": {
         "severity": "2",
-        "message": "Failed to Confirm TSEnvironment COM Object Exists",
+        "message": "Failed to confirm TSEnvironment COM Object exists",
         "terminating": "1"
     },
     "1305": {
         "severity": "2",
-        "message": "Failed to get the value from the Specified Task Sequence Environment Variable",
+        "message": "Failed to get the value of the specified Task Sequence variable",
         "terminating": "1"
     },
     "1306": {
         "severity": "2",
-        "message": "Failed to set the value on the Specified Task Sequence Environment Variable",
+        "message": "Failed to set the value of the specified Task Sequence variable",
         "terminating": "1"
     },
     "1307": {
         "severity": "2",
-        "message": "Failed to perform the Set Task Sequence Variables steps",
+        "message": "Failed to perform Set Task Sequence Variables steps",
         "terminating": "1"
     },
     "1308": {
         "severity": "2",
-        "message": "An invalid value was found in the MECM Enabled field",
+        "message": "Invalid value found in MECM enabled field",
         "terminating": "1"
     },
     "1309": {
         "severity": "2",
-        "message": "A value was not found in the TS Variable Name field",
+        "message": "Unknown error occurred while setting MECM custom variables",
         "terminating": "1"
     },
     "1310": {
         "severity": "2",
-        "message": "An invalid value was found in the MECM TSVariableName field",
-        "terminating": "1"
-    },
-    "1311": {
-        "severity": "2",
-        "message": "An unknown error occurred during MECM Set Task Sequence Environment Variable steps",
-        "terminating": "1"
-    },
-    "1312": {
-        "severity": "2",
-        "message": "Unknown error occurred while trying to set the MECM Custom Variables",
-        "terminating": "1"
-    },
-    "1313": {
-        "severity": "2",
-        "message": "Failed to set the MECM Custom Variable",
+        "message": "Failed to set MECM custom variable",
         "terminating": "1"
     },
 
-
-    "1400": {
+    "1500": {
         "severity": "2",
-        "message": "Unknown error occurred during Field event creation",
+        "message": "Failed to find a free TCP port for the renderer",
         "terminating": "1"
     },
-    "1401": {
+    "1501": {
         "severity": "2",
-        "message": "Failed to find the defined function within the events.psm1 module file",
+        "message": "Failed to start the HTTP listener",
         "terminating": "1"
     },
-    "1402": {
+    "1502": {
         "severity": "2",
-        "message": "Failed to update the control when the event was triggered",
+        "message": "Failed to launch the browser process",
         "terminating": "1"
     },
-    "1403": {
+    "1503": {
         "severity": "2",
-        "message": "Failed to run the event when the form was shown (Invoke-Prelude_Event_FormShown)",
+        "message": "Failed to load form source data",
+        "terminating": "1"
+    },
+    "1504": {
+        "severity": "2",
+        "message": "Failed to process renderer HTTP request",
+        "terminating": "1"
+    },
+    "1505": {
+        "severity": "2",
+        "message": "Renderer exited without a form submission",
         "terminating": "1"
     }
 }
