@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prelude — automation config</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root[data-theme="dark"] {
+    --bg-app:       #111111;
+    --bg-sidebar:   #0d0d0d;
+    --bg-titlebar:  #0a0a0a;
+    --bg-input:     #0d0d0d;
+    --bg-step-active: #1a1a1a;
+    --border:       #1e1e1e;
+    --border-input: #2a2a2a;
+    --border-input-focus: #555555;
+    --text-primary: #e0e0e0;
+    --text-secondary: #888888;
+    --text-muted:   #444444;
+    --text-dim:     #333333;
+    --accent-line:  #e0e0e0;
+    --rule:         #2a2a2a;
+    --step-active-border: #e0e0e0;
+    --btn-bg:       #e0e0e0;
+    --btn-text:     #111111;
+    --btn-hover:    #f0f0f0;
+    --status-ok:    #22c55e;
+    --status-warn:  #f59e0b;
+    --status-idle:  #333333;
+    --switcher-bg:  #1a1a1a;
+    --switcher-border: #2a2a2a;
+    --switcher-text: #888888;
+    --switcher-active-bg: #2a2a2a;
+    --switcher-active-text: #e0e0e0;
+    --desktop-bg:   #0f0f1a;
+    --desktop-label: #444466;
+  }
+
+  :root[data-theme="light"] {
+    --bg-app:       #f5f5f5;
+    --bg-sidebar:   #efefef;
+    --bg-titlebar:  #e8e8e8;
+    --bg-input:     #ffffff;
+    --bg-step-active: #e4e4e4;
+    --border:       #dedede;
+    --border-input: #d0d0d0;
+    --border-input-focus: #999999;
+    --text-primary: #111111;
+    --text-secondary: #666666;
+    --text-muted:   #aaaaaa;
+    --text-dim:     #cccccc;
+    --accent-line:  #111111;
+    --rule:         #dddddd;
+    --step-active-border: #111111;
+    --btn-bg:       #111111;
+    --btn-text:     #f5f5f5;
+    --btn-hover:    #2a2a2a;
+    --status-ok:    #16a34a;
+    --status-warn:  #d97706;
+    --status-idle:  #cccccc;
+    --switcher-bg:  #e8e8e8;
+    --switcher-border: #d8d8d8;
+    --switcher-text: #999999;
+    --switcher-active-bg: #ffffff;
+    --switcher-active-text: #111111;
+    --desktop-bg:   #d8d8d8;
+    --desktop-label: #aaaaaa;
+  }
+
+  body {
+    background: var(--desktop-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding: 2rem;
+    gap: 1.25rem;
+    font-family: 'Courier New', Courier, monospace;
+    transition: background 0.2s;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .desktop-label {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--desktop-label);
+  }
+
+  .theme-switcher {
+    display: flex;
+    background: var(--switcher-bg);
+    border: 1px solid var(--switcher-border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .theme-btn {
+    padding: 5px 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--switcher-text);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .theme-btn.active {
+    background: var(--switcher-active-bg);
+    color: var(--switcher-active-text);
+  }
+
+  .window {
+    width: 800px;
+    height: 600px;
+    background: var(--bg-app);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .titlebar {
+    height: 32px;
+    background: var(--bg-titlebar);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .titlebar-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border-input);
+  }
+
+  .titlebar-text {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    margin-left: 8px;
+  }
+
+  .body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  .sidebar {
+    width: 200px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 22px 18px;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .brand-mark {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 28px;
+  }
+
+  .brand-top {
+    display: flex;
+    align-items: center;
+    margin-bottom: 2px;
+  }
+
+  .brand-accent {
+    height: 3px;
+    width: 34px;
+    background: var(--accent-line);
+    border-radius: 2px;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .brand-rule {
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .brand-name {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text-primary);
+    letter-spacing: 3px;
+    line-height: 1.2;
+  }
+
+  .brand-bottom {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    margin-top: 3px;
+  }
+
+  .brand-short-rule {
+    width: 32px;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .brand-sub {
+    font-size: 8px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+  }
+
+  .seq-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .seq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 16px;
+  }
+
+  .seq-item {
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 5px 8px;
+    border-radius: 3px;
+    border-left: 2px solid transparent;
+    letter-spacing: 1px;
+    transition: color 0.2s;
+  }
+
+  .seq-item.active {
+    color: var(--text-primary);
+    background: var(--bg-step-active);
+    border-left-color: var(--step-active-border);
+  }
+
+  .sidebar-status {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .status-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 32px;
+    overflow-y: auto;
+  }
+
+  .main-header {
+    margin-bottom: 20px;
+  }
+
+  .main-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+  }
+
+  .main-desc {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    font-family: 'Courier New', monospace;
+  }
+
+  .rule {
+    height: 1px;
+    background: var(--border);
+    margin-bottom: 20px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+  }
+
+  .field-input, .field-select {
+    height: 34px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-input);
+    border-radius: 3px;
+    padding: 0 11px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--text-primary);
+    outline: none;
+    width: 100%;
+    transition: border-color 0.15s, background 0.2s;
+  }
+
+  .field-input:focus, .field-select:focus {
+    border-color: var(--border-input-focus);
+  }
+
+  .field-input::placeholder {
+    color: var(--text-dim);
+  }
+
+  .field-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666666' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    cursor: pointer;
+  }
+
+  .field-hint {
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .footer {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .footer-meta {
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .btn-primary {
+    height: 34px;
+    padding: 0 22px;
+    background: var(--btn-bg);
+    border: none;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--btn-text);
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-primary:hover { background: var(--btn-hover); }
+  .btn-primary:active { transform: scale(0.98); }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <div class="desktop-label">800 × 600 — WINPE / IMAGING CONTEXT</div>
+  <div class="theme-switcher">
+    <button class="theme-btn" id="btn-dark" onclick="setTheme('dark')">DARK</button>
+    <button class="theme-btn active" id="btn-light" onclick="setTheme('light')">LIGHT</button>
+  </div>
+</div>
+
+<div class="window">
+  <div class="titlebar">
+    <div class="titlebar-dot"></div>
+    <div class="titlebar-dot"></div>
+    <div class="titlebar-dot"></div>
+    <div class="titlebar-text">PRELUDE — AUTOMATION CONFIG</div>
+  </div>
+
+  <div class="body">
+    <div class="sidebar">
+      <div class="brand-mark">
+        <div class="brand-top">
+          <div class="brand-accent"></div>
+          <div class="brand-rule"></div>
+        </div>
+        <div class="brand-name">PRELUDE</div>
+        <div class="brand-bottom">
+          <div class="brand-short-rule"></div>
+          <div class="brand-sub">automation config</div>
+        </div>
+      </div>
+
+      <div class="seq-label">SEQUENCE</div>
+      <div class="seq-list">
+        <div class="seq-item active">01 &nbsp;config</div>
+        <div class="seq-item">02 &nbsp;partition</div>
+        <div class="seq-item">03 &nbsp;image</div>
+        <div class="seq-item">04 &nbsp;drivers</div>
+        <div class="seq-item">05 &nbsp;finalize</div>
+      </div>
+
+      <div class="sidebar-status">
+        <div class="status-item">
+          <div class="status-dot" style="background: var(--status-ok);"></div>
+          <div class="status-label">NETWORK OK</div>
+        </div>
+        <div class="status-item">
+          <div class="status-dot" style="background: var(--status-ok);"></div>
+          <div class="status-label">MECM READY</div>
+        </div>
+        <div class="status-item">
+          <div class="status-dot" style="background: var(--status-warn);"></div>
+          <div class="status-label">AWAITING INPUT</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="main-header">
+        <div class="main-title">Device configuration</div>
+        <div class="main-desc">Complete the fields below. These values will be passed to the task sequence and cannot be changed after submission.</div>
+      </div>
+      <div class="rule"></div>
+
+      <div class="field-group">
+        <div class="field">
+          <div class="field-label">COMPUTER NAME</div>
+          <input class="field-input" type="text" placeholder="e.g. WKS-CORP-0042" />
+          <div class="field-hint">Must follow naming convention: prefix-site-number</div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <div class="field-label">SITE CODE</div>
+            <select class="field-select">
+              <option value="" disabled selected>Select site...</option>
+              <option>CORP — Corporate HQ</option>
+              <option>RMT — Remote Office</option>
+              <option>WRH — Warehouse</option>
+              <option>LAB — Lab / Dev</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label">DEPARTMENT</div>
+            <select class="field-select">
+              <option value="" disabled selected>Select dept...</option>
+              <option>IT Operations</option>
+              <option>Finance</option>
+              <option>HR</option>
+              <option>Engineering</option>
+              <option>Sales</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <div class="field-label">IMAGE PROFILE</div>
+            <select class="field-select">
+              <option value="" disabled selected>Select image...</option>
+              <option>WIN11-STD</option>
+              <option>WIN11-SEC</option>
+              <option>WIN11-DEV</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label">ASSIGNED USER</div>
+            <input class="field-input" type="text" placeholder="domain\username" />
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="footer-meta">v1.0.0 · prelude</div>
+        <button class="btn-primary">BEGIN SEQUENCE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('btn-dark').classList.toggle('active', theme === 'dark');
+    document.getElementById('btn-light').classList.toggle('active', theme === 'light');
+  }
+  setTheme('dark');
+</script>
+</body>
+</html>

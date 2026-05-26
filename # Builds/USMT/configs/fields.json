@@ -77,7 +77,7 @@
         },
         "mecm": {
             "enabled": true,
-            "tsvariablename": "vr_USMT_SourceComputerName"
+            "tsvariablename": "Prelude_USMT_SourceComputerName"
         }
     },
 

@@ -65,7 +65,7 @@
         "events": {
             "Add_HandleCreated": {
                 "enabled": true,
-                "function": "Invoke-vr_Event_ConstructComputerName"
+                "function": "Invoke-Prelude_Event_ConstructComputerName"
             }
         },
         "validation": {
@@ -78,7 +78,7 @@
         },
         "mecm": {
             "enabled": true,
-            "tsvariablename": "vr_ComputerName"
+            "tsvariablename": "Prelude_ComputerName"
         }
     },
 
@@ -115,7 +115,7 @@
         "events": {
             "Add_CheckStateChanged": {
                 "enabled": true,
-                "function": "Invoke-vr_Event_CustomizeName"
+                "function": "Invoke-Prelude_Event_CustomizeName"
             }
         },
         "validation": {
@@ -175,7 +175,7 @@
         },
         "mecm": {
             "enabled": true,
-            "tsvariablename": "vr_BuildType"
+            "tsvariablename": "Prelude_BuildType"
         }
     },
 
@@ -216,7 +216,7 @@
         "events": {
             "Add_SelectedIndexChanged": {
                 "enabled": false,
-                "function": "Invoke-vr_Event_OperatingSystem"
+                "function": "Invoke-Prelude_Event_OperatingSystem"
             }
         },
         "validation": {
@@ -229,7 +229,7 @@
         },
         "mecm": {
             "enabled": true,
-            "tsvariablename": "vr_OperatingSystem"
+            "tsvariablename": "Prelude_OperatingSystem"
         }
     },
 
@@ -270,7 +270,7 @@
         "events": {
             "Add_SelectedIndexChanged": {
                 "enabled": true,
-                "function": "Invoke-vr_Event_AssignedUser"
+                "function": "Invoke-Prelude_Event_AssignedUser"
             }
         },
         "validation": {
@@ -283,7 +283,7 @@
         },
         "mecm": {
             "enabled": true,
-            "tsvariablename": "vr_AssignedUser"
+            "tsvariablename": "Prelude_AssignedUser"
         }
     },
 
@@ -324,7 +324,7 @@
         "events": {
             "Add_SelectedIndexChanged": {
                 "enabled": true,
-                "function": "Invoke-vr_Event_AutomateSiteData"
+                "function": "Invoke-Prelude_Event_AutomateSiteData"
             }
         },
         "validation": {
@@ -337,7 +337,7 @@
         },
         "mecm": {
             "enabled": true,
-            "tsvariablename": "vr_Site"
+            "tsvariablename": "Prelude_Site"
         }
     },
 
@@ -374,7 +374,7 @@
         "events": {
             "Add_Click": {
                 "enabled": true,
-                "function": "Invoke-vr_Event_CustomizeSiteData"
+                "function": "Invoke-Prelude_Event_CustomizeSiteData"
             }
         },
         "validation": {
@@ -466,7 +466,7 @@
         },
         "mecm": {
             "enabled": true,
-            "tsvariablename": "vr_ActiveDirectoryOU"
+            "tsvariablename": "Prelude_ActiveDirectoryOU"
         }
     },
 
@@ -517,7 +517,7 @@
         },
         "mecm": {
             "enabled": true,
-            "tsvariablename": "vr_TimeZone"
+            "tsvariablename": "Prelude_TimeZone"
         }
     },
     "Button_OK": {

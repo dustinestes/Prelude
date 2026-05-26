@@ -153,7 +153,7 @@
     },
     "1403": {
         "severity": "2",
-        "message": "Failed to run the event when the form was shown (Invoke-vr_Event_FormShown)",
+        "message": "Failed to run the event when the form was shown (Invoke-Prelude_Event_FormShown)",
         "terminating": "1"
     }
 }

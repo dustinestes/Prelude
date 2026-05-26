@@ -1,13 +1,13 @@
 #-------------------------------------------------------------------------------------------------------------#
-#    VividRock - Modules - Form
+#    Prelude - Modules - Form
 #-------------------------------------------------------------------------------------------------------------#
 #
-#    Module Name:  vr_Form
+#    Module Name:  Prelude_Form
 #    Description:  Module for drawing the form and other related functions.
 #    Version:      1.0
-#    Author:       Dustin Estes | VividRock
+#    Author:       Dustin Estes
 #    Created:      2015-02-12
-#    Owner:        VividRock LLC | All rights reserved
+#    Owner:        Dustin Estes | All rights reserved
 #
 #-------------------------------------------------------------------------------------------------------------#
 
@@ -26,7 +26,7 @@
 #-------------------------------------------------------------------------------------------------------------#
 #Region
 
-    function Show-vr_Form {
+    function Show-Prelude_Form {
         <#
         .SYNOPSIS
         Processes input files, parameters, and variables and then constructs and shows the Windows Form to the user.
@@ -35,7 +35,7 @@
         Processes input files, parameters, and variables and then constructs and shows the Windows Form to the user.
 
         .EXAMPLE
-        Show-vr_Form
+        Show-Prelude_Form
         Displays the Windows Form to the user.
 
         .INPUTS
@@ -104,7 +104,7 @@
 
                     # Create Variables for Referencing Values Later
                         foreach ($Item in $Field.Value.psobject.Properties) {
-                            New-Variable -Name $("vr_Field_" + $Field.Name  + "_" + $Item.Name) -Value $Item.Value -Scope Global -Force
+                            New-Variable -Name $("Prelude_Field_" + $Field.Name  + "_" + $Item.Name) -Value $Item.Value -Scope Global -Force
                         }
 
                     # Create Control Object
@@ -172,7 +172,7 @@
                                     }
 
                                 # Add Source to Global Variables for Referencing Values Later
-                                    New-Variable -Name $("vr_Field_" + $Field.Name + "_source_content") -Value $Temp_Field_source_content -Scope Global -Force
+                                    New-Variable -Name $("Prelude_Field_" + $Field.Name + "_source_content") -Value $Temp_Field_source_content -Scope Global -Force
 
                                 # Add Items
                                     switch ($Temp_Field_source_content.GetType().BaseType.FullName) {
@@ -218,7 +218,7 @@
                                     }
 
                                 # Add Source to Global Variables for Referencing Values Later
-                                    New-Variable -Name $("vr_Field_" + $Field.Name + "_source_content") -Value $Temp_Field_source_content -Scope Global -Force
+                                    New-Variable -Name $("Prelude_Field_" + $Field.Name + "_source_content") -Value $Temp_Field_source_content -Scope Global -Force
 
                                 # Add Items
                                     switch ($Temp_Field_source_content.GetType().BaseType.FullName) {
@@ -256,7 +256,7 @@
                                         if ((Get-Command -Name $Item.Value.function -ErrorAction SilentlyContinue).module.path -like "*modules\events.psm1") {
                                             $Temp_Field.$($Item.Name)({
                                                 # Add Function
-                                                    & (Get-Variable -Name "vr_Field_$($This.Name)_events").value.psobject.properties.value.function
+                                                    & (Get-Variable -Name "Prelude_Field_$($This.Name)_events").value.psobject.properties.value.function
                                             })
                                         }
                                         else {
@@ -284,14 +284,14 @@
                         }
 
                     # Add Control to Global Variables for Referencing Values Later
-                        $Form_Field_VariableName = "vr_Field_" + $Field.Name + "_control"
+                        $Form_Field_VariableName = "Prelude_Field_" + $Field.Name + "_control"
                         New-Variable -Name $Form_Field_VariableName -Value $Temp_Field -Scope Global -Force
                 }
 
             # Add Event to Form
                 $Form.Add_Shown({
                     # Run Function
-                        & Invoke-vr_Event_FormShown
+                        & Invoke-Prelude_Event_FormShown
                 })
 
             # Display Form

@@ -3,7 +3,7 @@
         "tsinteractionwhendebugging": true
     },
     "customvariables": {
-        "vr_DeviceType": "Get-MECM_DeviceType",
-        "vr_Device_Virtual": "Get-MECM_DeviceIsVirtual"
+        "Prelude_DeviceType": "Get-MECM_DeviceType",
+        "Prelude_Device_Virtual": "Get-MECM_DeviceIsVirtual"
     }
 }

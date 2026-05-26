@@ -1,13 +1,13 @@
 #-------------------------------------------------------------------------------------------------------------#
-#    VividRock - Modules - Events
+#    Prelude - Modules - Events
 #-------------------------------------------------------------------------------------------------------------#
 #
-#    Module Name:  vr_Events
+#    Module Name:  Prelude_Events
 #    Description:  Module for standard event functions.
 #    Version:      1.0
-#    Author:       Dustin Estes | VividRock
+#    Author:       Dustin Estes
 #    Created:      2015-07-22
-#    Owner:        VividRock LLC | All rights reserved
+#    Owner:        Dustin Estes | All rights reserved
 #
 #-------------------------------------------------------------------------------------------------------------#
 
@@ -17,7 +17,7 @@
 #-------------------------------------------------------------------------------------------------------------#
 #Region
 
-    # function Set-vr_Event_SiteInformation {
+    # function Set-Prelude_Event_SiteInformation {
     #     <#
     #     .SYNOPSIS
     #     This is a basic, user defined function for performing event-driven actions when called by an event on a field.
@@ -86,7 +86,7 @@
 #-------------------------------------------------------------------------------------------------------------#
 #Region
 
-    function Invoke-vr_Event_AssignedUser {
+    function Invoke-Prelude_Event_AssignedUser {
         <#
         .SYNOPSIS
         This function executes when an event is triggered on the fields.json form to utilize this function.
@@ -123,8 +123,8 @@
 
                 try {
                     # Reconstruct Computer Name
-                        Write-Host "        Running Sub Functions: Invoke-vr_Event_ConstructComputerName"
-                        Invoke-vr_Event_ConstructComputerName -ErrorAction Stop
+                        Write-Host "        Running Sub Functions: Invoke-Prelude_Event_ConstructComputerName"
+                        Invoke-Prelude_Event_ConstructComputerName -ErrorAction Stop
                 }
                 catch {
                     Write-Error "          Error: Failed to update the control when the event was triggered"
@@ -146,7 +146,7 @@
         }
     }
 
-    function Invoke-vr_Event_AutomateSiteData {
+    function Invoke-Prelude_Event_AutomateSiteData {
         <#
         .SYNOPSIS
         This function configures the Site field with an event that causes the AD OU and Time Zone fields to update their values when the Site field is updated. The values chosen for AD OU and Time Zone are determined by comparing the choice in the Site field to the options in the sites.json file.
@@ -187,17 +187,17 @@
                     # -----------------------------------------------------------------------------------------------------------------------
                     #Region Active Directory OU
                         # Clear Previous Field Entries
-                            $vr_Field_ActiveDirectoryOU_Input_control.Items.Clear()
+                            $Prelude_Field_ActiveDirectoryOU_Input_control.Items.Clear()
 
                         # Set Variables
-                            $Temp_Source_Items = $vr_Field_ActiveDirectoryOU_Input_source_content.$($vr_Field_Site_Input_control.SelectedItem).$($vr_Field_ActiveDirectoryOU_Input_source.propertyname)
+                            $Temp_Source_Items = $Prelude_Field_ActiveDirectoryOU_Input_source_content.$($Prelude_Field_Site_Input_control.SelectedItem).$($Prelude_Field_ActiveDirectoryOU_Input_source.propertyname)
 
                         # Add Items
                             switch ($Temp_Source_Items.GetType().Name) {
                                 'Object[]' {
                                     foreach ($Item in $Temp_Source_Items) {
                                         if ($Item -notin "",$null) {
-                                            [void] $vr_Field_ActiveDirectoryOU_Input_control.Items.Add($Item)
+                                            [void] $Prelude_Field_ActiveDirectoryOU_Input_control.Items.Add($Item)
                                         }
                                         else {
                                             # Do Nothing. The Value is empty or null and should not appear in list of items.
@@ -207,7 +207,7 @@
                                 'PSCustomObject' {
                                     foreach ($Item in $Temp_Source_Items.psobject.Properties.Value) {
                                         if ($Item -notin "",$null) {
-                                            [void] $vr_Field_ActiveDirectoryOU_Input_control.Items.Add($Item)
+                                            [void] $Prelude_Field_ActiveDirectoryOU_Input_control.Items.Add($Item)
                                         }
                                         else {
                                             # Do Nothing. The Value is empty or null and should not appear in list of items.
@@ -215,47 +215,47 @@
                                     }
                                 }
                                 'String' {
-                                    [void] $vr_Field_ActiveDirectoryOU_Input_control.Items.Add($Item)
+                                    [void] $Prelude_Field_ActiveDirectoryOU_Input_control.Items.Add($Item)
                                 }
                                 Default {}
                             }
 
                         # Set Form Field Selected Item
-                            switch ($vr_DeviceType) {
+                            switch ($Prelude_DeviceType) {
                                 'Desktop' {
-                                    if ($($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop) -notin "",$null) {
-                                        $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop)
+                                    if ($($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop) -notin "",$null) {
+                                        $Prelude_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop)
                                     }
                                     else {
-                                        $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
+                                        $Prelude_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
                                     }
                                 }
                                 'Laptop' {
-                                    if ($($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop) -notin "",$null) {
-                                        $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Laptop)
+                                    if ($($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop) -notin "",$null) {
+                                        $Prelude_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).activedirectoryou.Laptop)
                                     }
                                     else {
-                                        $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
+                                        $Prelude_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
                                     }
                                 }
                                 'Server' {
-                                    if ($($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop) -notin "",$null) {
-                                        $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.Server)
+                                    if ($($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).activedirectoryou.Desktop) -notin "",$null) {
+                                        $Prelude_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).activedirectoryou.Server)
                                     }
                                     else {
-                                        $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
+                                        $Prelude_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
                                     }
                                 }
                                 Default {
-                                    $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
+                                    $Prelude_Field_ActiveDirectoryOU_Input_control.SelectedItem = $null
                                 }
                             }
 
                             # Override Above Device Type OU if the Guest is a Virtual Device
-                            switch ($vr_Device_Virtual) {
+                            switch ($Prelude_Device_Virtual) {
                                 $true {
-                                    if ($($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.VM) -notin "",$null) {
-                                        $vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.VM)
+                                    if ($($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).activedirectoryou.VM) -notin "",$null) {
+                                        $Prelude_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).activedirectoryou.VM)
                                     }
                                     else {
                                         # Do Nothing. We want to keep the selection made by the above Device Type logic if the device is not virtual.
@@ -270,8 +270,8 @@
                             }
 
                             # Clear Field if No Valid Choice Was Found
-                                if (($vr_Field_ActiveDirectoryOU_Input_control.SelectedItem -in "",$null) -and ($vr_Field_ActiveDirectoryOU_Input_control.Text -notin "",$null)) {
-                                    $vr_Field_ActiveDirectoryOU_Input_control.Text = $null
+                                if (($Prelude_Field_ActiveDirectoryOU_Input_control.SelectedItem -in "",$null) -and ($Prelude_Field_ActiveDirectoryOU_Input_control.Text -notin "",$null)) {
+                                    $Prelude_Field_ActiveDirectoryOU_Input_control.Text = $null
                                 }
 
                     #EndRegion Active Directory OU
@@ -282,20 +282,20 @@
                     # -----------------------------------------------------------------------------------------------------------------------
                     #Region Time Zone
                         # Clear Previous Field Entries
-                            $vr_Field_TimeZone_Input_control.Items.Clear()
+                            $Prelude_Field_TimeZone_Input_control.Items.Clear()
 
                         # Set Variables
-                            $Temp_Source_Items = $vr_Field_TimeZone_Input_source_content.$($vr_Field_Site_Input_control.SelectedItem).$($vr_Field_TimeZone_Input_source.propertyname)
+                            $Temp_Source_Items = $Prelude_Field_TimeZone_Input_source_content.$($Prelude_Field_Site_Input_control.SelectedItem).$($Prelude_Field_TimeZone_Input_source.propertyname)
 
                         # Set DropDown Value
-                            [void] $vr_Field_TimeZone_Input_control.Items.Add($Temp_Source_Items)
+                            [void] $Prelude_Field_TimeZone_Input_control.Items.Add($Temp_Source_Items)
 
                         # Set Form Field Selected Item
-                            $vr_Field_TimeZone_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).timezone)
+                            $Prelude_Field_TimeZone_Input_control.SelectedItem = $($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).timezone)
 
                         # Clear Field if No Valid Choice Was Found
-                            if (($vr_Field_TimeZone_Input_control.SelectedItem -in "",$null) -and ($vr_Field_TimeZone_Input_control.Text -notin "",$null)) {
-                                $vr_Field_TimeZone_Input_control.Text = $null
+                            if (($Prelude_Field_TimeZone_Input_control.SelectedItem -in "",$null) -and ($Prelude_Field_TimeZone_Input_control.Text -notin "",$null)) {
+                                $Prelude_Field_TimeZone_Input_control.Text = $null
                             }
 
                     #EndRegion Time Zone
@@ -331,20 +331,20 @@
 
 
 
-                        # #$vr_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou)
-                        # Write-Verbose "      Active Directory OU: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou)"
-                        # # Write-Host "          Active Directory OU: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou)"
-                        # Write-Host "          Active Directory OUs: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).activedirectoryou.psobject.Properties.Value.Count)"
+                        # #$Prelude_Field_ActiveDirectoryOU_Input_control.SelectedItem = $($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).activedirectoryou)
+                        # Write-Verbose "      Active Directory OU: $($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).activedirectoryou)"
+                        # # Write-Host "          Active Directory OU: $($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).activedirectoryou)"
+                        # Write-Host "          Active Directory OUs: $($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).activedirectoryou.psobject.Properties.Value.Count)"
                         # Write-Verbose "          Success"
 
-                        # $vr_Field_TimeZone_Input_control.SelectedItem = $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).timezone)
-                        # Write-Verbose "      Time Zone: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).timezone)"
-                        # Write-Host "          Time Zone: $($vr_Field_Site_Input_Source_Content.$($vr_Field_Site_Input_Control.SelectedItem).timezone)"
+                        # $Prelude_Field_TimeZone_Input_control.SelectedItem = $($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).timezone)
+                        # Write-Verbose "      Time Zone: $($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).timezone)"
+                        # Write-Host "          Time Zone: $($Prelude_Field_Site_Input_Source_Content.$($Prelude_Field_Site_Input_Control.SelectedItem).timezone)"
                         # Write-Verbose "          Success"
 
                     # Reconstruct Computer Name
-                        Write-Host "        Running Sub Functions: Invoke-vr_Event_ConstructComputerName"
-                        Invoke-vr_Event_ConstructComputerName -ErrorAction Stop
+                        Write-Host "        Running Sub Functions: Invoke-Prelude_Event_ConstructComputerName"
+                        Invoke-Prelude_Event_ConstructComputerName -ErrorAction Stop
                 }
                 catch {
                     Write-Error "          Error: Failed to update the control when the event was triggered"
@@ -366,7 +366,7 @@
         }
     }
 
-    function Invoke-vr_Event_ConstructComputerName {
+    function Invoke-Prelude_Event_ConstructComputerName {
         <#
         .SYNOPSIS
         This function runs the event configured on the Computer Name field. It enables the field if it was previously disabled. If it as already enabled, there is no observable change.
@@ -401,7 +401,7 @@
 
         process {
             # Determine if Should Run
-                if ($vr_Field_CustomizeName_Input_control.Checked -eq $True) {
+                if ($Prelude_Field_CustomizeName_Input_control.Checked -eq $True) {
                     Write-Host "          Customize Name: Enabled"
                     Write-Host "          Status: Skipping Automatic Name Construction"
                     Return
@@ -409,9 +409,9 @@
 
             # Use OSDComputerName
                 try {
-                    $vr_TSEnvironment = New-Object -ComObject Microsoft.SMS.TSEnvironment
+                    $Prelude_TSEnvironment = New-Object -ComObject Microsoft.SMS.TSEnvironment
 
-                    $Temp_ComputerName = $vr_TSEnvironment.Value("OSDComputerName")
+                    $Temp_ComputerName = $Prelude_TSEnvironment.Value("OSDComputerName")
                 }
                 catch {
                     Write-Host "    - Error: Could not get computer name from OSDComputerName"
@@ -427,14 +427,14 @@
 
             # # Get Data
             #     # Location = Abbreviation of the Selected Site found in the site.json
-            #         $Temp_Location = $vr_Field_Site_Input_source_content.($vr_Field_Site_Input_control.SelectedItem).abbreviation
+            #         $Temp_Location = $Prelude_Field_Site_Input_source_content.($Prelude_Field_Site_Input_control.SelectedItem).abbreviation
 
             #         if ($Temp_Location -in "",$null) {
             #             $Temp_Location = "XXX"
             #         }
 
             #     # Device Type = Single Digit Code for Device Type
-            #         $Temp_DeviceType = $vr_DeviceType
+            #         $Temp_DeviceType = $Prelude_DeviceType
 
             #         switch ($Temp_DeviceType) {
             #             'Laptop' {$Temp_DeviceType = "L"}
@@ -443,12 +443,12 @@
             #             Default {$Temp_DeviceType = "X"}
             #         }
 
-            #         if ($vr_Device_Virtual -eq $true) {
+            #         if ($Prelude_Device_Virtual -eq $true) {
             #             $Temp_DeviceType = "V"
             #         }
 
             #     # Operating System = Version Number of Windows OS
-            #         $Temp_OperatingSystem = $vr_Field_OperatingSystem_Input_control.SelectedItem
+            #         $Temp_OperatingSystem = $Prelude_Field_OperatingSystem_Input_control.SelectedItem
 
             #         switch ($Temp_OperatingSystem) {
             #             'Windows 7' {$Temp_OperatingSystem = "07"}
@@ -472,7 +472,7 @@
             #     $Temp_ComputerName = $Temp_Location + $Temp_DeviceType + $Temp_OperatingSystem + $Temp_Hyphen + $Temp_UID
 
             # Add to Form Field
-                $vr_Field_ComputerName_Input_control.Text = $Temp_ComputerName
+                $Prelude_Field_ComputerName_Input_control.Text = $Temp_ComputerName
         }
 
         end {
@@ -488,7 +488,7 @@
         }
     }
 
-    function Invoke-vr_Event_CustomizeName {
+    function Invoke-Prelude_Event_CustomizeName {
         <#
         .SYNOPSIS
         This function runs the event configured on the Computer Name field. It enables the field if it was previously disabled. If it as already enabled, there is no observable change.
@@ -526,35 +526,35 @@
                 Write-Verbose "    CheckBox Event Triggered"
 
                 try {
-                    if ($vr_Field_CustomizeName_Input_control.checked -eq $true) {
+                    if ($Prelude_Field_CustomizeName_Input_control.checked -eq $true) {
                         # Set Label to Enabled
-                            $vr_Field_ComputerName_Label_control.enabled = $true
+                            $Prelude_Field_ComputerName_Label_control.enabled = $true
                             Write-Verbose "      - Enable Computer Name Label Field"
                             Write-Host "        Computer Name (Label): Enabled"
                             Write-Verbose "          Success"
 
                         # Set Input to Enabled
-                            $vr_Field_ComputerName_Input_control.enabled = $true
+                            $Prelude_Field_ComputerName_Input_control.enabled = $true
                             Write-Verbose "      - Enable Computer Name Input Field"
                             Write-Host "        Computer Name (Input): Enabled"
                             Write-Verbose "          Success"
                     }
-                    elseif ($vr_Field_CustomizeName_Input_control.checked -eq $false) {
+                    elseif ($Prelude_Field_CustomizeName_Input_control.checked -eq $false) {
                         # Set Label to Disabled
-                            $vr_Field_ComputerName_Label_control.enabled = $false
+                            $Prelude_Field_ComputerName_Label_control.enabled = $false
                             Write-Verbose "      - Enable Computer Name Label Field"
                             Write-Host "        Computer Name (Label): Disabled"
                             Write-Verbose "          Success"
 
                         # Set Input to Disabled
-                            $vr_Field_ComputerName_Input_control.enabled = $false
+                            $Prelude_Field_ComputerName_Input_control.enabled = $false
                             Write-Verbose "      - Enable Computer Name Input Field"
                             Write-Host "        Computer Name (Input): Disabled"
                             Write-Verbose "          Success"
 
                         # Reconstruct Computer Name
-                            Write-Host "        Running Sub Functions: Invoke-vr_Event_ConstructComputerName"
-                            Invoke-vr_Event_ConstructComputerName -ErrorAction Stop
+                            Write-Host "        Running Sub Functions: Invoke-Prelude_Event_ConstructComputerName"
+                            Invoke-Prelude_Event_ConstructComputerName -ErrorAction Stop
                     }
                 }
                 catch {
@@ -577,7 +577,7 @@
         }
     }
 
-    function Invoke-vr_Event_CustomizeSiteData {
+    function Invoke-Prelude_Event_CustomizeSiteData {
         <#
         .SYNOPSIS
         This function runs the event configured on the Customize Site field. It enables the Active Directory OU and Time Zone fields if they were previously disabled. If they were already enabled, there is no observable change.
@@ -614,58 +614,58 @@
             # CheckBox Event Triggered
                 Write-Verbose "    CheckBox Event Triggered"
                 try {
-                    if ($vr_Field_CustomizeSiteData_Input_control.checked -eq $true) {
+                    if ($Prelude_Field_CustomizeSiteData_Input_control.checked -eq $true) {
                         # Set Label to Enabled
-                            $vr_Field_ActiveDirectoryOU_Label_control.enabled = $true
+                            $Prelude_Field_ActiveDirectoryOU_Label_control.enabled = $true
                             Write-Verbose "      - Enable Active Directory OU Label Field"
                             Write-Host "        Active Directory OU (Label): Enabled"
                             Write-Verbose "          Success"
 
                         # Set Input to Enabled
-                            $vr_Field_ActiveDirectoryOU_Input_control.enabled = $true
+                            $Prelude_Field_ActiveDirectoryOU_Input_control.enabled = $true
                             Write-Verbose "      - Enable Active Directory OU Input Field"
                             Write-Host "        Active Directory OU (Input): Enabled"
                             Write-Verbose "          Success"
 
                         # Set Label to Enabled
-                            $vr_Field_TimeZone_Label_control.enabled = $true
+                            $Prelude_Field_TimeZone_Label_control.enabled = $true
                             Write-Verbose "      - Enable Time Zone Label Field"
                             Write-Host "        Time Zone (Label): Enabled"
                             Write-Verbose "          Success"
 
                         # Set Input to Enabled
-                            $vr_Field_TimeZone_Input_control.enabled = $true
+                            $Prelude_Field_TimeZone_Input_control.enabled = $true
                             Write-Verbose "      - Enable Time Zone Input Field"
                             Write-Host "        Time Zone (Label): Enabled"
                             Write-Verbose "          Success"
                     }
-                    elseif ($vr_Field_CustomizeSiteData_Input_control.checked -eq $false) {
+                    elseif ($Prelude_Field_CustomizeSiteData_Input_control.checked -eq $false) {
                         # Set Label to Disabled
-                            $vr_Field_ActiveDirectoryOU_Label_control.enabled = $false
+                            $Prelude_Field_ActiveDirectoryOU_Label_control.enabled = $false
                             Write-Verbose "      - Enable Active Directory OU Label Field"
                             Write-Host "        Active Directory OU (Label): Disabled"
                             Write-Verbose "          Success"
 
                         # Set Input to Disabled
-                            $vr_Field_ActiveDirectoryOU_Input_control.enabled = $false
+                            $Prelude_Field_ActiveDirectoryOU_Input_control.enabled = $false
                             Write-Verbose "      - Enable Active Directory OU Input Field"
                             Write-Host "        Active Directory OU (Input): Disabled"
                             Write-Verbose "          Success"
 
                         # Set Label to Disabled
-                            $vr_Field_TimeZone_Label_control.enabled = $false
+                            $Prelude_Field_TimeZone_Label_control.enabled = $false
                             Write-Verbose "      - Enable Time Zone Label Field"
                             Write-Host "        Time Zone (Label): Disabled"
                             Write-Verbose "          Success"
 
                         # Set Input to Disabled
-                            $vr_Field_TimeZone_Input_control.enabled = $false
+                            $Prelude_Field_TimeZone_Input_control.enabled = $false
                             Write-Verbose "      - Enable Time Zone Input Field"
                             Write-Host "        Time Zone (Label): Disabled"
                             Write-Verbose "          Success"
 
                         # Reset Fields to Site Data from site.json
-                            Invoke-vr_Event_AutomateSiteData -ErrorAction Stop
+                            Invoke-Prelude_Event_AutomateSiteData -ErrorAction Stop
                     }
                 }
                 catch {
@@ -688,7 +688,7 @@
         }
     }
 
-    function Invoke-vr_Event_OperatingSystem {
+    function Invoke-Prelude_Event_OperatingSystem {
         <#
         .SYNOPSIS
         This function executes when an event is triggered on the fields.json form to utilize this function.
@@ -725,8 +725,8 @@
 
                 try {
                     # Reconstruct Computer Name
-                        Write-Host "        Running Sub Functions: Invoke-vr_Event_ConstructComputerName"
-                        Invoke-vr_Event_ConstructComputerName -ErrorAction Stop
+                        Write-Host "        Running Sub Functions: Invoke-Prelude_Event_ConstructComputerName"
+                        Invoke-Prelude_Event_ConstructComputerName -ErrorAction Stop
                 }
                 catch {
                     Write-Error "          Error: Failed to update the control when the event was triggered"
@@ -756,7 +756,7 @@
 #-------------------------------------------------------------------------------------------------------------#
 #Region
 
-    function Invoke-vr_Event_FormShown {
+    function Invoke-Prelude_Event_FormShown {
         <#
         .SYNOPSIS
         This function runs when the form is first shown and performs all of the actions defined below.
@@ -795,7 +795,7 @@
 
                 # Determine Device Type
                     # Set Variables
-                        $Temp_Variable_Name = "vr_DeviceType"
+                        $Temp_Variable_Name = "Prelude_DeviceType"
 
                         $ChassisType_Laptop = @(
                             8, 9, 10, 11, 12, 14, 18, 21, 30, 31, 32
@@ -832,7 +832,7 @@
 
                 # Determine if Device is Virtual
                     # Set Variables
-                        $Temp_Variable_Name = "vr_Device_Virtual"
+                        $Temp_Variable_Name = "Prelude_Device_Virtual"
 
                     # Get Data
                         $Temp_Device_Model = (Get-CimInstance Win32_ComputerSystem -Verbose:$false).Model
@@ -876,7 +876,7 @@
                         New-Variable -Name $Temp_Variable_Name -Value $Temp_Variable_Value -Scope Global -Force
 
                 # Set Form Field Defaults
-                    $Temp_Field_Controls = Get-Variable -Name "vr_Field_*_Input_control"
+                    $Temp_Field_Controls = Get-Variable -Name "Prelude_Field_*_Input_control"
 
                     foreach ($Item in $Temp_Field_Controls) {
                         if (($Item.Value.Text -notin "",$null) -and ($Item.Value.GetType().Name -eq "ComboBox")) {
@@ -885,11 +885,11 @@
                     }
 
                 # Reconstruct Computer Name
-                    Write-Host "        Running Sub Functions: Invoke-vr_Event_ConstructComputerName"
-                    Invoke-vr_Event_ConstructComputerName -ErrorAction Stop
+                    Write-Host "        Running Sub Functions: Invoke-Prelude_Event_ConstructComputerName"
+                    Invoke-Prelude_Event_ConstructComputerName -ErrorAction Stop
             }
             catch {
-                Write-Error "          Error: Failed to run the event when the form was shown (Invoke-vr_Event_FormShown)"
+                Write-Error "          Error: Failed to run the event when the form was shown (Invoke-Prelude_Event_FormShown)"
                 Write-Error "          $($PSItem.Exception.Message)"
                 Exit 1402
             }

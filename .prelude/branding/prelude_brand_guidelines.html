@@ -1,0 +1,300 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .page { font-family: var(--font-sans); padding: 2rem; display: flex; flex-direction: column; gap: 2.5rem; }
+  .section-label { font-family: var(--font-sans); font-size: 10px; letter-spacing: 3px; color: var(--color-text-tertiary); margin-bottom: 1.25rem; }
+  .divider { border: none; border-top: 0.5px solid var(--color-border-secondary); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+  .four-col { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem; }
+  .card { border-radius: 10px; padding: 1.75rem; border: 0.5px solid var(--color-border-tertiary); }
+  .card-label { font-family: var(--font-sans); font-size: 10px; letter-spacing: 1px; text-align: center; margin-top: 1rem; }
+
+  /* mark system */
+  .mark { display: flex; flex-direction: column; }
+  .mark-top { display: flex; align-items: center; margin-bottom: 2px; }
+  .mark-accent { height: 4px; border-radius: 2px; flex-shrink: 0; }
+  .mark-top-rule { flex: 1; height: 1px; }
+  .mark-name { font-family: var(--font-mono); font-weight: 400; letter-spacing: 3px; line-height: 1.15; }
+  .mark-bottom { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 3px; }
+  .mark-short-rule { height: 1px; width: 56px; }
+  .mark-sub { font-family: var(--font-mono); font-weight: 400; letter-spacing: 3px; }
+
+  /* light treatment */
+  .light-bg { background: #f5f5f5; }
+  .light-bg .mark-accent { background: #111111; width: 48px; }
+  .light-bg .mark-top-rule { background: #cccccc; }
+  .light-bg .mark-name { color: #111111; }
+  .light-bg .mark-short-rule { background: #cccccc; }
+  .light-bg .mark-sub { color: #666666; }
+
+  /* dark treatment */
+  .dark-bg { background: #111111; border-color: #2a2a2a; }
+  .dark-bg .mark-accent { background: #f0f0f0; width: 48px; }
+  .dark-bg .mark-top-rule { background: #333333; }
+  .dark-bg .mark-name { color: #f0f0f0; }
+  .dark-bg .mark-short-rule { background: #333333; }
+  .dark-bg .mark-sub { color: #888888; }
+
+  /* mid/surface treatment */
+  .mid-bg { background: #1e1e1e; border-color: #2e2e2e; }
+  .mid-bg .mark-accent { background: #e0e0e0; width: 48px; }
+  .mid-bg .mark-top-rule { background: #3a3a3a; }
+  .mid-bg .mark-name { color: #e0e0e0; }
+  .mid-bg .mark-short-rule { background: #3a3a3a; }
+  .mid-bg .mark-sub { color: #777777; }
+
+  /* sizing helpers */
+  .sz-lg .mark-accent { width: 52px; }
+  .sz-lg .mark-name { font-size: 30px; }
+  .sz-lg .mark-sub { font-size: 11px; }
+  .sz-md .mark-name { font-size: 22px; }
+  .sz-md .mark-sub { font-size: 10px; }
+  .sz-sm .mark-name { font-size: 15px; }
+  .sz-sm .mark-sub { font-size: 9px; letter-spacing: 2px; }
+  .sz-sm .mark-accent { width: 28px; height: 3px; }
+  .sz-sm .mark-short-rule { width: 36px; }
+
+  /* icon mark */
+  .icon-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+  .icon-mark { display: flex; flex-direction: column; }
+  .icon-line { border-radius: 2px; }
+
+  .icon-lg { gap: 5px; width: 52px; }
+  .icon-lg .icon-line { height: 4px; width: 52px; }
+  .icon-md { gap: 4px; width: 36px; }
+  .icon-md .icon-line { height: 3px; width: 36px; }
+  .icon-sm { gap: 3px; width: 24px; }
+  .icon-sm .icon-line { height: 2px; width: 24px; }
+
+  .on-light .icon-line-dim { background: #cccccc; }
+  .on-light .icon-line-bold { background: #111111; }
+  .on-dark .icon-line-dim { background: #333333; }
+  .on-dark .icon-line-bold { background: #f0f0f0; }
+
+  /* typography */
+  .type-row { display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .type-row:last-child { border-bottom: none; }
+  .type-meta { font-size: 10px; letter-spacing: 1px; color: var(--color-text-tertiary); margin-bottom: 0.25rem; }
+
+  /* palette */
+  .swatch-wrap { display: flex; flex-direction: column; gap: 0.5rem; }
+  .swatch { height: 52px; border-radius: 8px; border: 0.5px solid rgba(0,0,0,0.08); }
+  .swatch-label { font-size: 10px; letter-spacing: 1px; color: var(--color-text-secondary); }
+  .swatch-hex { font-family: var(--font-mono); font-size: 10px; color: var(--color-text-tertiary); }
+
+  /* usage donts */
+  .usage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .usage-card { border-radius: 10px; padding: 1.25rem; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); }
+  .usage-title { font-size: 10px; letter-spacing: 2px; margin-bottom: 1rem; }
+  .do { color: #0d9488; }
+  .dont { color: #dc2626; }
+</style>
+
+<div class="page">
+
+  <div>
+    <div class="section-label">PRELUDE — BRAND GUIDELINES</div>
+  </div>
+
+  <div>
+    <div class="section-label">PRIMARY MARK — LIGHT</div>
+    <div class="card light-bg sz-lg" style="padding: 2.5rem;">
+      <div class="mark">
+        <div class="mark-top">
+          <div class="mark-accent"></div>
+          <div class="mark-top-rule"></div>
+        </div>
+        <div class="mark-name">PRELUDE</div>
+        <div class="mark-bottom">
+          <div class="mark-short-rule"></div>
+          <div class="mark-sub">automation config</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">PRIMARY MARK — DARK</div>
+    <div class="card dark-bg sz-lg" style="padding: 2.5rem;">
+      <div class="mark">
+        <div class="mark-top">
+          <div class="mark-accent"></div>
+          <div class="mark-top-rule"></div>
+        </div>
+        <div class="mark-name">PRELUDE</div>
+        <div class="mark-bottom">
+          <div class="mark-short-rule"></div>
+          <div class="mark-sub">automation config</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">SCALE — RESPONSIVE SIZING</div>
+    <div class="three-col">
+      <div class="card light-bg sz-lg" style="padding: 1.5rem;">
+        <div class="mark">
+          <div class="mark-top"><div class="mark-accent"></div><div class="mark-top-rule"></div></div>
+          <div class="mark-name">PRELUDE</div>
+          <div class="mark-bottom"><div class="mark-short-rule"></div><div class="mark-sub">automation config</div></div>
+        </div>
+        <div class="card-label" style="color:#999;">large — splash / header</div>
+      </div>
+      <div class="card light-bg sz-md" style="padding: 1.5rem;">
+        <div class="mark">
+          <div class="mark-top"><div class="mark-accent"></div><div class="mark-top-rule"></div></div>
+          <div class="mark-name">PRELUDE</div>
+          <div class="mark-bottom"><div class="mark-short-rule"></div><div class="mark-sub">automation config</div></div>
+        </div>
+        <div class="card-label" style="color:#999;">medium — toolbar / nav</div>
+      </div>
+      <div class="card light-bg sz-sm" style="padding: 1.5rem;">
+        <div class="mark">
+          <div class="mark-top"><div class="mark-accent"></div><div class="mark-top-rule"></div></div>
+          <div class="mark-name">PRELUDE</div>
+          <div class="mark-bottom"><div class="mark-short-rule"></div><div class="mark-sub">automation config</div></div>
+        </div>
+        <div class="card-label" style="color:#999;">small — footer / badge</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">STANDALONE ICON MARK</div>
+    <div class="four-col">
+      <div class="card light-bg" style="padding:1.5rem; display:flex; flex-direction:column; align-items:center; gap:1rem;">
+        <div class="icon-wrap on-light">
+          <div class="icon-mark icon-lg">
+            <div class="icon-line icon-line-dim"></div>
+            <div class="icon-line icon-line-bold"></div>
+            <div class="icon-line icon-line-dim"></div>
+            <div class="icon-line icon-line-dim"></div>
+            <div class="icon-line icon-line-dim"></div>
+          </div>
+        </div>
+        <div class="card-label" style="color:#999;">48px</div>
+      </div>
+      <div class="card dark-bg" style="padding:1.5rem; display:flex; flex-direction:column; align-items:center; gap:1rem;">
+        <div class="icon-wrap on-dark">
+          <div class="icon-mark icon-lg">
+            <div class="icon-line icon-line-dim"></div>
+            <div class="icon-line icon-line-bold"></div>
+            <div class="icon-line icon-line-dim"></div>
+            <div class="icon-line icon-line-dim"></div>
+            <div class="icon-line icon-line-dim"></div>
+          </div>
+        </div>
+        <div class="card-label" style="color:#666;">48px dark</div>
+      </div>
+      <div class="card light-bg" style="padding:1.5rem; display:flex; flex-direction:column; align-items:center; gap:1rem;">
+        <div class="icon-wrap on-light">
+          <div class="icon-mark icon-md">
+            <div class="icon-line icon-line-dim"></div>
+            <div class="icon-line icon-line-bold"></div>
+            <div class="icon-line icon-line-dim"></div>
+            <div class="icon-line icon-line-dim"></div>
+            <div class="icon-line icon-line-dim"></div>
+          </div>
+        </div>
+        <div class="card-label" style="color:#999;">32px</div>
+      </div>
+      <div class="card light-bg" style="padding:1.5rem; display:flex; flex-direction:column; align-items:center; gap:1rem;">
+        <div class="icon-wrap on-light">
+          <div class="icon-mark icon-sm">
+            <div class="icon-line icon-line-dim"></div>
+            <div class="icon-line icon-line-bold"></div>
+            <div class="icon-line icon-line-dim"></div>
+            <div class="icon-line icon-line-dim"></div>
+            <div class="icon-line icon-line-dim"></div>
+          </div>
+        </div>
+        <div class="card-label" style="color:#999;">16px favicon</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">COLOR PALETTE</div>
+    <div class="four-col">
+      <div class="swatch-wrap">
+        <div class="swatch" style="background:#111111;"></div>
+        <div class="swatch-label">Ink</div>
+        <div class="swatch-hex">#111111</div>
+        <div style="font-size:10px;color:var(--color-text-tertiary);">primary text, accent line</div>
+      </div>
+      <div class="swatch-wrap">
+        <div class="swatch" style="background:#f5f5f5; border:0.5px solid #e0e0e0;"></div>
+        <div class="swatch-label">Paper</div>
+        <div class="swatch-hex">#f5f5f5</div>
+        <div style="font-size:10px;color:var(--color-text-tertiary);">light background</div>
+      </div>
+      <div class="swatch-wrap">
+        <div class="swatch" style="background:#888888;"></div>
+        <div class="swatch-label">Ash</div>
+        <div class="swatch-hex">#888888</div>
+        <div style="font-size:10px;color:var(--color-text-tertiary);">subtitle, secondary text</div>
+      </div>
+      <div class="swatch-wrap">
+        <div class="swatch" style="background:#cccccc;"></div>
+        <div class="swatch-label">Rule</div>
+        <div class="swatch-hex">#cccccc</div>
+        <div style="font-size:10px;color:var(--color-text-tertiary);">rule lines, borders</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">TYPOGRAPHY</div>
+    <div class="card" style="background:var(--color-background-secondary);">
+      <div class="type-row">
+        <div class="type-meta">PRIMARY — MONOSPACE / WORDMARK</div>
+        <div style="font-family:var(--font-mono); font-size:28px; font-weight:400; color:var(--color-text-primary); letter-spacing:3px;">PRELUDE</div>
+        <div style="font-family:var(--font-sans); font-size:10px; color:var(--color-text-tertiary); margin-top:4px;">Monospace — all caps, tracking +3px — wordmark and UI labels only</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">SECONDARY — MONOSPACE / SUBTITLE</div>
+        <div style="font-family:var(--font-mono); font-size:13px; font-weight:400; color:var(--color-text-secondary); letter-spacing:3px;">automation config</div>
+        <div style="font-family:var(--font-sans); font-size:10px; color:var(--color-text-tertiary); margin-top:4px;">Monospace — lowercase only, tracking +3px — scope descriptor</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">UI BODY — SANS-SERIF</div>
+        <div style="font-family:var(--font-sans); font-size:14px; font-weight:400; color:var(--color-text-primary); line-height:1.6;">Interface text, labels, descriptions, and supporting copy.</div>
+        <div style="font-family:var(--font-sans); font-size:10px; color:var(--color-text-tertiary); margin-top:4px;">System sans-serif — 14px / 400 — all UI prose</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">UI LABELS — SPACED CAPS</div>
+        <div style="font-family:var(--font-sans); font-size:10px; font-weight:400; color:var(--color-text-tertiary); letter-spacing:3px;">SECTION LABEL</div>
+        <div style="font-family:var(--font-sans); font-size:10px; color:var(--color-text-tertiary); margin-top:4px;">System sans-serif — 10px / 400 / tracking +3px — section headers</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">USAGE — DO / DON'T</div>
+    <div class="usage-grid">
+      <div class="usage-card">
+        <div class="usage-title do">✓ DO</div>
+        <div style="font-size:12px; color:var(--color-text-secondary); line-height:1.8;">
+          Use on clean light or dark backgrounds only<br>
+          Keep subtitle lowercase always<br>
+          Maintain accent line flush left<br>
+          Use icon mark at 16px and above<br>
+          Update subtitle to reflect current scope
+        </div>
+      </div>
+      <div class="usage-card">
+        <div class="usage-title dont">✗ DON'T</div>
+        <div style="font-size:12px; color:var(--color-text-secondary); line-height:1.8;">
+          Don't use on busy or photographic backgrounds<br>
+          Don't uppercase the subtitle<br>
+          Don't add color to the wordmark<br>
+          Don't stretch or skew the mark<br>
+          Don't omit the accent line
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

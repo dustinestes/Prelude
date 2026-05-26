@@ -1,13 +1,13 @@
 #-------------------------------------------------------------------------------------------------------------#
-#    VividRock - Modules - MECM
+#    Prelude - Modules - MECM
 #-------------------------------------------------------------------------------------------------------------#
 #
-#    Module Name:  vr_MECM
+#    Module Name:  Prelude_MECM
 #    Description:  Module for including MECM functions.
 #    Version:      1.0
-#    Author:       Dustin Estes | VividRock
+#    Author:       Dustin Estes
 #    Created:      2015-02-12
-#    Owner:        VividRock LLC | All rights reserved
+#    Owner:        Dustin Estes | All rights reserved
 #
 #-------------------------------------------------------------------------------------------------------------#
 
@@ -487,7 +487,7 @@
         None
 
         .LINK
-        vr_Imaging.ps1
+        prelude.ps1
 
         .LINK
         fields.json
@@ -547,8 +547,8 @@
                                 if ($Item.Value.mecm.tsvariablename -notin "",$null) {
                                     Write-Host "            TS Variable Name: $($Item.Value.mecm.tsvariablename)"
 
-                                    $Field_Type = Get-Variable -Name "vr_Field_$($Item.Name)_Type" -ValueOnly
-                                    $MECM_TSVariable_Value = Get-Variable -Name "vr_Field_$($Item.Name)_control" -ValueOnly
+                                    $Field_Type = Get-Variable -Name "Prelude_Field_$($Item.Name)_Type" -ValueOnly
+                                    $MECM_TSVariable_Value = Get-Variable -Name "Prelude_Field_$($Item.Name)_control" -ValueOnly
 
                                     switch ($Field_Type) {
                                         'System.Windows.Forms.TextBox' {
@@ -582,8 +582,8 @@
                                 Write-Host "            Status: Not Processed"
                             }
 
-if ($Item.Value.mecm.tsvariablename -eq "vr_AssignedUser") {
-    Write-Host "            Resolved Value: $($vr_Field_AssignedUser_Input_source_content.$($MECM_TSVariable_Value.SelectedItem).SMSID)"
+if ($Item.Value.mecm.tsvariablename -eq "Prelude_AssignedUser") {
+    Write-Host "            Resolved Value: $($Prelude_Field_AssignedUser_Input_source_content.$($MECM_TSVariable_Value.SelectedItem).SMSID)"
 }
 
                         # Set TSVariable Unless Disabled Using mecm.json Configuration Setting
@@ -594,9 +594,9 @@ if ($Item.Value.mecm.tsvariablename -eq "vr_AssignedUser") {
                                         Write-Host "            Status: Success"
                                     }
                                     'System.Windows.Forms.ComboBox' {
-                                        if ($Item.Value.mecm.tsvariablename -eq "vr_AssignedUser") {
-                                            Set-MECM_TSEnvironmentVariable -Name $Item.Value.mecm.tsvariablename -Value $vr_Field_AssignedUser_Input_source_content.$($MECM_TSVariable_Value.SelectedItem).SMSID -ErrorAction Stop
-                                            Write-Host "            Resolved Value: $($vr_Field_AssignedUser_Input_source_content.$($MECM_TSVariable_Value.SelectedItem).SMSID)"
+                                        if ($Item.Value.mecm.tsvariablename -eq "Prelude_AssignedUser") {
+                                            Set-MECM_TSEnvironmentVariable -Name $Item.Value.mecm.tsvariablename -Value $Prelude_Field_AssignedUser_Input_source_content.$($MECM_TSVariable_Value.SelectedItem).SMSID -ErrorAction Stop
+                                            Write-Host "            Resolved Value: $($Prelude_Field_AssignedUser_Input_source_content.$($MECM_TSVariable_Value.SelectedItem).SMSID)"
                                         }
                                         else {
                                             Set-MECM_TSEnvironmentVariable -Name $Item.Value.mecm.tsvariablename -Value $MECM_TSVariable_Value.SelectedItem -ErrorAction Stop
@@ -675,7 +675,7 @@ if ($Item.Value.mecm.tsvariablename -eq "vr_AssignedUser") {
             Status: Success, Skipped because Task Sequence Environment is not running
 
         .LINK
-        vr_LightTouchInterface(LTI).ps1
+        prelude.ps1
 
         .LINK
         mecm.json
@@ -788,7 +788,7 @@ if ($Item.Value.mecm.tsvariablename -eq "vr_AssignedUser") {
         System.Array [bool]IsVirtual,[string]Status
 
         .LINK
-        vr_LightTouchInterface(LTI).ps1
+        prelude.ps1
 
         .LINK
         mecm.json

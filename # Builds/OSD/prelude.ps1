@@ -1,9 +1,9 @@
 <# ------------------------------------------------------------------------------------------------------------------------------------------
-    VividRock - Light Touch Interface (LTI)
+    Prelude
 ---------------------------------------------------------------------------------------------------------------------------------------------
 
-    Author:     Dustin Estes | VividRock
-    Copyright:  VividRock LLC | All rights reserved
+    Author:     Dustin Estes
+    Copyright:  Dustin Estes | All rights reserved
                 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING,
                 BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT
                 SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
@@ -15,7 +15,7 @@
     Version:    1.0
 
     Description:
-        Presents a Light Touch Interface (LTI) to the user during the Imaging Task Sequence. The LTI is used to gather information from the
+        Presents the Prelude configuration interface to the operator during the Task Sequence. Collects configuration input that
         user that determines the desired image and configuration that should be applied to the device.
 
     Note:
@@ -25,7 +25,7 @@
         None
 
     How to Use:
-        1. Add all content associated with the LTI to a Package within MECM
+        1. Add all Prelude content to a Package within MECM
         2. Add a step in the Task Sequence referencing this content package and using the following command line:
 
         3. Run the Task Sequence
@@ -87,7 +87,7 @@ Clear-Host
         Import-Module -Name ".\modules\initialize.psm1"
 
     # Script Information
-        $Script_Timestamp_Start     = Get-vr_TimeStamp
+        $Script_Timestamp_Start     = Get-Prelude_TimeStamp
         $Script_Start_DateTimeObject= (Get-Date).ToUniversalTime()
         $Script_Start_DateUTC       = $Script_Start_DateTimeObject.ToString("yyyy-MM-dd")
         $Script_Start_TimeUTC       = $Script_Start_DateTimeObject.ToString("HH:mm:ssZ")
@@ -146,13 +146,13 @@ Clear-Host
 
     # Write Log Header
         Write-Host "------------------------------------------------------------------------------"
-        Write-Host "  VividRock - Light Touch Interface (LTI)"
+        Write-Host "  Prelude"
         Write-Host "------------------------------------------------------------------------------"
-        Write-Host "    Author:    Dustin Estes | VividRock"
-        Write-Host "    Company:   VividRock LLC"
+        Write-Host "    Author:    Dustin Estes"
+        Write-Host "    Company:   Prelude LLC"
         Write-Host "    Date:      2015-02-12"
-        Write-Host "    Copyright: VividRock LLC | All rights reserved"
-        Write-Host "    Purpose:   Presents a Light Touch Interface (LTI) to the user during the"
+        Write-Host "    Copyright: Dustin Estes | All rights reserved"
+        Write-Host "    Purpose:   Presents the Prelude configuration interface to the operator during the"
         Write-Host "               Imaging Task Sequence."
         Write-Host "------------------------------------------------------------------------------"
         Write-Host ""
@@ -302,7 +302,7 @@ Clear-Host
                     Write-Host "            Function: $($Item.Value)"
 
                 # Run Function
-                    #$Return = & (Get-Variable -Name "vr_Field_$($This.Name)_events").value.psobject.properties.value.function
+                    #$Return = & (Get-Variable -Name "Prelude_Field_$($This.Name)_events").value.psobject.properties.value.function
                     $Return = & $Item.Value -VariableName $Item.Name
 
                 # Output to Log
@@ -343,15 +343,15 @@ Clear-Host
     # Present the Windows Form On Screen
         Write-Host "    - Present the Windows Form On Screen"
 
-        Show-vr_Form | Out-Null
+        Show-Prelude_Form | Out-Null
 
         Write-Host "        Button Choice: $($Return_ButtonChoice)"
 
     # Return User Input
         Write-Host "    - Return User Input"
 
-        foreach ($Item in (Get-Variable -Name "vr_Field_*Input_Control")) {
-            switch (Get-Variable -Name "vr_Field_$($Item.Value.Name)_Type" -ValueOnly) {
+        foreach ($Item in (Get-Variable -Name "Prelude_Field_*Input_Control")) {
+            switch (Get-Variable -Name "Prelude_Field_$($Item.Value.Name)_Type" -ValueOnly) {
                 'System.Windows.Forms.TextBox' {
                     Write-Host "        $($Item.Value.name): $($Item.Value.text)"
                 }

@@ -1,13 +1,13 @@
 #-------------------------------------------------------------------------------------------------------------#
-#    VividRock - Modules - Environment
+#    Prelude - Modules - Environment
 #-------------------------------------------------------------------------------------------------------------#
 #
-#    Module Name:  vr_Environment
+#    Module Name:  Prelude_Environment
 #    Description:  Module for standard environment functions.
 #    Version:      1.0
-#    Author:       Dustin Estes | VividRock
+#    Author:       Dustin Estes
 #    Created:      2015-02-12
-#    Owner:        VividRock LLC | All rights reserved
+#    Owner:        Dustin Estes | All rights reserved
 #
 #-------------------------------------------------------------------------------------------------------------#
 

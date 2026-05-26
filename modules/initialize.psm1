@@ -1,13 +1,13 @@
 #-------------------------------------------------------------------------------------------------------------#
-#    VividRock - Modules - Initialize
+#    Prelude - Modules - Initialize
 #-------------------------------------------------------------------------------------------------------------#
 #
-#    Module Name:  vr_Initialize
+#    Module Name:  Prelude_Initialize
 #    Description:  Module for standard initialization functions.
 #    Version:      1.0
-#    Author:       Dustin Estes | VividRock
+#    Author:       Dustin Estes
 #    Created:      2015-02-12
-#    Owner:        VividRock LLC | All rights reserved
+#    Owner:        Dustin Estes | All rights reserved
 #
 #-------------------------------------------------------------------------------------------------------------#
 
@@ -26,7 +26,7 @@
 #-------------------------------------------------------------------------------------------------------------#
 #Region
 
-    function Get-vr_TimeStamp {
+    function Get-Prelude_TimeStamp {
         <#
         .SYNOPSIS
         Gets the current timestamp in UTC and outputs using the desired format.
@@ -35,7 +35,7 @@
         Gets the current timestamp in UTC and outputs using the desired format: yyyy-MM-dd_HHmmssZ
 
         .EXAMPLE
-        Get-vr_TimeStamp
+        Get-Prelude_TimeStamp
 
         .INPUTS
         None

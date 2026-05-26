@@ -1,13 +1,13 @@
 #-------------------------------------------------------------------------------------------------------------#
-#    VividRock - Modules - Validations
+#    Prelude - Modules - Validations
 #-------------------------------------------------------------------------------------------------------------#
 #
-#    Module Name:  vr_Validations
+#    Module Name:  Prelude_Validations
 #    Description:  Module for standard validation functions.
 #    Version:      1.0
-#    Author:       Dustin Estes | VividRock
+#    Author:       Dustin Estes
 #    Created:      2015-07-22
-#    Owner:        VividRock LLC | All rights reserved
+#    Owner:        Dustin Estes | All rights reserved
 #
 #-------------------------------------------------------------------------------------------------------------#
 
