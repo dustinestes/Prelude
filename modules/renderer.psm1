@@ -125,12 +125,12 @@
                 $Field = @{
                     type    = $Src.type
                     label   = $Src.label
-                    enabled = if ($Src.PSObject.Properties['enabled'] -ne $null) { $Src.enabled } else { $true }
+                    enabled = if ($null -ne $Src.PSObject.Properties['enabled']) { $Src.enabled } else { $true }
                 }
                 if ($Src.placeholder) { $Field.placeholder = $Src.placeholder }
                 if ($Src.maxlength)   { $Field.maxlength   = $Src.maxlength   }
                 if ($Src.hint)        { $Field.hint         = $Src.hint        }
-                if ($Src.default -ne $null) { $Field.default = $Src.default   }
+                if ($null -ne $Src.default) { $Field.default = $Src.default   }
                 if ($Src.events)      { $Field.events       = $Src.events      }
 
                 # Load options for select fields
@@ -472,9 +472,12 @@
 
         process {
             try {
-                # Resolve Chromium path
+                # Resolve Chromium path — strip .exe on non-Windows so the same config works cross-platform
                 if (-not $ChromiumPath) {
                     $ChromiumPath = $Config_Initialize.renderer.chromium
+                }
+                if ($IsLinux -or $IsMacOS) {
+                    $ChromiumPath = $ChromiumPath -replace '\.exe$', '' -replace '\\', '/'
                 }
 
                 # Load form definition
@@ -503,10 +506,11 @@
                     Exit 1501
                 }
 
-                # Resolve UI directory
+                # Resolve UI directory relative to the script root (handles both .\ and ./ prefixes)
                 $UI_Path = $Config_Initialize.script.folders.ui
-                if (-not [System.IO.Path]::IsPathRooted($UI_Path)) {
-                    $UI_Path = Join-Path (Split-Path $PSScriptRoot -Parent) $UI_Path.TrimStart('.\')
+                if (-not [IO.Path]::IsPathRooted($UI_Path)) {
+                    $UI_Relative = $UI_Path -replace '^\.[\\/]', ''
+                    $UI_Path     = Join-Path (Split-Path $PSScriptRoot -Parent) $UI_Relative
                 }
 
                 # Launch browser
@@ -551,7 +555,7 @@
                 $ButtonChoice   = $null
                 $SubmittedData  = $null
 
-                while ($Listener.IsListening -and $ButtonChoice -eq $null) {
+                while ($Listener.IsListening -and $null -eq $ButtonChoice) {
                     $Context  = $Listener.GetContext()
                     $Request  = $Context.Request
                     $Response = $Context.Response

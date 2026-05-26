@@ -21,10 +21,10 @@
         }
     },
     "logging": {
-        "path":     "C:\\Prelude\\Logs",
+        "path":     "$([IO.Path]::Combine([IO.Path]::GetTempPath(), 'Prelude', 'Logs'))",
         "filename": "$($Script_Timestamp_Start)_prelude.log"
     },
     "debugging": {
-        "enabled": false
+        "enabled": true
     }
 }

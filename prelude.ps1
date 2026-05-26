@@ -31,7 +31,7 @@ Clear-Host
     # Logging
         $Log_Folder                 = $ExecutionContext.InvokeCommand.ExpandString($Config_Initialize.logging.path)
         $Log_Name                   = $ExecutionContext.InvokeCommand.ExpandString($Config_Initialize.logging.filename)
-        $Log_Path                   = $Log_Folder + "\" + $Log_Name
+        $Log_Path                   = Join-Path $Log_Folder $Log_Name
 
 #EndRegion Initialize Script
 <# --------------------------------------------------------------------------------------------------------------------------------------- #>
@@ -50,6 +50,17 @@ Clear-Host
     Write-Host "        Folder: $Log_Folder"
     Write-Host "        Name:   $Log_Name"
     Write-Host "        Path:   $Log_Path"
+
+    Write-Host "    - Create Log Directory: " -NoNewline
+    try {
+        New-Item -ItemType Directory -Path $Log_Folder -Force -ErrorAction Stop | Out-Null
+        Write-Host "Success" -ForegroundColor Green
+    }
+    catch {
+        Write-Host "Failure" -ForegroundColor Red
+        Write-Host "        $($PSItem.Exception.Message)"
+        Exit 1101
+    }
 
     Write-Host "    - Start Transcript: " -NoNewline
     try {
@@ -102,7 +113,7 @@ Clear-Host
 
         foreach ($File in (Get-ChildItem -Path $Path_Modules -Recurse | Where-Object { $_.Extension -eq ".psm1" -and $_.Name -notlike "#*" })) {
             try {
-                Import-Module -Name $($Path_Modules + "\" + $File.Name) -Force -ErrorAction Stop
+                Import-Module -Name (Join-Path $Path_Modules $File.Name) -Force -ErrorAction Stop
                 Write-Host "        $($File.Name): Success"
             }
             catch {
@@ -118,7 +129,7 @@ Clear-Host
         foreach ($File in (Get-ChildItem -Path $Path_Configs -Recurse | Where-Object { $_.Extension -eq ".json" })) {
             try {
                 $Variable_Name  = "Config_" + $File.BaseName
-                $Variable_Value = Get-Content -Path $($Path_Configs + "\" + $File.Name) -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+                $Variable_Value = Get-Content -Path (Join-Path $Path_Configs $File.Name) -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
                 New-Variable -Name $Variable_Name -Value $Variable_Value -Force -ErrorAction Stop
                 Write-Host "        $($File.Name): Success"
                 Write-Host "            Variable: $($Variable_Name)"

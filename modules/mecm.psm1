@@ -460,6 +460,13 @@
         }
 
         process {
+            if (-not ($IsWindows -or $PSVersionTable.PSVersion.Major -le 5)) {
+                $Device_Type = "Unknown"
+                $Status      = "Skipped — platform is not Windows"
+                $Return      = $Device_Type, $Status
+                return
+            }
+
             $ChassisType_Laptop  = @(8, 9, 10, 11, 12, 14, 18, 21, 30, 31, 32)
             $ChassisType_Desktop = @(3, 4, 5, 6, 7, 13, 15, 16, 35, 36)
             $ChassisType_Server  = @(23, 28)
@@ -537,6 +544,13 @@
         }
 
         process {
+            if (-not ($IsWindows -or $PSVersionTable.PSVersion.Major -le 5)) {
+                $Device_IsVirtual = $false
+                $Status           = "Skipped — platform is not Windows"
+                $Return           = $Device_IsVirtual, $Status
+                return
+            }
+
             $Temp_Model      = (Get-CimInstance Win32_ComputerSystem -Verbose:$false).Model
             $Device_IsVirtual = $false
 
