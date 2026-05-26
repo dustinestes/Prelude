@@ -4,7 +4,7 @@
 #
 #    Module Name:  Prelude_Form
 #    Description:  Module for drawing the form and other related functions.
-#    Version:      1.0
+#    Version:      1.0.0
 #    Author:       Dustin Estes
 #    Created:      2015-02-12
 #    Owner:        Dustin Estes | All rights reserved
@@ -53,26 +53,15 @@
         #>
 
         [CmdletBinding()]
-        Param(
-            # [Parameter(Mandatory=$true,ValueFromPipeline=$false,
-            # HelpMessage="",
-            # Position=0)]
-            # [string]
-            #     $Name
-        )
+        Param()
 
         begin {
-           # Write Output
-               Write-Verbose "--------------------------------------------------------------------------------------------------"
-               Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
-               Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
         }
 
         process {
-            # ----------------------------------------------------------------------------------------------------
-            #  Do not edit below this line
-            # ----------------------------------------------------------------------------------------------------
-
             # Load Assemblies
                 Add-Type -AssemblyName System.Windows.Forms
                 Add-Type -AssemblyName System.Drawing
@@ -85,17 +74,8 @@
 
                 # Iterate Through All Form Properties
                     foreach ($Property in $Form_Properties) {
-                        if ($Property.Name -eq "size") {
-                            $Form.$($Property.Name) = $Property.Value
-                        }
-                        else {
-                            $Form.$($Property.Name) = $Property.Value
-                        }
+                        $Form.$($Property.Name) = $Property.Value
                     }
-
-            # # Create Menu Controls
-            #     $Menu = New-Object System.Windows.Forms.MenuStrip
-            #     $Form.Controls.Add($Menu)
 
             # Create Field Controls
                 foreach ($Field in $Config_Fields.psobject.properties) {
@@ -104,7 +84,7 @@
 
                     # Create Variables for Referencing Values Later
                         foreach ($Item in $Field.Value.psobject.Properties) {
-                            New-Variable -Name $("Prelude_Field_" + $Field.Name  + "_" + $Item.Name) -Value $Item.Value -Scope Global -Force
+                            New-Variable -Name $("Prelude_Field_" + $Field.Name + "_" + $Item.Name) -Value $Item.Value -Scope Global -Force
                         }
 
                     # Create Control Object
@@ -133,21 +113,19 @@
                                 }
                             }
                             elseif ($Property.Name -eq "items") {
-                                # Add Items
-                                    switch ($Field.Value.properties.items.GetType().BaseType.FullName) {
-                                        'System.Array' {
-                                            foreach ($Item in $Field.Value.properties.items) {
-                                                [void] $Temp_Field.Items.Add($Item)
-                                            }
+                                switch ($Field.Value.properties.items.GetType().BaseType.FullName) {
+                                    'System.Array' {
+                                        foreach ($Item in $Field.Value.properties.items) {
+                                            [void] $Temp_Field.Items.Add($Item)
                                         }
-
-                                        'System.Object' {
-                                            foreach ($Item in $Field.Value.properties.items.psobject.Properties) {
-                                                [void] $Temp_Field.Items.Add($Item.Name)
-                                            }
-                                        }
-                                        Default { <# Do Nothing #>}
                                     }
+                                    'System.Object' {
+                                        foreach ($Item in $Field.Value.properties.items.psobject.Properties) {
+                                            [void] $Temp_Field.Items.Add($Item.Name)
+                                        }
+                                    }
+                                    Default { <# Do Nothing #> }
+                                }
                             }
                             else {
                                 $Temp_Field.$($Property.Name) = $Property.Value
@@ -181,25 +159,12 @@
                                                 [void] $Temp_Field.Items.Add($Item)
                                             }
                                         }
-
                                         'System.Object' {
                                             foreach ($Item in $Temp_Field_source_content.psobject.Properties) {
                                                 [void] $Temp_Field.Items.Add($Item.Name)
-
-                                                # if ($Temp_Field.Name -eq "ActiveDirectory_OU") {
-                                                #     foreach ($ChildItem in $Item.Value.activedirectoryou.psobject.Properties) {
-                                                #         # [void] $Temp_Field.Items.Add($ChildItem.Value)
-
-                                                #         Write-Host "Help"
-                                                #     }
-                                                # }
-                                                # else {
-                                                #     [void] $Temp_Field.Items.Add($Item.Name)
-                                                # }
-
                                             }
                                         }
-                                        Default { <# Do Nothing #>}
+                                        Default { <# Do Nothing #> }
                                     }
                             }
                             'Property' {
@@ -227,25 +192,20 @@
                                                 [void] $Temp_Field.Items.Add($Item)
                                             }
                                         }
-
                                         'System.Object' {
                                             foreach ($Item in $Temp_Field_source_content.psobject.Properties.Value.$($Field.Value.source.propertyname)) {
-                                                # Find the Value that Matches the Device Type
-                                                    #[void] $Temp_Field.Items.Add($Item.Value)
-
-                                                    foreach ($ChildItem in $Item.psobject.Properties) {
-                                                        if ($ChildItem.Value -ne "") {
-                                                            [void] $Temp_Field.Items.Add($ChildItem.Value)
-                                                        }
-#                                                        [void] $Temp_Field.Items.Add($ChildItem.Value)
+                                                foreach ($ChildItem in $Item.psobject.Properties) {
+                                                    if ($ChildItem.Value -ne "") {
+                                                        [void] $Temp_Field.Items.Add($ChildItem.Value)
                                                     }
+                                                }
                                             }
                                         }
-                                        Default { <# Do Nothing #>}
+                                        Default { <# Do Nothing #> }
                                     }
                             }
-                            'None' { <# Do Nothing. This is the desired result of None. #>}
-                            Default { <# Do Nothing. If no valid value is provided then nothing should be done. #> }
+                            'None'    { <# Do Nothing. This is the desired result of None. #> }
+                            Default   { <# Do Nothing. If no valid value is provided then nothing should be done. #> }
                         }
 
                     # Add Events if Enabled
@@ -255,8 +215,7 @@
                                     try {
                                         if ((Get-Command -Name $Item.Value.function -ErrorAction SilentlyContinue).module.path -like "*modules\events.psm1") {
                                             $Temp_Field.$($Item.Name)({
-                                                # Add Function
-                                                    & (Get-Variable -Name "Prelude_Field_$($This.Name)_events").value.psobject.properties.value.function
+                                                & (Get-Variable -Name "Prelude_Field_$($This.Name)_events").value.psobject.properties.value.function
                                             })
                                         }
                                         else {
@@ -290,8 +249,7 @@
 
             # Add Event to Form
                 $Form.Add_Shown({
-                    # Run Function
-                        & Invoke-Prelude_Event_FormShown
+                    & Invoke-Prelude_Event_FormShown
                 })
 
             # Display Form
@@ -305,26 +263,18 @@
                     New-Variable -Name Return_ButtonChoice -Value "Cancel" -Scope "Global" -Force
                     Exit 1001
                 }
-                else {
-                    # Do Nothing
-                }
 
             # Release All Resources Held by Any Managed Objects
                 $Form.Dispose()
         }
 
         end {
-            # Write Output
-                Write-Verbose ""
-                Write-Verbose "    Return: $($Return)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
-                Write-Verbose "  End: $($MyInvocation.MyCommand)"
-                Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
 
-            # Return
-                Return $Return
+            Return $Return
         }
     }
 
 #EndRegion Main Functions
-

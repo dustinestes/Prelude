@@ -2,18 +2,6 @@ Clear-Host
 
 
 <# ------------------------------------------------------------------------------------------------------------------------------------------
-    [RegionName]
----------------------------------------------------------------------------------------------------------------------------------------------
-    [RegionDescription]
------------------------------------------------------------------------------------------------------------------------------------------- #>
-#Region
-
-
-#EndRegion [RegionName]
-<# --------------------------------------------------------------------------------------------------------------------------------------- #>
-
-
-<# ------------------------------------------------------------------------------------------------------------------------------------------
     Initialize Script
 ---------------------------------------------------------------------------------------------------------------------------------------------
     Section for initializing the script
@@ -31,7 +19,7 @@ Clear-Host
         $Script_Start_TimeUTC       = $Script_Start_DateTimeObject.ToString("HH:mm:ssZ")
         $Script_Start_UnixEquinox   = (New-TimeSpan -Start (Get-Date "01/01/1970") -End $Script_Start_DateTimeObject).TotalSeconds
 
-    # # User Information
+    # User Information
         $User_SecurityObject        = Invoke-Expression $Config_Initialize.environment.user -ErrorAction Stop
 
     # Paths
@@ -46,7 +34,7 @@ Clear-Host
         $Log_Name                   = $ExecutionContext.InvokeCommand.ExpandString($Config_Initialize.logging.filename)
         $Log_Path                   = $Log_Folder + "\" + $Log_Name
 
-#EndRegion Initialize
+#EndRegion Initialize Script
 <# --------------------------------------------------------------------------------------------------------------------------------------- #>
 
 
@@ -87,11 +75,10 @@ Clear-Host
         Write-Host "  Prelude"
         Write-Host "------------------------------------------------------------------------------"
         Write-Host "    Author:    Dustin Estes"
-        Write-Host "    Company:   Prelude LLC"
         Write-Host "    Date:      2015-02-12"
         Write-Host "    Copyright: Dustin Estes | All rights reserved"
-        Write-Host "    Purpose:   Presents the Prelude configuration interface to the operator during the"
-        Write-Host "               Imaging Task Sequence."
+        Write-Host "    Purpose:   Presents the Prelude configuration interface to the operator during"
+        Write-Host "               the Task Sequence."
         Write-Host "------------------------------------------------------------------------------"
         Write-Host ""
         Write-Host "    Note: All times are in UTC Format"
@@ -120,36 +107,34 @@ Clear-Host
         Write-Host "    - PowerShell Modules"
 
         foreach ($File in (Get-ChildItem -Path $Path_Modules -Recurse | Where-Object -FilterScript { $_.Extension -eq ".psm1" })) {
-            # Try/Catch
-                try {
-                    Import-Module -Name $($Path_Modules + "\" + $File.Name) -Force -ErrorAction Stop
-                    Write-Host "        $($File.Name): Success"
-                }
-                catch {
-                    Write-Host "        $($File.Name): Failed to Import PowerShell Module"
-                    Write-Host "            $($PSItem.Exception.Message)"
-                    Exit 1201
-                }
+            try {
+                Import-Module -Name $($Path_Modules + "\" + $File.Name) -Force -ErrorAction Stop
+                Write-Host "        $($File.Name): Success"
+            }
+            catch {
+                Write-Host "        $($File.Name): Failed to Import PowerShell Module"
+                Write-Host "            $($PSItem.Exception.Message)"
+                Exit 1201
+            }
         }
 
     # Import JSON Config Files
         Write-Host "    - JSON Config Files"
 
         foreach ($File in (Get-ChildItem -Path $Path_Configs -Recurse | Where-Object -FilterScript { $_.Extension -eq ".json" })) {
-            # Try/Catch
-                try {
-                    $Variable_Name = "Config_" + $File.BaseName
-                    $Variable_Value = Get-Content -Path $($Path_Configs + "\" + $File.Name) -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+            try {
+                $Variable_Name = "Config_" + $File.BaseName
+                $Variable_Value = Get-Content -Path $($Path_Configs + "\" + $File.Name) -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
 
-                    New-Variable -Name $Variable_Name -Value $Variable_Value -Force -ErrorAction Stop
-                    Write-Host "        $($File.Name): Success"
-                    Write-Host "            Variable Name: $($Variable_Name)"
-                }
-                catch {
-                    Write-Host "        $($File.Name): Failed to Import JSON Config File"
-                    Write-Host "            $($PSItem.Exception.Message)"
-                    Exit 1202
-                }
+                New-Variable -Name $Variable_Name -Value $Variable_Value -Force -ErrorAction Stop
+                Write-Host "        $($File.Name): Success"
+                Write-Host "            Variable Name: $($Variable_Name)"
+            }
+            catch {
+                Write-Host "        $($File.Name): Failed to Import JSON Config File"
+                Write-Host "            $($PSItem.Exception.Message)"
+                Exit 1202
+            }
         }
 
     Write-Host "    - Section Complete"
@@ -230,20 +215,16 @@ Clear-Host
         }
 
     # Set Custom Variables Stored in mecm.json File
-        Write-Host "    - Set Cutom Variables Stored in mecm.json File"
+        Write-Host "    - Set Custom Variables Stored in mecm.json File"
 
         if (($MECM_TaskSequenceRunning -eq $true) -or ($Config_Initialize.debugging.enabled -eq $true)) {
             try {
                 foreach ($Item in $Config_mecm.customvariables.psobject.Properties) {
-                # Output to Log
                     Write-Host "        Variable Name: $($Item.Name)"
                     Write-Host "            Function: $($Item.Value)"
 
-                # Run Function
-                    #$Return = & (Get-Variable -Name "Prelude_Field_$($This.Name)_events").value.psobject.properties.value.function
                     $Return = & $Item.Value -VariableName $Item.Name
 
-                # Output to Log
                     Write-Host "            Variable Value: $($Return[0])"
                     Write-Host "            Status: $($Return[1])"
                 }
@@ -323,14 +304,14 @@ Clear-Host
 
     # Set Task Sequence Variables (fields.json)
         Write-Host "    - Set Task Sequence Variables (fields.json)"
-            try {
-                $Return = Invoke-MECM_SetTaskSequenceVariables -ErrorAction Stop
-            }
-            catch {
-                Write-Host "        Error: Failed to perform the Set Task Sequence Variables steps"
-                Write-Host "            $($PSItem.Exception.Message)"
-                Exit 1307
-            }
+        try {
+            $Return = Invoke-MECM_SetTaskSequenceVariables -ErrorAction Stop
+        }
+        catch {
+            Write-Host "        Error: Failed to perform the Set Task Sequence Variables steps"
+            Write-Host "            $($PSItem.Exception.Message)"
+            Exit 1307
+        }
 
     Write-Host "    - Section Complete"
     Write-Host ""
