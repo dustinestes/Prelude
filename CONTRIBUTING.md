@@ -36,7 +36,7 @@ git clone https://github.com/dustinestes/prelude.git
 cd prelude
 ```
 
-To test locally without a full MECM task sequence, set `debugging.enabled` to `true` in `configs/initialize.json`. This bypasses the TSEnvironment COM object requirement and lets the form run in a standard PowerShell session.
+To test locally, set `debugging.enabled` to `true` in the workflow's `config.json`. This bypasses environment checks in pre-show hooks and lets the form run in a standard PowerShell session.
 
 ---
 
@@ -45,7 +45,7 @@ To test locally without a full MECM task sequence, set `debugging.enabled` to `t
 - **PowerShell** — follow the existing module structure. Each module has a single responsibility. Use `#Region` / `#EndRegion` blocks to match existing organization.
 - **JSON configs** — keep schemas human-readable. Use consistent indentation and field ordering that matches existing config files.
 - **Naming** — use `PascalCase` for PowerShell functions and `camelCase` for JSON keys. Match existing conventions in the repo.
-- **Comments** — write comments for anything non-obvious. This project is used by MECM engineers who may not be deep PowerShell developers.
+- **Comments** — write comments for anything non-obvious. This project is used by automation engineers who may not be deep PowerShell developers.
 
 ---
 
@@ -55,7 +55,7 @@ Use a conventional commit prefix followed by a short, present-tense description:
 
 ```
 feat: add radio button field type support
-fix: resolve TSEnvironment COM object error in WinPE
+fix: resolve renderer startup failure
 docs: update getting-started walkthrough
 chore: remove unused validation helpers
 ```

@@ -294,6 +294,221 @@
 
 
 #-------------------------------------------------------------------------------------------------------------#
+# Lifecycle Hook Functions
+#-------------------------------------------------------------------------------------------------------------#
+#Region
+
+    function Invoke-Prelude_PreShow {
+        <#
+        .SYNOPSIS
+        Lifecycle hook called by prelude.ps1 before the form is shown.
+
+        .DESCRIPTION
+        Initializes the MECM Task Sequence environment: confirms the TS is running,
+        creates the TSEnvironment COM object, closes the TSProgressUI window, and sets
+        any custom Task Sequence variables defined in the mecm.customvariables node
+        of config.json.
+
+        .EXAMPLE
+        Invoke-Prelude_PreShow
+
+        .INPUTS
+        None
+
+        .OUTPUTS
+        None
+
+        .NOTES
+        Sets $Global:MECM_TaskSequenceRunning and $Global:MECM_TSEnvironmentObject so
+        that other mecm.psm1 functions can access them.
+
+        .LINK
+        prelude.ps1
+
+        .LINK
+        config.json
+        #>
+
+        [CmdletBinding()]
+        Param()
+
+        begin {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+        }
+
+        process {
+            # Confirm Task Sequence
+            Write-Host "    - Confirm Task Sequence Environment"
+            $Global:MECM_TaskSequenceRunning = $false
+
+            try {
+                $Global:MECM_TaskSequenceRunning = Confirm-MECM_InTaskSequence -ErrorAction Stop
+                Write-Host "        Status: $(if ($Global:MECM_TaskSequenceRunning) { 'Running' } else { 'Not Running' })"
+            }
+            catch {
+                Write-Host "        Error: $($PSItem.Exception.Message)"
+                Exit 1301
+            }
+
+            # Create TSEnvironment COM Object
+            Write-Host "    - Create TSEnvironment COM Object"
+
+            if ($Global:MECM_TaskSequenceRunning) {
+                try {
+                    $Global:MECM_TSEnvironmentObject = New-MECM_TSEnvironmentObject -ErrorAction Stop
+                    Write-Host "        Status: Success"
+                }
+                catch {
+                    Write-Host "        Error: $($PSItem.Exception.Message)"
+                    Exit 1302
+                }
+            }
+            else {
+                Write-Host "        Status: Skipped — Task Sequence not running"
+            }
+
+            # Close TSProgressUI
+            Write-Host "    - Close TSProgressUI Window"
+
+            if ($Global:MECM_TaskSequenceRunning) {
+                try {
+                    Stop-MECM_TSProgressUI -ErrorAction Stop
+                    Write-Host "        Status: Success"
+                }
+                catch {
+                    Write-Host "        Error: $($PSItem.Exception.Message)"
+                    Exit 1303
+                }
+            }
+            else {
+                Write-Host "        Status: Skipped — Task Sequence not running"
+            }
+
+            # Set Custom Variables
+            Write-Host "    - Set Custom Variables"
+
+            if ($Global:MECM_TaskSequenceRunning -or $Config.debugging.enabled) {
+                try {
+                    foreach ($Item in $Config.mecm.customvariables.psobject.Properties) {
+                        Write-Host "        Variable: $($Item.Name)"
+                        Write-Host "            Function: $($Item.Value)"
+                        $Result = & $Item.Value -VariableName $Item.Name
+                        Write-Host "            Value:  $($Result[0])"
+                        Write-Host "            Status: $($Result[1])"
+                    }
+                }
+                catch {
+                    Write-Host "        Error: $($PSItem.Exception.Message)"
+                    Exit 1309
+                }
+            }
+            else {
+                Write-Host "        Status: Skipped — Task Sequence not running"
+            }
+        }
+
+        end {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+        }
+    }
+
+    function Get-Prelude_StatusIndicators {
+        <#
+        .SYNOPSIS
+        Returns status indicator objects for the Prelude topbar.
+
+        .DESCRIPTION
+        Called by the renderer when building the form payload. Returns an array of
+        status indicator objects (label, state) reflecting current network and MECM
+        Task Sequence environment state.
+
+        .EXAMPLE
+        Get-Prelude_StatusIndicators
+
+        .INPUTS
+        None
+
+        .OUTPUTS
+        Array of hashtables with 'label' and 'state' keys.
+        #>
+
+        [CmdletBinding()]
+        Param()
+
+        $NetworkAvailable = [bool](Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' })
+
+        return @(
+            @{
+                label = if ($NetworkAvailable)                    { "NETWORK OK"       } else { "NETWORK ERROR"       }
+                state = if ($NetworkAvailable)                    { "status-ok"        } else { "status-warn"         }
+            },
+            @{
+                label = if ($Global:MECM_TaskSequenceRunning)    { "MECM READY"       } else { "MECM NOT RUNNING"    }
+                state = if ($Global:MECM_TaskSequenceRunning)    { "status-ok"        } else { "status-warn"         }
+            },
+            @{
+                label = "AWAITING INPUT"
+                state = "status-warn"
+            }
+        )
+    }
+
+    function Invoke-Prelude_PostSubmit {
+        <#
+        .SYNOPSIS
+        Lifecycle hook called by prelude.ps1 after the operator submits the form.
+
+        .DESCRIPTION
+        Writes submitted form values to their corresponding Task Sequence variables.
+
+        .EXAMPLE
+        Invoke-Prelude_PostSubmit
+
+        .INPUTS
+        None
+
+        .OUTPUTS
+        None
+
+        .LINK
+        prelude.ps1
+        #>
+
+        [CmdletBinding()]
+        Param()
+
+        begin {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+        }
+
+        process {
+            Write-Host "    - Set Task Sequence Variables"
+            try {
+                Invoke-MECM_SetTaskSequenceVariables -ErrorAction Stop
+            }
+            catch {
+                Write-Host "        Error: $($PSItem.Exception.Message)"
+                Exit 1307
+            }
+        }
+
+        end {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+        }
+    }
+
+#EndRegion Lifecycle Hook Functions
+
+
+#-------------------------------------------------------------------------------------------------------------#
 # Main Functions
 #-------------------------------------------------------------------------------------------------------------#
 #Region
@@ -325,7 +540,7 @@
         prelude.ps1
 
         .LINK
-        forms/osd.json
+        forms.json
         #>
 
         [CmdletBinding()]
@@ -341,7 +556,7 @@
 
         process {
             try {
-                if (-not ($MECM_TaskSequenceRunning -eq $true) -and -not ($Config_Initialize.debugging.enabled -eq $true)) {
+                if (-not ($MECM_TaskSequenceRunning -eq $true) -and -not ($Config.debugging.enabled -eq $true)) {
                     Write-Host "        Status: Skipped — Task Sequence not running"
                     return
                 }
@@ -384,7 +599,7 @@
 
                     # Write to Task Sequence (guarded by tsinteractionwhendebugging in debug mode)
                     $ShouldWrite = $MECM_TaskSequenceRunning -eq $true -or
-                                  ($Config_Initialize.debugging.enabled -eq $true -and $Config_mecm.configuration.tsinteractionwhendebugging -eq $true)
+                                  ($Config.debugging.enabled -eq $true -and $Config.mecm.configuration.tsinteractionwhendebugging -eq $true)
 
                     if ($ShouldWrite) {
                         Set-MECM_TSEnvironmentVariable -Name $TSVariable -Value "$ResolvedValue" -ErrorAction Stop
@@ -481,7 +696,7 @@
             }
 
             $ShouldWrite = $MECM_TaskSequenceRunning -eq $true -or
-                           ($Config_Initialize.debugging.enabled -eq $true -and $Config_mecm.configuration.tsinteractionwhendebugging -eq $true)
+                           ($Config.debugging.enabled -eq $true -and $Config.mecm.configuration.tsinteractionwhendebugging -eq $true)
 
             if ($ShouldWrite) {
                 Set-MECM_TSEnvironmentVariable -Name $VariableName -Value $Device_Type -ErrorAction Stop
@@ -561,7 +776,7 @@
             }
 
             $ShouldWrite = $MECM_TaskSequenceRunning -eq $true -or
-                           ($Config_Initialize.debugging.enabled -eq $true -and $Config_mecm.configuration.tsinteractionwhendebugging -eq $true)
+                           ($Config.debugging.enabled -eq $true -and $Config.mecm.configuration.tsinteractionwhendebugging -eq $true)
 
             if ($ShouldWrite) {
                 Set-MECM_TSEnvironmentVariable -Name $VariableName -Value "$Device_IsVirtual" -ErrorAction Stop

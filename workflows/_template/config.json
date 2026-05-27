@@ -3,12 +3,10 @@
         "publisher": "Prelude",
         "name": "Prelude <WorkflowName>",
         "version": "1.0.0",
-        "form": ".\\forms\\<workflowname>.json",
+        "form": ".\\forms.json",
         "folders": {
             "assets":  ".\\assets",
             "bin":     ".\\bin",
-            "configs": ".\\configs",
-            "forms":   ".\\forms",
             "modules": ".\\modules",
             "source":  ".\\source",
             "ui":      ".\\ui"
@@ -27,5 +25,9 @@
     },
     "debugging": {
         "enabled": false
+    },
+    "hooks": {
+        "pre":  [],
+        "post": []
     }
 }

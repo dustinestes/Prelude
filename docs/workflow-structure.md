@@ -14,14 +14,10 @@ Layout and purpose of every file and folder within a workflow directory.
 
 ```
 workflows/<name>/
-├── configs/
-│   ├── initialize.json     # Workflow metadata, renderer settings, logging paths
-│   └── mecm.json           # Optional — MECM TS behavior and custom variables
-├── forms/
-│   └── <name>.json         # Form definition — fields, layout, validation, MECM bindings
+├── config.json             # Workflow metadata, renderer settings, logging paths, domain extensions
+├── forms.json              # Form definition — fields, layout, validation, extension properties
 ├── modules/                # Optional — workflow-specific PowerShell modules
-│   ├── mecm.psm1           # MECM Task Sequence integration
-│   └── validations.psm1    # Domain-specific validation functions
+│   └── <name>.psm1         # Lifecycle hooks, status indicators, domain helpers
 ├── source/                 # Optional — JSON data files for dropdown field population
 └── README.md               # Workflow overview, configuration reference, and usage guide
 ```
@@ -32,23 +28,51 @@ workflows/<name>/
 
 ---
 
-### `configs/initialize.json`
+### `config.json`
 
-Loaded by `prelude.ps1` at startup. Defines workflow metadata, path layout, renderer settings, and logging behavior.
+Loaded by `prelude.ps1` at startup. Defines workflow metadata, path layout, renderer settings, and logging behavior. Domain-specific extension nodes can be added as top-level objects and are accessible at runtime as `$Config.<nodename>`.
 
-→ Full property reference: [`schema/initialize.schema.json`](schema/initialize.schema.json)
-
----
-
-### `configs/mecm.json`
-
-Optional. Controls MECM-specific behavior and defines custom Task Sequence variables that are set automatically before the form is shown.
-
-→ Full explanation: [`docs/mecm.md`](../workflows/osd/docs/mecm.md) (OSD workflow example)
+→ Full property reference: [`schema/config.schema.json`](schema/config.schema.json)
 
 ---
 
-### `forms/<name>.json`
+### Lifecycle Hooks (`config.json → hooks`)
+
+The `hooks` node in `config.json` lists workflow module functions to call at two points in the Prelude lifecycle. Functions are called in array order; any name that doesn't resolve to a loaded function is silently skipped.
+
+| Phase | Config Key | Called When |
+|---|---|---|
+| Pre-show | `hooks.pre` | Before the form is displayed to the operator |
+| Post-submit | `hooks.post` | After the operator submits the form |
+
+```json
+"hooks": {
+    "pre":  ["Invoke-Prelude_PreShow"],
+    "post": ["Invoke-Prelude_PostSubmit"]
+}
+```
+
+Implement hook functions in any `.psm1` file in the workflow's `modules/` directory:
+
+```powershell
+function Invoke-Prelude_PreShow {
+    param()
+    # Workflow setup before the form — environment checks, data pre-loading, etc.
+}
+
+function Invoke-Prelude_PostSubmit {
+    param()
+    # Post-submit processing — write to external systems, set downstream variables, etc.
+}
+```
+
+The renderer also calls `Get-Prelude_StatusIndicators` (if defined) when building the form payload — return an array of `@{ label = "..."; state = "status-ok"|"status-warn" }` objects to populate the topbar status area.
+
+→ See the workflow's `README.md` for the hooks it implements.
+
+---
+
+### `forms.json`
 
 The form definition. Controls everything the operator sees: field layout, types, labels, validation rules, data sources, field events, and how each value maps to a Task Sequence variable.
 
@@ -96,10 +120,6 @@ The `validation` node is optional on any field. Include only the rules that appl
         "maxlength": 15,
         "functions": ["Test-ComputerName_Available"]
     },
-    "mecm": {
-        "enabled": true,
-        "variable": "Prelude_ComputerName"
-    }
 }
 ```
 
@@ -110,7 +130,7 @@ Validation functions live in `modules/validations.psm1` within the workflow dire
 ```powershell
 function Test-ComputerName_Available {
     param([string]$Value)
-    # Query MECM, AD, DNS, etc.
+    # Query external systems — directories, databases, deployment tools, etc.
     return $true  # or $false
 }
 ```
@@ -142,26 +162,23 @@ The corresponding handler is implemented as a `switch` case in `Invoke-Prelude_F
 
 <br>
 
-#### MECM Binding (`mecm`)
+#### Domain Extensions
 
-Controls how a field's submitted value is written to the MECM Task Sequence environment after the operator clicks Submit.
+Any additional properties on a field definition beyond those listed above are allowed and preserved in `$Config_Form` (the globally-accessible loaded form). Workflow modules can read them to implement domain-specific post-submit behavior — binding fields to external systems, driving variable writes, or anything else the workflow requires.
 
-| Property | Type | Description |
-|---|---|---|
-| `enabled` | boolean | When `false`, the field value is collected but not written to the TS environment |
-| `variable` | string | The Task Sequence variable name to set. Example: `Prelude_ComputerName` |
-| `valueProperty` | string | Optional. When set, the submitted display value is used as a key into the source JSON object and this named property of the matched entry is written instead — used when the display value and TS variable value differ |
+→ See the workflow's `README.md` for the extension properties it supports.
 
 ---
 
 ### `modules/`
 
-Optional workflow-specific PowerShell modules. All `.psm1` files in this directory (excluding those prefixed with `#`) are imported automatically by `prelude.ps1` before the form is shown.
+Optional workflow-specific PowerShell modules. All `.psm1` files in this directory (excluding those prefixed with `#`) are imported automatically by `prelude.ps1` before lifecycle hooks run.
 
-| Conventional Name | Purpose |
-|---|---|
-| `mecm.psm1` | MECM Task Sequence integration — COM object management, TS variable read/write, TSProgressUI |
-| `validations.psm1` | Domain-specific validation functions referenced by `validation.functions` in form fields |
+Keep module files flat — one or two focused files per workflow is easier to understand than many small single-purpose ones. Common uses:
+
+- Lifecycle hook functions (`hooks.pre` / `hooks.post`) and the optional `Get-Prelude_StatusIndicators` function for topbar status
+- Domain-specific validation functions referenced by `validation.functions` in form fields
+- Helpers for reading or writing external systems (directories, databases, deployment tools)
 
 ---
 
@@ -176,7 +193,7 @@ Optional JSON data files that provide option lists for select fields with a `sou
 
 ### `README.md`
 
-The entrypoint for all documentation about the workflow — what it does, how it is configured, field-to-TS variable mappings, custom variables, and guidance for using the results in downstream Task Sequence steps. Each workflow ships its own README alongside its configs and form definition.
+The entrypoint for all documentation about the workflow — what it does, how it is configured, what hooks it implements, field definitions, and any domain-specific extension properties. Each workflow ships its own README alongside its config and form definition.
 
 <br>
 

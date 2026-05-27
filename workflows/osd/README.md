@@ -43,7 +43,7 @@ The OSD form captures the following operator input before imaging begins:
 
 ## Form Fields
 
-Defined in [`forms/osd.json`](forms/osd.json). Each field maps to a Task Sequence variable via its `mecm` node.
+Defined in [`forms.json`](forms.json). Each field maps to a Task Sequence variable via its `mecm` node.
 
 ### ComputerName
 
@@ -109,7 +109,7 @@ These variables are set in the TS environment after the operator submits the for
 
 ## Custom Variables
 
-Custom variables are set automatically before the form is shown — no operator input required. They are defined in [`configs/mecm.json`](configs/mecm.json) and implemented in [`modules/mecm.psm1`](modules/mecm.psm1).
+Custom variables are set automatically before the form is shown — no operator input required. They are defined in the `mecm.customvariables` node of [`config.json`](config.json) and implemented in [`modules/mecm.psm1`](modules/mecm.psm1).
 
 | TS Variable | Function | Description |
 |---|---|---|
@@ -118,7 +118,7 @@ Custom variables are set automatically before the form is shown — no operator 
 
 ### Adding a Custom Variable
 
-1. Add an entry to `customvariables` in `configs/mecm.json`:
+1. Add an entry to `customvariables` in the `mecm` node of `config.json`:
    ```json
    "Prelude_MyVariable": "Get-MECM_MyVariable"
    ```
@@ -130,22 +130,73 @@ Custom variables are set automatically before the form is shown — no operator 
 
 ## Configuration
 
-### `configs/initialize.json`
+### `config.json`
 
-Workflow metadata, folder paths, renderer window size, log output location, and debug flag. See [`docs/schema/initialize.schema.json`](../../docs/schema/initialize.schema.json) for the full property reference.
+Workflow metadata, folder paths, renderer window size, log output location, and debug flag. See [`docs/schema/config.schema.json`](../../docs/schema/config.schema.json) for the base schema reference.
 
-### `configs/mecm.json`
+#### `hooks` node
+
+```json
+"hooks": {
+    "pre":  ["Invoke-Prelude_PreShow"],
+    "post": ["Invoke-Prelude_PostSubmit"]
+}
+```
+
+`Invoke-Prelude_PreShow` and `Invoke-Prelude_PostSubmit` are implemented in [`modules/mecm.psm1`](modules/mecm.psm1).
+
+#### `mecm` node (domain extension)
+
+```json
+"mecm": {
+    "configuration": {
+        "tsinteractionwhendebugging": true
+    },
+    "customvariables": {
+        "Prelude_DeviceType":     "Get-MECM_DeviceType",
+        "Prelude_Device_Virtual": "Get-MECM_DeviceIsVirtual"
+    }
+}
+```
 
 | Property | Description |
 |---|---|
-| `configuration.tsinteractionwhendebugging` | When `true`, Prelude writes TS variables even when running outside a real Task Sequence (debug mode). Set to `false` to test the form UI without touching the TS environment |
-| `customvariables` | Map of `"TS Variable Name": "Function Name"` entries — functions are called before the form is shown |
+| `mecm.configuration.tsinteractionwhendebugging` | When `true`, Prelude writes TS variables even when running outside a real Task Sequence (debug mode). Set to `false` to test the form UI without touching the TS environment |
+| `mecm.customvariables` | Map of `"TS Variable Name": "Function Name"` entries — called during `Invoke-Prelude_PreShow` before the form is shown |
+
+### `forms.json` — `mecm` field extension
+
+The OSD workflow uses a `mecm` property on each form field to control how submitted values are written to the Task Sequence environment. This is a domain-specific extension processed by `Invoke-Prelude_PostSubmit` in `mecm.psm1` — it is not part of the framework schema.
+
+| Property | Type | Description |
+|---|---|---|
+| `mecm.enabled` | boolean | When `false`, the field value is collected but not written to the TS environment |
+| `mecm.variable` | string | The Task Sequence variable name to set. Example: `Prelude_ComputerName` |
+| `mecm.valueProperty` | string | Optional. When set, the submitted display value is used as a key into the source JSON object and this named property of the matched entry is written instead — used when the display value and TS value differ (e.g. writing an SMSID instead of a display name) |
+
+**Example field with `mecm` binding:**
+```json
+"ComputerName": {
+    "type": "text",
+    "label": "Computer Name",
+    "placeholder": "WKS-CORP-0042",
+    "validation": {
+        "required": true,
+        "pattern": "^[a-zA-Z][a-zA-Z0-9-]{0,14}$",
+        "maxlength": 15
+    },
+    "mecm": {
+        "enabled": true,
+        "variable": "Prelude_ComputerName"
+    }
+}
+```
 
 ### Validation Functions
 
 To add domain-specific validation to a field (for example, checking that a computer name is not already in use in MECM):
 
-1. Add the function name to the field's `validation.functions` array in `forms/osd.json`:
+1. Add the function name to the field's `validation.functions` array in `forms.json`:
    ```json
    "validation": {
        "required": true,

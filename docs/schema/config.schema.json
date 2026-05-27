@@ -1,28 +1,31 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "$id": "https://github.com/dustinestes/Prelude/docs/schema/initialize.schema.json",
+    "$id": "https://github.com/dustinestes/Prelude/docs/schema/config.schema.json",
     "title": "Prelude Workflow Config",
-    "description": "Initialization configuration loaded by prelude.ps1 at startup. The root configs/initialize.json serves as the development default. Each workflow carries its own copy under workflows/<name>/configs/initialize.json with workflow-specific overrides (name, log path/filename, debugging flag). These are currently standalone files — there is no runtime inheritance between root and workflow copies. If a merge/override mechanism is added in the future, an 'extends' property should be used.",
+    "description": "Workflow configuration loaded by prelude.ps1 at startup from config.json at the workflow root. The standard nodes (script, renderer, logging, debugging, hooks) are validated strictly. Any additional top-level node is treated as a domain-specific extension — it must be an object and is accessible at runtime as a property of the $Config variable (e.g. $Config.domain, $Config.bitlocker). Domain extensions are not validated by this schema; document their structure in the workflow README.",
     "type": "object",
     "required": ["script", "renderer", "logging", "debugging"],
-    "additionalProperties": false,
+    "additionalProperties": {
+        "type": "object",
+        "description": "Domain-specific configuration node. Any key not listed in the standard properties is treated as a workflow extension and must be an object. Accessible at runtime as $Config.<nodename>."
+    },
     "properties": {
 
         "script": {
             "type": "object",
             "required": ["publisher", "name", "version", "form", "folders"],
             "additionalProperties": false,
-            "description": "Metadata and path configuration for the script package.",
+            "description": "Metadata and path configuration for the workflow package.",
             "properties": {
 
                 "publisher": {
                     "type": "string",
-                    "description": "Publisher name used in logging headers and window metadata. Example: \"Prelude\""
+                    "description": "Publisher name used in logging headers. Example: \"Prelude\""
                 },
 
                 "name": {
                     "type": "string",
-                    "description": "Human-readable script name used in logging. Example: \"Prelude OSD\""
+                    "description": "Human-readable workflow name used in logging. Example: \"Prelude OSD\""
                 },
 
                 "version": {
@@ -33,19 +36,17 @@
 
                 "form": {
                     "type": "string",
-                    "description": "Relative path to the form definition file, resolved from the workflow root. Example: \".\\\\forms\\\\osd.json\""
+                    "description": "Relative path to the form definition file, resolved from the workflow root. Example: \".\\\\forms.json\""
                 },
 
                 "folders": {
                     "type": "object",
-                    "description": "Relative paths to each package subdirectory, resolved from the script root at runtime.",
-                    "required": ["assets", "bin", "configs", "forms", "modules", "source", "ui"],
+                    "required": ["assets", "bin", "modules", "source", "ui"],
                     "additionalProperties": false,
+                    "description": "Relative paths to each workflow subdirectory, resolved from the workflow root at runtime.",
                     "properties": {
                         "assets":  { "type": "string", "description": "Static assets (icons, images). Example: \".\\\\assets\"" },
-                        "bin":     { "type": "string", "description": "Bundled binaries (Chromium). Example: \".\\\\bin\"" },
-                        "configs": { "type": "string", "description": "JSON config files. Example: \".\\\\configs\"" },
-                        "forms":   { "type": "string", "description": "Form definition JSON files. Example: \".\\\\forms\"" },
+                        "bin":     { "type": "string", "description": "Bundled binaries (Chromium, ServiceUI). Example: \".\\\\bin\"" },
                         "modules": { "type": "string", "description": "PowerShell modules (.psm1). Example: \".\\\\modules\"" },
                         "source":  { "type": "string", "description": "Source data files for field population. Example: \".\\\\source\"" },
                         "ui":      { "type": "string", "description": "Web UI assets (HTML, CSS, JS). Example: \".\\\\ui\"" }
@@ -63,7 +64,7 @@
 
                 "chromium": {
                     "type": "string",
-                    "description": "Path to the Chromium executable relative to the script root. Example: \".\\\\bin\\\\chromium\\\\chrome.exe\""
+                    "description": "Path to the Chromium executable relative to the workflow root. Example: \".\\\\bin\\\\chromium\\\\chrome.exe\""
                 },
 
                 "window": {
@@ -93,7 +94,7 @@
 
                 "filename": {
                     "type": "string",
-                    "description": "Log file name. Supports PowerShell expression strings evaluated at runtime. Example: \"$($Script_Timestamp_Start)_prelude_osd.log\""
+                    "description": "Log file name. Supports PowerShell expression strings evaluated at runtime. Example: \"$($Script_Timestamp_Start)_prelude_workflow.log\""
                 }
             }
         },
@@ -102,11 +103,29 @@
             "type": "object",
             "required": ["enabled"],
             "additionalProperties": false,
-            "description": "Controls debug-mode behavior (verbose output, TS interaction bypass, etc.).",
+            "description": "Controls debug-mode behavior — verbose output, TS interaction bypass, etc.",
             "properties": {
                 "enabled": {
                     "type": "boolean",
-                    "description": "When true, enables verbose logging and bypasses MECM TS environment checks. Should be false in production workflow packages."
+                    "description": "When true, enables verbose logging and bypasses workflow environment checks in pre-show hooks. Must be false in production workflow packages."
+                }
+            }
+        },
+
+        "hooks": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Optional lifecycle hooks. Lists function names (from loaded workflow modules) to call before and after the form is shown. Functions are called in array order; unlisted or undefined functions are silently skipped.",
+            "properties": {
+                "pre": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "description": "Functions to call before the form is shown. Example: [\"Invoke-Prelude_PreShow\"]"
+                },
+                "post": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "description": "Functions to call after the operator submits. Example: [\"Invoke-Prelude_PostSubmit\"]"
                 }
             }
         }

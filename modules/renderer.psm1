@@ -141,21 +141,13 @@
                 $EnrichedFields[$FieldName] = $Field
             }
 
-            # Build status indicators
-            $Status = @(
-                @{
-                    label = "NETWORK OK"
-                    state = "status-ok"
-                },
-                @{
-                    label = if ($MECM_TaskSequenceRunning) { "MECM READY" } else { "MECM NOT RUNNING" }
-                    state = if ($MECM_TaskSequenceRunning) { "status-ok"  } else { "status-warn"      }
-                },
-                @{
-                    label = "AWAITING INPUT"
-                    state = "status-warn"
-                }
-            )
+            # Build status indicators — delegated to workflow module if defined
+            if (Get-Command 'Get-Prelude_StatusIndicators' -ErrorAction SilentlyContinue) {
+                $Status = Get-Prelude_StatusIndicators
+            }
+            else {
+                $Status = @()
+            }
 
             $Return = @{
                 form   = @{
@@ -521,13 +513,13 @@
         cancel, exits with code 1001.
 
         .PARAMETER FormPath
-        Path to the form definition JSON file (e.g. .\forms\osd.json).
+        Path to the form definition JSON file (e.g. .\forms.json).
 
         .PARAMETER ChromiumPath
-        Path to the Chromium executable. Defaults to the path in configs/initialize.json.
+        Path to the Chromium executable. Defaults to the path in config.json.
 
         .EXAMPLE
-        Show-Prelude_Renderer -FormPath ".\forms\osd.json"
+        Show-Prelude_Renderer -FormPath ".\forms.json"
 
         .INPUTS
         None
@@ -562,7 +554,7 @@
             try {
                 # Resolve Chromium path — strip .exe on non-Windows so the same config works cross-platform
                 if (-not $ChromiumPath) {
-                    $ChromiumPath = $Config_Initialize.renderer.chromium
+                    $ChromiumPath = $Config.renderer.chromium
                 }
                 if ($IsLinux -or $IsMacOS) {
                     $ChromiumPath = $ChromiumPath -replace '\.exe$', '' -replace '\\', '/'
@@ -595,7 +587,7 @@
                 }
 
                 # Resolve UI directory relative to the script root (handles both .\ and ./ prefixes)
-                $UI_Path = $Config_Initialize.script.folders.ui
+                $UI_Path = $Config.script.folders.ui
                 if (-not [IO.Path]::IsPathRooted($UI_Path)) {
                     $UI_Relative = $UI_Path -replace '^\.[\\/]', ''
                     $UI_Path     = Join-Path (Split-Path $PSScriptRoot -Parent) $UI_Relative
@@ -606,8 +598,8 @@
 
                 if (-not [string]::IsNullOrWhiteSpace($ChromiumPath) -and (Test-Path $ChromiumPath)) {
                     Write-Verbose "      - Launch Chromium: $ChromiumPath"
-                    $Width  = if ($Config_Initialize.renderer.window.width)  { $Config_Initialize.renderer.window.width  } else { 800 }
-                    $Height = if ($Config_Initialize.renderer.window.height) { $Config_Initialize.renderer.window.height } else { 600 }
+                    $Width  = if ($Config.renderer.window.width)  { $Config.renderer.window.width  } else { 800 }
+                    $Height = if ($Config.renderer.window.height) { $Config.renderer.window.height } else { 600 }
                     $ChromiumArgs = @(
                         "--app=http://localhost:$Port/"
                         "--window-size=$Width,$Height"
@@ -764,7 +756,7 @@
                     if (-not $BrowserProcess.HasExited) { $BrowserProcess.Kill() }
                 }
 
-                # Store submitted values in global hashtable for mecm.psm1
+                # Store submitted values in global hashtable for workflow module access
                 $ValueTable = @{}
                 if ($SubmittedData) {
                     foreach ($Prop in $SubmittedData.PSObject.Properties) {

@@ -36,16 +36,16 @@ prelude/
 
 ### `prelude.ps1`
 
-The entry point. Invoke this from your MECM Task Sequence step. Accepts a `-WorkflowPath` parameter pointing to the workflow directory to load — defaults to its own directory so a self-contained deployment works without parameters.
+The entry point. Accepts a `-WorkflowPath` parameter pointing to the workflow directory to load — defaults to its own directory so a self-contained deployment works without parameters.
 
 Responsibilities:
-- Resolves paths and loads the workflow's `configs/initialize.json`
+- Resolves paths and loads the workflow's `config.json` into `$Config`
 - Starts transcript logging
-- Imports all `.psm1` modules found under the workflow's `modules/` directory
-- Loads all `.json` configs from the workflow's `configs/` directory into `$Config_<name>` variables
-- Confirms the MECM Task Sequence environment and initializes COM objects
+- Imports all `.psm1` modules from the framework `modules/` directory
+- Imports all `.psm1` modules from the workflow's `modules/` directory
+- Calls each function listed in `config.json → hooks.pre` (workflow setup before the form)
 - Launches the renderer and waits for the operator to submit or cancel
-- Writes submitted values to Task Sequence environment variables
+- Calls each function listed in `config.json → hooks.post` (workflow processing after submit)
 
 ---
 
@@ -92,8 +92,8 @@ Reference documentation and JSON Schema files.
 
 | Path | Purpose |
 |---|---|
-| `schema/form.schema.json` | JSON Schema for form definition files (`forms/*.json`) |
-| `schema/initialize.schema.json` | JSON Schema for workflow init configs (`configs/initialize.json`) |
+| `schema/form.schema.json` | JSON Schema for form definition files (`forms.json`) |
+| `schema/config.schema.json` | JSON Schema for workflow config files (`config.json`) |
 
 ---
 

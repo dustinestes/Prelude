@@ -33,7 +33,7 @@
 
         "fields": {
             "type": "object",
-            "description": "Map of field names to field definitions. Keys are used as HTML input id/name and as MECM variable targets.",
+            "description": "Map of field names to field definitions. Keys become the HTML input id/name attributes and the keys in the submitted values hashtable.",
             "additionalProperties": { "$ref": "#/definitions/field" }
         },
 
@@ -54,7 +54,8 @@
         "field": {
             "type": "object",
             "required": ["type", "label"],
-            "additionalProperties": false,
+            "additionalProperties": {},
+            "description": "Framework-defined field properties are listed here. Additional properties are allowed for workflow-specific extensions — document them in the workflow README.",
             "properties": {
 
                 "type": {
@@ -111,11 +112,6 @@
                 "validation": {
                     "$ref": "#/definitions/validation",
                     "description": "Validation rules for this field. Standard rules (required, pattern, maxlength) are enforced by the JS layer on blur and submit. Function rules are resolved server-side via POST /api/validate."
-                },
-
-                "mecm": {
-                    "$ref": "#/definitions/mecm",
-                    "description": "Controls how this field's submitted value is written to the MECM Task Sequence environment."
                 }
             }
         },
@@ -189,30 +185,6 @@
                 }
             }
         },
-
-        "mecm": {
-            "type": "object",
-            "required": ["enabled", "variable"],
-            "additionalProperties": false,
-            "description": "Controls Task Sequence variable assignment on form submit.",
-            "properties": {
-
-                "enabled": {
-                    "type": "boolean",
-                    "description": "When false, this field's value is collected but not written to the TS environment."
-                },
-
-                "variable": {
-                    "type": "string",
-                    "description": "The Task Sequence variable name to set. Example: \"Prelude_ComputerName\""
-                },
-
-                "valueProperty": {
-                    "type": "string",
-                    "description": "Optional. When set, the submitted value is treated as a key into the source JSON object and this named property of the matched entry is written instead of the raw value. Used when the display value and TS variable value differ (e.g. writing an SMSID instead of a display name)."
-                }
-            }
-        }
 
     }
 }

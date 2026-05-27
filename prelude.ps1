@@ -1,7 +1,5 @@
 param (
-    # Path to the workflow directory to load. All initialize.json folder paths are
-    # resolved relative to this value. Defaults to the script's own directory so a
-    # standalone workflow package works without passing the parameter.
+    # Path to the workflow directory to load.
     [string]$WorkflowPath = $PSScriptRoot
 )
 
@@ -18,8 +16,8 @@ Clear-Host
     # Resolve WorkflowPath to an absolute path
         $WorkflowPath               = (Resolve-Path -LiteralPath $WorkflowPath -ErrorAction Stop).Path
 
-    # Load bootstrap config
-        $Config_Initialize          = Get-Content -Raw (Join-Path $WorkflowPath "configs\initialize.json") -ErrorAction Stop | ConvertFrom-Json
+    # Load workflow config
+        $Config                     = Get-Content -Raw (Join-Path $WorkflowPath "config.json") -ErrorAction Stop | ConvertFrom-Json
 
     # Script metadata
         $Script_Timestamp_Start     = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd_HHmmssZ")
@@ -29,18 +27,16 @@ Clear-Host
         $Script_Start_UnixEquinox   = (New-TimeSpan -Start (Get-Date "01/01/1970") -End $Script_Start_DateTimeObject).TotalSeconds
 
     # Paths — all resolved relative to $WorkflowPath
-        $Path_Assets                = Join-Path $WorkflowPath $Config_Initialize.script.folders.assets
-        $Path_Bin                   = Join-Path $WorkflowPath $Config_Initialize.script.folders.bin
-        $Path_Configs               = Join-Path $WorkflowPath $Config_Initialize.script.folders.configs
-        $Path_Forms                 = Join-Path $WorkflowPath $Config_Initialize.script.folders.forms
-        $Path_Modules               = Join-Path $WorkflowPath $Config_Initialize.script.folders.modules
-        $Path_Source                = Join-Path $WorkflowPath $Config_Initialize.script.folders.source
-        $Path_UI                    = Join-Path $WorkflowPath $Config_Initialize.script.folders.ui
-        $Path_Form                  = Join-Path $WorkflowPath $Config_Initialize.script.form
+        $Path_Assets                = Join-Path $WorkflowPath $Config.script.folders.assets
+        $Path_Bin                   = Join-Path $WorkflowPath $Config.script.folders.bin
+        $Path_Modules               = Join-Path $WorkflowPath $Config.script.folders.modules
+        $Path_Source                = Join-Path $WorkflowPath $Config.script.folders.source
+        $Path_UI                    = Join-Path $WorkflowPath $Config.script.folders.ui
+        $Path_Form                  = Join-Path $WorkflowPath $Config.script.form
 
     # Logging
-        $Log_Folder                 = $ExecutionContext.InvokeCommand.ExpandString($Config_Initialize.logging.path)
-        $Log_Name                   = $ExecutionContext.InvokeCommand.ExpandString($Config_Initialize.logging.filename)
+        $Log_Folder                 = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.path)
+        $Log_Name                   = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.filename)
         $Log_Path                   = Join-Path $Log_Folder $Log_Name
 
 #EndRegion Initialize Script
@@ -92,8 +88,7 @@ Clear-Host
     Write-Host "    Author:    Dustin Estes"
     Write-Host "    Date:      2015-02-12"
     Write-Host "    Copyright: Dustin Estes | All rights reserved"
-    Write-Host "    Purpose:   Presents the Prelude configuration interface to the operator"
-    Write-Host "               during the Task Sequence."
+    Write-Host "    Purpose:   Presents the Prelude interface to the operator."
     Write-Host "------------------------------------------------------------------------------"
     Write-Host ""
     Write-Host "    Note: All times are in UTC"
@@ -118,34 +113,31 @@ Clear-Host
 
     Write-Host "  Import Content"
 
-    # PowerShell Modules
-        Write-Host "    - PowerShell Modules"
+    # Framework Modules
+        Write-Host "    - Framework Modules"
 
-        foreach ($File in (Get-ChildItem -Path $Path_Modules -Recurse | Where-Object { $_.Extension -eq ".psm1" -and $_.Name -notlike "#*" })) {
+        foreach ($File in (Get-ChildItem -Path "$PSScriptRoot\modules" -Filter "*.psm1" -Recurse | Where-Object { $_.Name -notlike "#*" })) {
             try {
-                Import-Module -Name (Join-Path $Path_Modules $File.Name) -Force -ErrorAction Stop
+                Import-Module -Name $File.FullName -Force -ErrorAction Stop
                 Write-Host "        $($File.Name): Success"
             }
             catch {
-                Write-Host "        $($File.Name): Failed to import module"
+                Write-Host "        $($File.Name): Failed"
                 Write-Host "            $($PSItem.Exception.Message)"
                 Exit 1201
             }
         }
 
-    # JSON Config Files
-        Write-Host "    - JSON Config Files"
+    # Workflow Modules
+        Write-Host "    - Workflow Modules"
 
-        foreach ($File in (Get-ChildItem -Path $Path_Configs -Recurse | Where-Object { $_.Extension -eq ".json" })) {
+        foreach ($File in (Get-ChildItem -Path $Path_Modules -Filter "*.psm1" -Recurse | Where-Object { $_.Name -notlike "#*" })) {
             try {
-                $Variable_Name  = "Config_" + $File.BaseName
-                $Variable_Value = Get-Content -Path (Join-Path $Path_Configs $File.Name) -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-                New-Variable -Name $Variable_Name -Value $Variable_Value -Force -ErrorAction Stop
+                Import-Module -Name $File.FullName -Force -ErrorAction Stop
                 Write-Host "        $($File.Name): Success"
-                Write-Host "            Variable: $($Variable_Name)"
             }
             catch {
-                Write-Host "        $($File.Name): Failed to import config"
+                Write-Host "        $($File.Name): Failed"
                 Write-Host "            $($PSItem.Exception.Message)"
                 Exit 1202
             }
@@ -159,87 +151,40 @@ Clear-Host
 
 
 <# ------------------------------------------------------------------------------------------------------------------------------------------
-    Initialize MECM Environment
+    Pre-Show Hooks
 ---------------------------------------------------------------------------------------------------------------------------------------------
-    Confirm the Task Sequence environment and prepare MECM COM objects.
+    Run workflow-defined setup before the form is shown.
 ------------------------------------------------------------------------------------------------------------------------------------------ #>
 #Region
 
-    Write-Host "  Initialize MECM Environment"
+    Write-Host "  Pre-Show Hooks"
 
-    # Confirm Task Sequence
-        Write-Host "    - Confirm Task Sequence Environment"
-        $MECM_TaskSequenceRunning = $false
-
-        try {
-            $MECM_TaskSequenceRunning = Confirm-MECM_InTaskSequence -ErrorAction Stop
-            Write-Host "        Status: $(if ($MECM_TaskSequenceRunning) { 'Running' } else { 'Not Running' })"
-        }
-        catch {
-            Write-Host "        Error: $($PSItem.Exception.Message)"
-            Exit 1301
-        }
-
-    # Create TSEnvironment COM Object
-        Write-Host "    - Create TSEnvironment COM Object"
-
-        if ($MECM_TaskSequenceRunning) {
-            try {
-                $MECM_TSEnvironmentObject = New-MECM_TSEnvironmentObject -ErrorAction Stop
-                Write-Host "        Status: Success"
-            }
-            catch {
-                Write-Host "        Error: $($PSItem.Exception.Message)"
-                Exit 1302
-            }
-        }
-        else {
-            Write-Host "        Status: Skipped — Task Sequence not running"
-        }
-
-    # Close TSProgressUI
-        Write-Host "    - Close TSProgressUI Window"
-
-        if ($MECM_TaskSequenceRunning) {
-            try {
-                Stop-MECM_TSProgressUI -ErrorAction Stop
-                Write-Host "        Status: Success"
-            }
-            catch {
-                Write-Host "        Error: $($PSItem.Exception.Message)"
-                Exit 1303
-            }
-        }
-        else {
-            Write-Host "        Status: Skipped — Task Sequence not running"
-        }
-
-    # Set Custom Variables
-        Write-Host "    - Set Custom Variables"
-
-        if ($MECM_TaskSequenceRunning -or $Config_Initialize.debugging.enabled) {
-            try {
-                foreach ($Item in $Config_mecm.customvariables.psobject.Properties) {
-                    Write-Host "        Variable: $($Item.Name)"
-                    Write-Host "            Function: $($Item.Value)"
-                    $Result = & $Item.Value -VariableName $Item.Name
-                    Write-Host "            Value:  $($Result[0])"
-                    Write-Host "            Status: $($Result[1])"
+    if ($Config.hooks.pre) {
+        foreach ($FunctionName in $Config.hooks.pre) {
+            Write-Host "    - $FunctionName"
+            if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
+                try {
+                    & $FunctionName -ErrorAction Stop
+                    Write-Host "        Status: Complete"
+                }
+                catch {
+                    Write-Host "        Error: $($PSItem.Exception.Message)"
+                    Exit 1401
                 }
             }
-            catch {
-                Write-Host "        Error: $($PSItem.Exception.Message)"
-                Exit 1309
+            else {
+                Write-Host "        Status: Function not found — skipped"
             }
         }
-        else {
-            Write-Host "        Status: Skipped — Task Sequence not running"
-        }
+    }
+    else {
+        Write-Host "    - Status: No hooks defined"
+    }
 
     Write-Host "    - Section Complete"
     Write-Host ""
 
-#EndRegion Initialize MECM Environment
+#EndRegion Pre-Show Hooks
 <# --------------------------------------------------------------------------------------------------------------------------------------- #>
 
 
@@ -271,27 +216,40 @@ Clear-Host
 
 
 <# ------------------------------------------------------------------------------------------------------------------------------------------
-    Configure MECM Environment
+    Post-Submit Hooks
 ---------------------------------------------------------------------------------------------------------------------------------------------
-    Write submitted form values to Task Sequence variables.
+    Run workflow-defined actions after the operator submits the form.
 ------------------------------------------------------------------------------------------------------------------------------------------ #>
 #Region
 
-    Write-Host "  Configure MECM Environment"
+    Write-Host "  Post-Submit Hooks"
 
-    Write-Host "    - Set Task Sequence Variables"
-    try {
-        Invoke-MECM_SetTaskSequenceVariables -ErrorAction Stop
+    if ($Config.hooks.post) {
+        foreach ($FunctionName in $Config.hooks.post) {
+            Write-Host "    - $FunctionName"
+            if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
+                try {
+                    & $FunctionName -ErrorAction Stop
+                    Write-Host "        Status: Complete"
+                }
+                catch {
+                    Write-Host "        Error: $($PSItem.Exception.Message)"
+                    Exit 1402
+                }
+            }
+            else {
+                Write-Host "        Status: Function not found — skipped"
+            }
+        }
     }
-    catch {
-        Write-Host "        Error: $($PSItem.Exception.Message)"
-        Exit 1307
+    else {
+        Write-Host "    - Status: No hooks defined"
     }
 
     Write-Host "    - Section Complete"
     Write-Host ""
 
-#EndRegion Configure MECM Environment
+#EndRegion Post-Submit Hooks
 <# --------------------------------------------------------------------------------------------------------------------------------------- #>
 
 

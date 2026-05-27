@@ -3,12 +3,10 @@
         "publisher": "Prelude",
         "name": "Prelude OSD",
         "version": "1.0.0",
-        "form": ".\\forms\\osd.json",
+        "form": ".\\forms.json",
         "folders": {
             "assets":  ".\\assets",
             "bin":     ".\\bin",
-            "configs": ".\\configs",
-            "forms":   ".\\forms",
             "modules": ".\\modules",
             "source":  ".\\source",
             "ui":      ".\\ui"
@@ -27,5 +25,18 @@
     },
     "debugging": {
         "enabled": false
+    },
+    "hooks": {
+        "pre":  ["Invoke-Prelude_PreShow"],
+        "post": ["Invoke-Prelude_PostSubmit"]
+    },
+    "mecm": {
+        "configuration": {
+            "tsinteractionwhendebugging": true
+        },
+        "customvariables": {
+            "Prelude_DeviceType":     "Get-MECM_DeviceType",
+            "Prelude_Device_Virtual": "Get-MECM_DeviceIsVirtual"
+        }
     }
 }

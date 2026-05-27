@@ -63,11 +63,11 @@ Prelude is for MECM administrators and system engineers who need to collect stru
 
 ## How It Works
 
-1. **Configure your fields** — define form controls (labels, inputs, dropdowns) in `configs/fields.json`
+1. **Configure your fields** — define form controls in the workflow's `forms.json`
 2. **Set your sources** — point dropdown fields at JSON source files in `source/` for dynamic list population
-3. **Define events** — wire up field interactions and validation logic in `modules/events.psm1`
-4. **Package and deploy** — add Prelude to an MECM package and call `prelude.ps1` as a Task Sequence step
-5. **Run** — Prelude presents the form, the operator fills it in, and values are written to the TS environment
+3. **Define events** — implement field event handlers in workflow modules
+4. **Package and deploy** — call `prelude.ps1 -WorkflowPath <path>` in the appropriate execution context
+5. **Run** — Prelude presents the form, the operator fills it in, and workflow hooks process the results
 
 ---
 
@@ -94,29 +94,19 @@ No internet connection required. No build step. Runs entirely from the package s
 
 ```
 prelude/
-├── .prelude/               # Framework files — branding, AI tooling, deep docs
-├── # Admin/                # Administrative utility scripts
-├── # Builds/               # Deployment-ready build packages by use case
-│   ├── OSD/                # OS Deployment build
-│   └── USMT/               # User State Migration Tool build
-├── assets/                 # Icons and visual assets
-├── bin/                    # ServiceUI binaries for SYSTEM-context GUI launch
-├── configs/                # JSON configuration files
-│   ├── columns.json        # Form layout column definitions
-│   ├── exitcodes.json      # Exit code registry with severity and messages
-│   ├── fields.json         # Form field definitions and properties
-│   ├── form.json           # Form-level properties (size, title, behavior)
-│   ├── initialize.json     # Script metadata and path configuration
-│   └── mecm.json           # MECM-specific settings and TS variable mappings
+├── .prelude/               # Framework branding and AI tooling — not deployed
+├── # Admin/                # Administrative utility scripts — not deployed
+├── bin/                    # Bundled binaries (Chromium, ServiceUI)
 ├── docs/                   # Reference documentation
-├── modules/                # PowerShell modules
-│   ├── events.psm1         # Field event handlers and interaction logic
-│   ├── form.psm1           # Form construction and rendering
-│   ├── initialize.psm1     # Initialization helpers (timestamps, logging)
-│   ├── mecm.psm1           # MECM Task Sequence environment integration
-│   └── validations.psm1    # Input validation functions
-├── source/                 # Source data files for dynamic field population
-└── prelude.ps1             # Entry point — run this in your Task Sequence step
+│   └── schema/             # JSON Schema files for validation
+├── modules/                # Core PowerShell framework modules
+│   └── renderer.psm1       # HTTP listener, Chromium launcher, and API request handler
+├── ui/                     # Web UI assets served by the renderer
+├── workflows/              # Workflow packages — one subdirectory per use case
+│   ├── _template/          # Starter template for new workflows
+│   ├── osd/                # OS Deployment workflow
+│   └── usmt/               # User State Migration workflow
+└── prelude.ps1             # Entry point
 ```
 
 > Full structure guide → [`docs/project-structure.md`](docs/project-structure.md)
@@ -125,37 +115,34 @@ prelude/
 
 ### Field Configuration
 
-All form fields are defined in `configs/fields.json`. Each entry maps a control type to its properties and optional MECM TS variable binding.
+Form fields are defined in the workflow's `forms.json`. Each entry specifies the field type, label, validation rules, and any workflow-specific extension properties.
 
 ```json
-{
-  "ComputerName": {
-    "type": "System.Windows.Forms.TextBox",
-    "properties": {
-      "name": "ComputerName",
-      "location": "10,90",
-      "size": "input"
-    },
-    "mecm": {
-      "enabled": true,
-      "tsvariablename": "OSDComputerName"
+"ComputerName": {
+    "type": "text",
+    "label": "Computer Name",
+    "placeholder": "WKS-CORP-0042",
+    "validation": {
+        "required": true,
+        "pattern": "^[a-zA-Z][a-zA-Z0-9-]{0,14}$",
+        "maxlength": 15
     }
-  }
 }
 ```
 
-> Full schema reference → [`docs/fields-schema.md`](docs/fields-schema.md)
+> Full schema reference → [`docs/schema/form.schema.json`](docs/schema/form.schema.json)
 
 <br/>
 
-### Builds
+### Workflows
 
-The `# Builds/` directory contains deployment-ready copies of Prelude for specific use cases. Each build has its own `configs/`, `modules/`, `source/`, `assets/`, and `bin/` — self-contained for MECM package deployment.
+Each workflow in `workflows/` is a self-contained package for a specific automation scenario.
 
-| Build | Purpose |
+| Workflow | Purpose |
 |---|---|
-| `OSD` | OS Deployment — collect configuration at the start of imaging |
-| `USMT` | User State Migration — capture context before user state operations |
+| `_template/` | Starter template — copy and rename to create a new workflow |
+| `osd/` | OS Deployment — collect device configuration at the start of imaging |
+| `usmt/` | User State Migration — capture context before migration operations |
 
 ---
 
@@ -163,11 +150,11 @@ The `# Builds/` directory contains deployment-ready copies of Prelude for specif
 
 ## Where To Start
 
-1. **Clone or copy** the relevant build from `# Builds/` into your MECM package source
-2. **Edit `configs/fields.json`** to define the fields your task sequence needs
-3. **Edit `configs/mecm.json`** to map each field to its Task Sequence variable name
+1. **Copy `workflows/_template/`** and rename it to match your workflow
+2. **Edit `config.json`** to set metadata, logging, renderer settings, and any domain-specific nodes
+3. **Edit `forms.json`** to define form fields, add validation rules, and add any workflow-specific extension properties
 4. **Create or update source files** in `source/` for any dropdown fields
-5. **Add to a Task Sequence step** using `ServiceUI_x64.exe` to launch `prelude.ps1` in the GUI context
+5. **Deploy** — package the workflow directory and call `prelude.ps1 -WorkflowPath <path>` in your execution context (use `ServiceUI_x64.exe` from `bin/` when a SYSTEM-context GUI is required)
 
 > Full walkthrough → [`docs/getting-started.md`](docs/getting-started.md)
 
