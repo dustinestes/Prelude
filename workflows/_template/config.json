@@ -5,7 +5,6 @@
         "version": "1.0.0",
         "form": ".\\forms.json",
         "folders": {
-            "assets":  ".\\assets",
             "bin":     ".\\bin",
             "modules": ".\\modules",
             "source":  ".\\source",

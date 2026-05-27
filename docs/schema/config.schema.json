@@ -41,11 +41,10 @@
 
                 "folders": {
                     "type": "object",
-                    "required": ["assets", "bin", "modules", "source", "ui"],
+                    "required": ["bin", "modules", "source", "ui"],
                     "additionalProperties": false,
                     "description": "Relative paths to each workflow subdirectory, resolved from the workflow root at runtime.",
                     "properties": {
-                        "assets":  { "type": "string", "description": "Static assets (icons, images). Example: \".\\\\assets\"" },
                         "bin":     { "type": "string", "description": "Bundled binaries (Chromium, ServiceUI). Example: \".\\\\bin\"" },
                         "modules": { "type": "string", "description": "PowerShell modules (.psm1). Example: \".\\\\modules\"" },
                         "source":  { "type": "string", "description": "Source data files for field population. Example: \".\\\\source\"" },
