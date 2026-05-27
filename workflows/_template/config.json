@@ -19,7 +19,7 @@
         }
     },
     "logging": {
-        "path":     "C:\\Prelude\\Logs",
+        "path":     "$([IO.Path]::GetTempPath())",
         "filename": "$($Script_Timestamp_Start)_prelude_<workflowname>.log"
     },
     "debugging": {

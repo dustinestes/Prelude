@@ -11,29 +11,29 @@ Write-Output "Path: $WorkflowPath"
 #Region
 
     # Resolve WorkflowPath to an absolute path
-        $WorkflowPath               = (Resolve-Path -LiteralPath $WorkflowPath -ErrorAction Stop).Path
+    $WorkflowPath               = (Resolve-Path -LiteralPath $WorkflowPath -ErrorAction Stop).Path
 
     # Load workflow config
-        $Config                     = Get-Content -Raw (Join-Path $WorkflowPath "config.json") -ErrorAction Stop | ConvertFrom-Json
+    $Config                     = Get-Content -Raw (Join-Path $WorkflowPath "config.json") -ErrorAction Stop | ConvertFrom-Json
 
     # Script metadata
-        $Script_Timestamp_Start     = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd_HHmmssZ")
-        $Script_Start_DateTimeObject= (Get-Date).ToUniversalTime()
-        $Script_Start_DateUTC       = $Script_Start_DateTimeObject.ToString("yyyy-MM-dd")
-        $Script_Start_TimeUTC       = $Script_Start_DateTimeObject.ToString("HH:mm:ssZ")
-        $Script_Start_UnixEquinox   = (New-TimeSpan -Start (Get-Date "01/01/1970") -End $Script_Start_DateTimeObject).TotalSeconds
+    $Script_Timestamp_Start     = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd_HHmmssZ")
+    $Script_Start_DateTimeObject= (Get-Date).ToUniversalTime()
+    $Script_Start_DateUTC       = $Script_Start_DateTimeObject.ToString("yyyy-MM-dd")
+    $Script_Start_TimeUTC       = $Script_Start_DateTimeObject.ToString("HH:mm:ssZ")
+    $Script_Start_UnixEquinox   = (New-TimeSpan -Start (Get-Date "01/01/1970") -End $Script_Start_DateTimeObject).TotalSeconds
 
     # Paths — all resolved relative to $WorkflowPath
-        $Path_Bin                   = Join-Path $WorkflowPath $Config.script.folders.bin
-        $Path_Modules               = Join-Path $WorkflowPath $Config.script.folders.modules
-        $Path_Source                = Join-Path $WorkflowPath $Config.script.folders.source
-        $Path_UI                    = Join-Path $WorkflowPath $Config.script.folders.ui
-        $Path_Form                  = Join-Path $WorkflowPath $Config.script.form
+    $Path_Bin                   = Join-Path $WorkflowPath $Config.script.folders.bin
+    $Path_Modules               = Join-Path $WorkflowPath $Config.script.folders.modules
+    $Path_Source                = Join-Path $WorkflowPath $Config.script.folders.source
+    $Path_UI                    = Join-Path $WorkflowPath $Config.script.folders.ui
+    $Path_Form                  = Join-Path $WorkflowPath $Config.script.form
 
     # Logging
-        $Log_Folder                 = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.path)
-        $Log_Name                   = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.filename)
-        $Log_Path                   = Join-Path $Log_Folder $Log_Name
+    $Log_Folder                 = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.path)
+    $Log_Name                   = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.filename)
+    $Log_Path                   = Join-Path $Log_Folder $Log_Name
 
 #EndRegion Initialize Script
 
@@ -52,10 +52,10 @@ Write-Output "Path: $WorkflowPath"
     Write-Host "    - Create Log Directory: " -NoNewline
     try {
         New-Item -ItemType Directory -Path $Log_Folder -Force -ErrorAction Stop | Out-Null
-        Write-Host "Success" -ForegroundColor Green
+        Write-Host "Success"
     }
     catch {
-        Write-Host "Failure" -ForegroundColor Red
+        Write-Host "Failure"
         Write-Host "        $($PSItem.Exception.Message)"
         Exit 1101
     }
@@ -63,10 +63,10 @@ Write-Output "Path: $WorkflowPath"
     Write-Host "    - Start Transcript: " -NoNewline
     try {
         Start-Transcript -Path $Log_Path -Append -Force -ErrorAction Stop | Out-Null
-        Write-Host "Success" -ForegroundColor Green
+        Write-Host "Success"
     }
     catch {
-        Write-Host "Failure" -ForegroundColor Red
+        Write-Host "Failure"
         Write-Host "        $($PSItem.Exception.Message)"
         Exit 1101
     }
@@ -77,13 +77,6 @@ Write-Output "Path: $WorkflowPath"
     Write-Host "------------------------------------------------------------------------------"
     Write-Host "  Prelude"
     Write-Host "------------------------------------------------------------------------------"
-    Write-Host "    Author:    Dustin Estes"
-    Write-Host "    Date:      2015-02-12"
-    Write-Host "    Copyright: Dustin Estes | All rights reserved"
-    Write-Host "    Purpose:   Presents the Prelude interface to the operator."
-    Write-Host "------------------------------------------------------------------------------"
-    Write-Host ""
-    Write-Host "    Note: All times are in UTC"
     Write-Host ""
     Write-Host "    Start Date:        $Script_Start_DateUTC"
     Write-Host "    Start Time:        $Script_Start_TimeUTC"
