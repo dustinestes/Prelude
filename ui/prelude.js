@@ -1,8 +1,9 @@
 (function () {
     'use strict';
 
-    var formDef   = null;
-    var statusDef = null;
+    var formDef          = null;
+    var statusDef        = null;
+    var validationErrors = {};
 
     // -------------------------------------------------------------------------
     // Bootstrap
@@ -89,7 +90,7 @@
         formDef.sequence.forEach(function (step, i) {
             var el = document.createElement('div');
             el.className = 'seq-item' + (i === formDef.currentStep ? ' active' : '');
-            el.textContent = pad(i + 1) + '  ' + step;
+            el.textContent = pad(i + 1) + '  ' + step;
             list.appendChild(el);
         });
     }
@@ -139,6 +140,14 @@
         var input = buildInputEl(name, def);
         wrapper.appendChild(input);
 
+        if (def.validation) {
+            var errorEl = document.createElement('div');
+            errorEl.className = 'field-error';
+            errorEl.id        = name + '-error';
+            errorEl.style.display = 'none';
+            wrapper.appendChild(errorEl);
+        }
+
         if (def.hint) {
             var hint = document.createElement('div');
             hint.className = 'field-hint';
@@ -181,6 +190,13 @@
                         handleFieldEvent(def.events.change, name, el.value);
                     });
                 }
+
+                if (def.validation) {
+                    el.addEventListener('change', function () {
+                        var errors = validateFieldSync(name, def, el.value);
+                        setFieldError(name, errors);
+                    });
+                }
                 break;
 
             case 'checkbox':
@@ -195,7 +211,7 @@
                 if (def.enabled === false) el.disabled = true;
 
                 wrapper.appendChild(el);
-                wrapper.appendChild(document.createTextNode(' ' + (def.label || '')));
+                wrapper.appendChild(document.createTextNode(' ' + (def.label || '')));
                 return wrapper;
 
             default: // text
@@ -204,9 +220,15 @@
                 el.className = 'field-input';
                 el.id        = name;
                 el.name      = name;
-                if (def.placeholder) el.placeholder = def.placeholder;
-                if (def.maxlength)   el.maxLength   = def.maxlength;
-                if (def.enabled === false) el.disabled = true;
+                if (def.placeholder)                              el.placeholder = def.placeholder;
+                if (def.validation && def.validation.maxlength)  el.maxLength   = def.validation.maxlength;
+                if (def.enabled === false)                        el.disabled    = true;
+
+                if (def.validation) {
+                    el.addEventListener('blur', function () {
+                        runFieldValidation(name, def, el.value);
+                    });
+                }
                 break;
         }
 
@@ -270,6 +292,72 @@
     }
 
     // -------------------------------------------------------------------------
+    // Validation
+    // -------------------------------------------------------------------------
+
+    function validateFieldSync(name, def, value) {
+        var errors = [];
+        if (!def.validation) return errors;
+        var v = def.validation;
+
+        if (v.required && (!value || value.trim() === '')) {
+            errors.push('This field is required.');
+        }
+        if (v.maxlength && value.length > v.maxlength) {
+            errors.push('Maximum ' + v.maxlength + ' characters.');
+        }
+        if (v.pattern && value !== '') {
+            if (!new RegExp(v.pattern).test(value)) {
+                errors.push('Value does not match expected format.');
+            }
+        }
+
+        return errors;
+    }
+
+    function validateFieldFunctions(name, value, callback) {
+        fetch('/api/validate', {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body:    JSON.stringify({ field: name, value: value })
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (result) { callback(result.valid, result.message); })
+        .catch(function () { callback(true); });
+    }
+
+    function runFieldValidation(name, def, value) {
+        var syncErrors = validateFieldSync(name, def, value);
+        if (syncErrors.length > 0) {
+            setFieldError(name, syncErrors);
+            return;
+        }
+
+        if (def.validation && def.validation.functions && def.validation.functions.length > 0) {
+            validateFieldFunctions(name, value, function (valid, message) {
+                setFieldError(name, valid ? [] : [message || 'Validation check failed.']);
+            });
+        } else {
+            setFieldError(name, []);
+        }
+    }
+
+    function setFieldError(name, errors) {
+        var errorEl = document.getElementById(name + '-error');
+        var inputEl = document.getElementById(name);
+
+        if (errors.length > 0) {
+            validationErrors[name] = errors;
+            if (errorEl) { errorEl.textContent = errors[0]; errorEl.style.display = ''; }
+            if (inputEl) inputEl.classList.add('invalid');
+        } else {
+            delete validationErrors[name];
+            if (errorEl) { errorEl.textContent = ''; errorEl.style.display = 'none'; }
+            if (inputEl) inputEl.classList.remove('invalid');
+        }
+    }
+
+    // -------------------------------------------------------------------------
     // Submit / Cancel
     // -------------------------------------------------------------------------
 
@@ -284,6 +372,50 @@
     }
 
     window.submitForm = function () {
+        var values = collectValues();
+
+        // Run sync validators for all fields up front
+        Object.keys(formDef.fields).forEach(function (name) {
+            var def = formDef.fields[name];
+            if (!def.validation) return;
+            var errors = validateFieldSync(name, def, values[name] || '');
+            setFieldError(name, errors);
+        });
+
+        if (Object.keys(validationErrors).length > 0) return;
+
+        // Collect fields that need server-side function validation
+        var fieldsToValidate = Object.keys(formDef.fields).filter(function (name) {
+            var def = formDef.fields[name];
+            return def.validation && def.validation.functions && def.validation.functions.length > 0;
+        });
+
+        if (fieldsToValidate.length === 0) {
+            doSubmit();
+            return;
+        }
+
+        var btn = document.getElementById('btn-submit');
+        if (btn) { btn.disabled = true; btn.textContent = 'VALIDATING...'; }
+
+        var remaining = fieldsToValidate.length;
+
+        fieldsToValidate.forEach(function (name) {
+            validateFieldFunctions(name, values[name] || '', function (valid, message) {
+                setFieldError(name, valid ? [] : [message || 'Validation check failed.']);
+                remaining--;
+                if (remaining === 0) {
+                    if (Object.keys(validationErrors).length === 0) {
+                        doSubmit();
+                    } else {
+                        if (btn) { btn.disabled = false; btn.textContent = 'BEGIN SEQUENCE'; }
+                    }
+                }
+            });
+        });
+    };
+
+    function doSubmit() {
         var btn = document.getElementById('btn-submit');
         if (btn) { btn.disabled = true; btn.textContent = 'SUBMITTING...'; }
 
@@ -297,7 +429,7 @@
             console.error('Submit error:', err);
             if (btn) { btn.disabled = false; btn.textContent = 'BEGIN SEQUENCE'; }
         });
-    };
+    }
 
     window.cancelForm = function () {
         fetch('/api/cancel', {

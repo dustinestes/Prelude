@@ -14,8 +14,12 @@
             "type": "text",
             "label": "Computer Name",
             "placeholder": "WKS-CORP-0042",
-            "maxlength": 15,
             "hint": "Must follow naming convention: prefix-site-number",
+            "validation": {
+                "required": true,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9-]{0,14}$",
+                "maxlength": 15
+            },
             "mecm": {
                 "enabled": true,
                 "variable": "Prelude_ComputerName"

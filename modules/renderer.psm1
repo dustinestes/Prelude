@@ -128,10 +128,10 @@
                     enabled = if ($null -ne $Src.PSObject.Properties['enabled']) { $Src.enabled } else { $true }
                 }
                 if ($Src.placeholder) { $Field.placeholder = $Src.placeholder }
-                if ($Src.maxlength)   { $Field.maxlength   = $Src.maxlength   }
                 if ($Src.hint)        { $Field.hint         = $Src.hint        }
                 if ($null -ne $Src.default) { $Field.default = $Src.default   }
                 if ($Src.events)      { $Field.events       = $Src.events      }
+                if ($Src.validation)  { $Field.validation   = $Src.validation  }
 
                 # Load options for select fields
                 if ($Src.type -eq 'select' -and $Src.source) {
@@ -384,6 +384,93 @@
         }
     }
 
+    function Invoke-Prelude_FieldValidation {
+        <#
+        .SYNOPSIS
+        Runs domain validation functions for a field and returns whether the value is valid.
+
+        .DESCRIPTION
+        Reads the field's validation.functions list from the loaded form definition, calls each
+        PowerShell function with the submitted value as the first argument, and returns false on the
+        first failure. Functions must return a boolean.
+
+        .PARAMETER FieldName
+        The field key from the form definition (e.g. "ComputerName").
+
+        .PARAMETER Value
+        The value to validate.
+
+        .EXAMPLE
+        Invoke-Prelude_FieldValidation -FieldName "ComputerName" -Value "WKS-CORP-0042"
+
+        .INPUTS
+        None
+
+        .OUTPUTS
+        Hashtable with a 'valid' boolean key.
+
+        .NOTES
+        None
+
+        .LINK
+        None
+        #>
+
+        [CmdletBinding()]
+        Param(
+            [Parameter(Mandatory=$true)]
+            [string] $FieldName,
+            [Parameter(Mandatory=$true)]
+            [string] $Value
+        )
+
+        begin {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+        }
+
+        process {
+            $Return = @{ valid = $true }
+
+            $Field = $Config_Form.fields.$FieldName
+            if (-not $Field -or
+                -not $Field.PSObject.Properties['validation'] -or
+                -not $Field.validation.PSObject.Properties['functions']) {
+                return
+            }
+
+            foreach ($FunctionName in $Field.validation.functions) {
+                try {
+                    if (-not (Get-Command $FunctionName -ErrorAction SilentlyContinue)) {
+                        Write-Warning "          Warning: Validation function '$FunctionName' not found — skipping"
+                        continue
+                    }
+                    $Result = & $FunctionName $Value
+                    if (-not $Result) {
+                        $Return = @{ valid = $false }
+                        break
+                    }
+                }
+                catch {
+                    Write-Warning "          Warning: Validation function '$FunctionName' failed — $($PSItem.Exception.Message)"
+                    $Return = @{ valid = $false }
+                    break
+                }
+            }
+        }
+
+        end {
+            Write-Verbose ""
+            Write-Verbose "    Return: valid=$($Return.valid)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+
+            Return $Return
+        }
+    }
+
     function Send-Prelude_FileResponse {
         [CmdletBinding()]
         Param(
@@ -429,8 +516,9 @@
         .DESCRIPTION
         Starts a System.Net.HttpListener on a random localhost port, serves the UI assets from the ui/
         directory, and launches Chromium in --app mode pointed at the listener. Handles /api/form,
-        /api/event, /api/submit, and /api/cancel endpoints. On submit, stores field values in the global
-        $Prelude_SubmittedValues hashtable and sets $Return_ButtonChoice. On cancel, exits with code 1001.
+        /api/event, /api/validate, /api/submit, and /api/cancel endpoints. On submit, stores field
+        values in the global $Prelude_SubmittedValues hashtable and sets $Return_ButtonChoice. On
+        cancel, exits with code 1001.
 
         .PARAMETER FormPath
         Path to the form definition JSON file (e.g. .\forms\osd.json).
@@ -609,6 +697,19 @@
                                     $EventBody = $Reader.ReadToEnd() | ConvertFrom-Json
                                     $Updates   = Invoke-Prelude_FieldEvent -EventName $EventBody.event -FieldName $EventBody.field -Value $EventBody.value
                                     Send-Prelude_HttpResponse -Response $Response -Body ($Updates | ConvertTo-Json -Depth 5 -Compress)
+                                }
+                                else {
+                                    $Response.StatusCode = 405
+                                    $Response.Close()
+                                }
+                            }
+
+                            "^/api/validate$" {
+                                if ($Method -eq "POST") {
+                                    $Reader        = [System.IO.StreamReader]::new($Request.InputStream, [System.Text.Encoding]::UTF8)
+                                    $ValidateBody  = $Reader.ReadToEnd() | ConvertFrom-Json
+                                    $ValidateResult = Invoke-Prelude_FieldValidation -FieldName $ValidateBody.field -Value $ValidateBody.value
+                                    Send-Prelude_HttpResponse -Response $Response -Body ($ValidateResult | ConvertTo-Json -Compress)
                                 }
                                 else {
                                     $Response.StatusCode = 405

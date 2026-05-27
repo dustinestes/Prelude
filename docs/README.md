@@ -14,12 +14,18 @@ Reference documentation for Prelude.
 
 | Document | Description |
 |---|---|
-| [`getting-started.md`](getting-started.md) | Step-by-step walkthrough from clone to first task sequence run |
-| [`project-structure.md`](project-structure.md) | Directory layout and the purpose of each file and folder |
-| [`fields-schema.md`](fields-schema.md) | Full reference for `configs/fields.json` field definitions |
-| [`mecm-schema.md`](mecm-schema.md) | Full reference for `configs/mecm.json` and TS variable mapping |
-| [`exit-codes.md`](exit-codes.md) | Exit code registry — severity levels, messages, and remediation |
-| [`builds.md`](builds.md) | How to work with and customize the OSD and USMT builds |
+| [`getting-started.md`](getting-started.md) | Step-by-step walkthrough from clone to running your first workflow |
+| [`project-structure.md`](project-structure.md) | Root directory layout — every file and folder explained |
+| [`workflow-structure.md`](workflow-structure.md) | Workflow directory layout — configs, forms, validation, modules, and sources |
+
+<br>
+
+### Schema Reference
+
+| Schema | Description |
+|---|---|
+| [`schema/form.schema.json`](schema/form.schema.json) | Full property reference for form definition files — field types, validation rules, event hooks, and MECM bindings |
+| [`schema/initialize.schema.json`](schema/initialize.schema.json) | Full property reference for `configs/initialize.json` — renderer settings, logging paths, and folder layout |
 
 <br>
 

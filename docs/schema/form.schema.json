@@ -92,12 +92,6 @@
                     ]
                 },
 
-                "maxlength": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "description": "Maximum character length. Applies to text fields only (maps to HTML maxlength)."
-                },
-
                 "options": {
                     "type": "array",
                     "items": { "type": "string" },
@@ -112,6 +106,11 @@
                 "events": {
                     "$ref": "#/definitions/events",
                     "description": "Map of DOM event names to server-side handler names. Handlers are invoked via POST /api/event."
+                },
+
+                "validation": {
+                    "$ref": "#/definitions/validation",
+                    "description": "Validation rules for this field. Standard rules (required, pattern, maxlength) are enforced by the JS layer on blur and submit. Function rules are resolved server-side via POST /api/validate."
                 },
 
                 "mecm": {
@@ -156,6 +155,37 @@
                 "change": {
                     "type": "string",
                     "description": "Handler name sent to the server when the field value changes. The server returns field update patches."
+                }
+            }
+        },
+
+        "validation": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Set of validation rules applied to a field. Include only the rules needed — all are optional.",
+            "properties": {
+
+                "required": {
+                    "type": "boolean",
+                    "description": "When true, the field must have a non-empty value before the form can be submitted."
+                },
+
+                "pattern": {
+                    "type": "string",
+                    "description": "ECMAScript-compatible regex the entire value must match. Example: \"^[a-zA-Z][a-zA-Z0-9-]{0,14}$\""
+                },
+
+                "maxlength": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Maximum character length. Also sets the HTML maxlength attribute on text inputs to prevent over-entry."
+                },
+
+                "functions": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "minItems": 1,
+                    "description": "List of PowerShell function names for domain-specific validation. Each receives the field value as the first positional argument and must return a boolean. Called server-side via POST /api/validate."
                 }
             }
         },

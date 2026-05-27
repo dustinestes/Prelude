@@ -1,0 +1,204 @@
+<br><br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../.prelude/branding/icons/prelude-icon-dark.svg">
+  <img align="right" src="../../.prelude/branding/icons/prelude-icon-light.svg" height="30" alt="prelude">
+</picture>
+<h1>OSD Workflow</h1>
+<br clear="both">
+
+OS Deployment workflow for Prelude. Presents a configuration form to the operator at the start of imaging, collects device and site information, and writes the results to Task Sequence variables for use by downstream steps.
+
+<br>
+
+## Contents
+
+- [What It Collects](#what-it-collects)
+- [Form Fields](#form-fields)
+- [MECM Task Sequence Variables](#mecm-task-sequence-variables)
+- [Custom Variables](#custom-variables)
+- [Configuration](#configuration)
+- [Using Variables Downstream](#using-variables-downstream)
+
+<br>
+
+---
+
+## What It Collects
+
+The OSD form captures the following operator input before imaging begins:
+
+| Field | Type | Description |
+|---|---|---|
+| Computer Name | Text | Device hostname — validated against naming convention |
+| Build Type | Select | Target build classification (Standard, Secure, Kiosk, etc.) |
+| Operating System | Select | Target OS image |
+| Assigned User | Select | Primary user for the device — display name resolves to SMSID |
+| Site | Select | Physical or logical site — drives dependent field population |
+| Active Directory OU | Select | Target OU for the computer object — populated from Site selection |
+| Time Zone | Select | Device time zone — populated from Site selection |
+
+<br>
+
+---
+
+## Form Fields
+
+Defined in [`forms/osd.json`](forms/osd.json). Each field maps to a Task Sequence variable via its `mecm` node.
+
+### ComputerName
+
+```json
+"ComputerName": {
+    "type": "text",
+    "label": "Computer Name",
+    "placeholder": "WKS-CORP-0042",
+    "hint": "Must follow naming convention: prefix-site-number",
+    "validation": {
+        "required": true,
+        "pattern": "^[a-zA-Z][a-zA-Z0-9-]{0,14}$",
+        "maxlength": 15
+    },
+    "mecm": {
+        "enabled": true,
+        "variable": "Prelude_ComputerName"
+    }
+}
+```
+
+Validation enforces the 15-character Windows hostname limit and the `prefix-site-number` naming convention. Add a `functions` entry to the `validation` node to enable a live MECM/AD availability check — see [Validation Functions](#validation-functions).
+
+### AssignedUser
+
+The `AssignedUser` field uses `mecm.valueProperty` to write the user's SMSID to the TS environment rather than their display name:
+
+```json
+"mecm": {
+    "enabled": true,
+    "variable": "Prelude_AssignedUser",
+    "valueProperty": "SMSID"
+}
+```
+
+Prelude looks up the submitted display value in `source/assigneduser.json` and writes the `SMSID` property of the matched entry.
+
+### Site, ActiveDirectoryOU, TimeZone
+
+Site drives the dependent `ActiveDirectoryOU` and `TimeZone` fields via a `change` event handler (`AutomateSiteData`). Selecting a site populates and enables both dependent selects from `source/site.json`.
+
+<br>
+
+---
+
+## MECM Task Sequence Variables
+
+These variables are set in the TS environment after the operator submits the form.
+
+| TS Variable | Source Field | Notes |
+|---|---|---|
+| `Prelude_ComputerName` | ComputerName | Target device hostname |
+| `Prelude_BuildType` | BuildType | Build classification |
+| `Prelude_OperatingSystem` | OperatingSystem | Target OS image |
+| `Prelude_AssignedUser` | AssignedUser | User's SMSID resolved from display name |
+| `Prelude_Site` | Site | Selected site name |
+| `Prelude_ActiveDirectoryOU` | ActiveDirectoryOU | Target OU path |
+| `Prelude_TimeZone` | TimeZone | Device time zone |
+
+<br>
+
+---
+
+## Custom Variables
+
+Custom variables are set automatically before the form is shown — no operator input required. They are defined in [`configs/mecm.json`](configs/mecm.json) and implemented in [`modules/mecm.psm1`](modules/mecm.psm1).
+
+| TS Variable | Function | Description |
+|---|---|---|
+| `Prelude_DeviceType` | `Get-MECM_DeviceType` | Device form factor from WMI chassis type — `Desktop`, `Laptop`, `Virtual`, etc. |
+| `Prelude_Device_Virtual` | `Get-MECM_DeviceIsVirtual` | `True` or `False` — whether the device is a virtual machine |
+
+### Adding a Custom Variable
+
+1. Add an entry to `customvariables` in `configs/mecm.json`:
+   ```json
+   "Prelude_MyVariable": "Get-MECM_MyVariable"
+   ```
+2. Implement `Get-MECM_MyVariable` in `modules/mecm.psm1` following the existing function patterns. The function receives the variable name as `-VariableName` and is responsible for calling `Set-MECM_TSEnvironmentVariable`.
+
+<br>
+
+---
+
+## Configuration
+
+### `configs/initialize.json`
+
+Workflow metadata, folder paths, renderer window size, log output location, and debug flag. See [`docs/schema/initialize.schema.json`](../../docs/schema/initialize.schema.json) for the full property reference.
+
+### `configs/mecm.json`
+
+| Property | Description |
+|---|---|
+| `configuration.tsinteractionwhendebugging` | When `true`, Prelude writes TS variables even when running outside a real Task Sequence (debug mode). Set to `false` to test the form UI without touching the TS environment |
+| `customvariables` | Map of `"TS Variable Name": "Function Name"` entries — functions are called before the form is shown |
+
+### Validation Functions
+
+To add domain-specific validation to a field (for example, checking that a computer name is not already in use in MECM):
+
+1. Add the function name to the field's `validation.functions` array in `forms/osd.json`:
+   ```json
+   "validation": {
+       "required": true,
+       "pattern": "^[a-zA-Z][a-zA-Z0-9-]{0,14}$",
+       "maxlength": 15,
+       "functions": ["Test-ComputerName_Available"]
+   }
+   ```
+2. Create `modules/validations.psm1` and implement the function. It receives the submitted value as its first positional argument and must return a boolean:
+   ```powershell
+   function Test-ComputerName_Available {
+       param([string]$Value)
+       # Query MECM, AD, DNS, etc.
+       return $true  # or $false
+   }
+   ```
+
+The renderer calls the function server-side when the field loses focus and again on submit. Submission is blocked if the function returns `$false`.
+
+<br>
+
+---
+
+## Using Variables Downstream
+
+All `Prelude_*` variables are available to every step that follows Prelude in the Task Sequence.
+
+**Conditional step execution** — add a TS variable condition to any step or group:
+
+| Goal | Condition |
+|---|---|
+| Run only for laptops | `Prelude_DeviceType` equals `Laptop` |
+| Skip for virtual machines | `Prelude_Device_Virtual` equals `False` |
+| Apply site-specific config | `Prelude_Site` equals `Cleveland` |
+| Secure build steps only | `Prelude_BuildType` equals `Secure` |
+
+**Inline variable references** — use `%VariableName%` in any step field that accepts TS variable syntax:
+
+```
+Apply Computer Name step  →  %Prelude_ComputerName%
+Join Domain OU field      →  %Prelude_ActiveDirectoryOU%
+Set Time Zone step        →  %Prelude_TimeZone%
+```
+
+**Set Dynamic Variables step** — use `Prelude_*` values as conditions to derive additional downstream variables without custom scripting.
+
+<br>
+
+---
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../.prelude/branding/logos/prelude-mark-dark.svg">
+  <img align="left" src="../../.prelude/branding/logos/prelude-wordmark-transparent.svg" height="32" alt="prelude">
+</picture>
+<div align="right">v1.0.0</div>
+<br clear="both">

@@ -14,8 +14,12 @@
             "type": "text",
             "label": "Example Text Field",
             "placeholder": "Enter a value...",
-            "maxlength": 64,
             "hint": "Optional helper text shown below the field.",
+            "validation": {
+                "required": true,
+                "pattern": "^[a-zA-Z0-9 ._-]+$",
+                "maxlength": 64
+            },
             "mecm": {
                 "enabled": true,
                 "variable": "Prelude_ExampleText"

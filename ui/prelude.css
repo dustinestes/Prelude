@@ -25,6 +25,7 @@
   --status-ok:          #22c55e;
   --status-warn:        #f59e0b;
   --status-idle:        #333333;
+  --error:              #ef4444;
 }
 
 @media (prefers-color-scheme: light) {
@@ -53,6 +54,7 @@
     --status-ok:          #16a34a;
     --status-warn:        #d97706;
     --status-idle:        #cccccc;
+    --error:              #dc2626;
   }
 }
 
@@ -185,6 +187,7 @@ html, body {
 .field       { display: flex; flex-direction: column; gap: 5px; }
 .field-label { font-size: 9px; letter-spacing: 2px; color: var(--text-muted); }
 .field-hint  { font-size: 9px; color: var(--text-dim); letter-spacing: 1px; }
+.field-error { font-size: 9px; color: var(--error); letter-spacing: 1px; }
 
 .field-input, .field-select {
   height: 34px;
@@ -201,6 +204,8 @@ html, body {
 }
 .field-input:focus,
 .field-select:focus    { border-color: var(--border-input-focus); }
+.field-input.invalid,
+.field-select.invalid  { border-color: var(--error); }
 .field-input::placeholder { color: var(--text-dim); }
 .field-input:disabled,
 .field-select:disabled { opacity: 0.35; cursor: not-allowed; }
