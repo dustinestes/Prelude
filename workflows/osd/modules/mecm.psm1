@@ -290,6 +290,76 @@
         }
     }
 
+    function Connect-MECM_AdminConsole {
+        <#
+        .SYNOPSIS
+        Connects to the MECM site from an admin console workstation.
+
+        .DESCRIPTION
+        Imports the ConfigurationManager module, creates the CMSite PSDrive if not
+        already present, and sets the current location to the site drive. Required
+        before calling any CM cmdlet that operates against the site.
+
+        .PARAMETER SiteCode
+        The three-character MECM site code (e.g. "PR1").
+
+        .PARAMETER ProviderMachineName
+        The FQDN of the SMS Provider machine.
+
+        .EXAMPLE
+        Connect-MECM_AdminConsole -SiteCode "PR1" -ProviderMachineName "mecm.domain.com"
+
+        .INPUTS
+        None
+
+        .OUTPUTS
+        None
+
+        .NOTES
+        Requires the ConfigurationManager PowerShell module installed with the admin console.
+
+        .LINK
+        None
+        #>
+
+        [CmdletBinding()]
+        Param(
+            [Parameter(Mandatory=$true, Position=0)]
+            [string] $SiteCode,
+            [Parameter(Mandatory=$true, Position=1)]
+            [string] $ProviderMachineName
+        )
+
+        begin {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+        }
+
+        process {
+            try {
+                if ((Get-Module ConfigurationManager) -eq $null) {
+                    Import-Module "$($ENV:SMS_ADMIN_UI_PATH)\..\ConfigurationManager.psd1" -ErrorAction Stop
+                }
+                if ((Get-PSDrive -Name $SiteCode -PSProvider CMSite -ErrorAction SilentlyContinue) -eq $null) {
+                    New-PSDrive -Name $SiteCode -PSProvider CMSite -Root $ProviderMachineName -ErrorAction Stop
+                }
+                Set-Location "$($SiteCode):\" -ErrorAction Stop
+            }
+            catch {
+                Write-Error "          Error: Failed to connect to MECM admin console"
+                Write-Error "          $($PSItem.Exception.Message)"
+                Exit 1310
+            }
+        }
+
+        end {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+        }
+    }
+
 #EndRegion Helper Functions
 
 
@@ -801,3 +871,103 @@
     }
 
 #EndRegion Custom Variable Functions
+
+
+#-------------------------------------------------------------------------------------------------------------#
+# Admin Functions
+#-------------------------------------------------------------------------------------------------------------#
+#Region
+
+    function Get-MECM_AssignedUsers {
+        <#
+        .SYNOPSIS
+        Exports all MECM users to a JSON file keyed by display name.
+
+        .DESCRIPTION
+        Connects to the MECM site from an admin console workstation, retrieves all
+        CM user objects, parses the display name out of the MECM Name field (format:
+        "DOMAIN\account (Display Name)"), and writes a JSON object mapping each
+        display name to its SMSID. Intended for populating the assigneduser source
+        file used by the AssignedUser form field.
+
+        .PARAMETER SiteCode
+        The three-character MECM site code (e.g. "PR1").
+
+        .PARAMETER ProviderMachineName
+        The FQDN of the SMS Provider machine.
+
+        .PARAMETER OutputPath
+        The full file path to write the output JSON to.
+
+        .EXAMPLE
+        Get-MECM_AssignedUsers -SiteCode "PR1" -ProviderMachineName "mecm.domain.com" -OutputPath ".\workflows\osd\source\assigneduser.json"
+
+        .INPUTS
+        None
+
+        .OUTPUTS
+        JSON file at OutputPath.
+
+        .NOTES
+        Requires the ConfigurationManager PowerShell module installed with the admin console.
+        Must be run from an admin console workstation, not from a Task Sequence.
+
+        .LINK
+        None
+        #>
+
+        [CmdletBinding()]
+        Param(
+            [Parameter(Mandatory=$true, Position=0)]
+            [string] $SiteCode,
+            [Parameter(Mandatory=$true, Position=1)]
+            [string] $ProviderMachineName,
+            [Parameter(Mandatory=$true, Position=2)]
+            [string] $OutputPath
+        )
+
+        begin {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+
+            $Return = @{}
+        }
+
+        process {
+            try {
+                # Suppresses performance warnings from the CM PSDrive
+                $CMPSSuppressFastNotUsedCheck = $true
+
+                Connect-MECM_AdminConsole -SiteCode $SiteCode -ProviderMachineName $ProviderMachineName -ErrorAction Stop
+
+                $AllUsers = Get-CMUser -Name * -ErrorAction Stop | Select-Object -Property Name, SMSID
+
+                foreach ($Item in $AllUsers) {
+                    # MECM Name format: "DOMAIN\account (Display Name)" — extract the display name between parens
+                    $DisplayName = ($Item.Name -split '\(', 2)[1]
+                    if (-not $DisplayName) { continue }
+                    $DisplayName = $DisplayName.Substring(0, $DisplayName.Length - 1)
+
+                    $Return[$DisplayName] = [PSCustomObject]@{ SMSID = $Item.SMSID }
+                }
+
+                $Return | ConvertTo-Json -Depth 2 | Out-File -FilePath $OutputPath -ErrorAction Stop
+            }
+            catch {
+                Write-Error "          Error: Failed to export assigned users"
+                Write-Error "          $($PSItem.Exception.Message)"
+                Exit 1312
+            }
+        }
+
+        end {
+            Write-Verbose ""
+            Write-Verbose "    Return: $($Return.Count) users"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+        }
+    }
+
+#EndRegion Admin Functions
