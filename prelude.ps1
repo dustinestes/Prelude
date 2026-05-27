@@ -18,12 +18,11 @@ Clear-Host
     # Resolve WorkflowPath to an absolute path
         $WorkflowPath               = (Resolve-Path -LiteralPath $WorkflowPath -ErrorAction Stop).Path
 
-    # Load bootstrap config and initialize module
+    # Load bootstrap config
         $Config_Initialize          = Get-Content -Raw (Join-Path $WorkflowPath "configs\initialize.json") -ErrorAction Stop | ConvertFrom-Json
-        Import-Module -Name (Join-Path $WorkflowPath $Config_Initialize.script.folders.modules "initialize.psm1") -Force
 
     # Script metadata
-        $Script_Timestamp_Start     = Get-Prelude_TimeStamp
+        $Script_Timestamp_Start     = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd_HHmmssZ")
         $Script_Start_DateTimeObject= (Get-Date).ToUniversalTime()
         $Script_Start_DateUTC       = $Script_Start_DateTimeObject.ToString("yyyy-MM-dd")
         $Script_Start_TimeUTC       = $Script_Start_DateTimeObject.ToString("HH:mm:ssZ")
