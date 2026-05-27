@@ -95,7 +95,6 @@ No internet connection required. No build step. Runs entirely from the package s
 ```
 prelude/
 ├── .prelude/               # Framework branding and AI tooling — not deployed
-├── # Admin/                # Administrative utility scripts — not deployed
 ├── bin/                    # Bundled binaries (Chromium, ServiceUI)
 ├── docs/                   # Reference documentation
 │   └── schema/             # JSON Schema files for validation

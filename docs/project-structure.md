@@ -15,7 +15,6 @@ Root directory layout and purpose of every file and folder in the Prelude framew
 ```
 prelude/
 ├── .prelude/               # Framework branding and AI tooling — not deployed
-├── # Admin/                # Administrative utility scripts — not deployed
 ├── bin/                    # Bundled binaries for deployment
 ├── docs/                   # Reference documentation
 │   └── schema/             # JSON Schema files for config validation
@@ -112,12 +111,6 @@ Bundled binaries required for deployment. Not workflow-specific — shared acros
 ### `.prelude/`
 
 Framework-internal files. Contains branding assets (SVG icons and logos in dark, light, and transparent variants) and AI tooling configuration. Not deployed with workflow packages.
-
----
-
-### `# Admin/`
-
-One-off administrative utility scripts used for maintenance or investigation. Not part of the deployed framework.
 
 <br>
 
