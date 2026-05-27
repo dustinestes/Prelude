@@ -1,0 +1,88 @@
+{
+    "title": "<Workflow Title>",
+    "description": "Complete the fields below. These values will be passed to the task sequence and cannot be changed after submission.",
+
+    "sequence": [
+        "step-one",
+        "step-two"
+    ],
+    "currentStep": 0,
+
+    "fields": {
+
+        "ExampleText": {
+            "type": "text",
+            "label": "Example Text Field",
+            "placeholder": "Enter a value...",
+            "maxlength": 64,
+            "hint": "Optional helper text shown below the field.",
+            "mecm": {
+                "enabled": true,
+                "variable": "Prelude_ExampleText"
+            }
+        },
+
+        "ExampleSelect": {
+            "type": "select",
+            "label": "Example Select (Static)",
+            "placeholder": "Select an option...",
+            "options": [
+                "Option A",
+                "Option B",
+                "Option C"
+            ],
+            "mecm": {
+                "enabled": true,
+                "variable": "Prelude_ExampleSelect"
+            }
+        },
+
+        "ExampleSelectFromFile": {
+            "type": "select",
+            "label": "Example Select (From File)",
+            "placeholder": "Select an option...",
+            "source": {
+                "type": "file",
+                "path": ".\\source\\example.json"
+            },
+            "mecm": {
+                "enabled": true,
+                "variable": "Prelude_ExampleSelectFromFile"
+            }
+        },
+
+        "ExampleDependentSelect": {
+            "type": "select",
+            "label": "Example Dependent Select",
+            "placeholder": "",
+            "enabled": false,
+            "source": {
+                "type": "property",
+                "path": ".\\source\\example-parent.json",
+                "property": "subproperty"
+            },
+            "mecm": {
+                "enabled": true,
+                "variable": "Prelude_ExampleDependentSelect"
+            }
+        },
+
+        "ExampleCheckbox": {
+            "type": "checkbox",
+            "label": "Example Checkbox",
+            "default": false,
+            "mecm": {
+                "enabled": true,
+                "variable": "Prelude_ExampleCheckbox"
+            }
+        }
+
+    },
+
+    "layout": [
+        ["ExampleText"],
+        ["ExampleSelect", "ExampleSelectFromFile"],
+        ["ExampleDependentSelect"],
+        ["ExampleCheckbox"]
+    ]
+}

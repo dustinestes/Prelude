@@ -1,3 +1,10 @@
+param (
+    # Path to the workflow directory to load. All initialize.json folder paths are
+    # resolved relative to this value. Defaults to the script's own directory so a
+    # standalone workflow package works without passing the parameter.
+    [string]$WorkflowPath = $PSScriptRoot
+)
+
 Clear-Host
 
 
@@ -8,9 +15,12 @@ Clear-Host
 ------------------------------------------------------------------------------------------------------------------------------------------ #>
 #Region
 
+    # Resolve WorkflowPath to an absolute path
+        $WorkflowPath               = (Resolve-Path -LiteralPath $WorkflowPath -ErrorAction Stop).Path
+
     # Load bootstrap config and initialize module
-        $Config_Initialize          = Get-Content -Raw ".\configs\initialize.json" | ConvertFrom-Json
-        Import-Module -Name ".\modules\initialize.psm1"
+        $Config_Initialize          = Get-Content -Raw (Join-Path $WorkflowPath "configs\initialize.json") -ErrorAction Stop | ConvertFrom-Json
+        Import-Module -Name (Join-Path $WorkflowPath $Config_Initialize.script.folders.modules "initialize.psm1") -Force
 
     # Script metadata
         $Script_Timestamp_Start     = Get-Prelude_TimeStamp
@@ -19,14 +29,15 @@ Clear-Host
         $Script_Start_TimeUTC       = $Script_Start_DateTimeObject.ToString("HH:mm:ssZ")
         $Script_Start_UnixEquinox   = (New-TimeSpan -Start (Get-Date "01/01/1970") -End $Script_Start_DateTimeObject).TotalSeconds
 
-    # Paths
-        $Path_Assets                = $Config_Initialize.script.folders.assets
-        $Path_Bin                   = $Config_Initialize.script.folders.bin
-        $Path_Configs               = $Config_Initialize.script.folders.configs
-        $Path_Forms                 = $Config_Initialize.script.folders.forms
-        $Path_Modules               = $Config_Initialize.script.folders.modules
-        $Path_Source                = $Config_Initialize.script.folders.source
-        $Path_UI                    = $Config_Initialize.script.folders.ui
+    # Paths — all resolved relative to $WorkflowPath
+        $Path_Assets                = Join-Path $WorkflowPath $Config_Initialize.script.folders.assets
+        $Path_Bin                   = Join-Path $WorkflowPath $Config_Initialize.script.folders.bin
+        $Path_Configs               = Join-Path $WorkflowPath $Config_Initialize.script.folders.configs
+        $Path_Forms                 = Join-Path $WorkflowPath $Config_Initialize.script.folders.forms
+        $Path_Modules               = Join-Path $WorkflowPath $Config_Initialize.script.folders.modules
+        $Path_Source                = Join-Path $WorkflowPath $Config_Initialize.script.folders.source
+        $Path_UI                    = Join-Path $WorkflowPath $Config_Initialize.script.folders.ui
+        $Path_Form                  = Join-Path $WorkflowPath $Config_Initialize.script.form
 
     # Logging
         $Log_Folder                 = $ExecutionContext.InvokeCommand.ExpandString($Config_Initialize.logging.path)
@@ -244,7 +255,7 @@ Clear-Host
 
     Write-Host "    - Launch Renderer"
 
-    Show-Prelude_Renderer -FormPath ".\forms\osd.json" | Out-Null
+    Show-Prelude_Renderer -FormPath $Path_Form | Out-Null
 
     Write-Host "        Button Choice: $Return_ButtonChoice"
 

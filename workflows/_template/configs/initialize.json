@@ -1,8 +1,9 @@
 {
     "script": {
         "publisher": "Prelude",
-        "name": "Prelude",
+        "name": "Prelude <WorkflowName>",
         "version": "1.0.0",
+        "form": ".\\forms\\<workflowname>.json",
         "folders": {
             "assets":  ".\\assets",
             "bin":     ".\\bin",
@@ -21,10 +22,10 @@
         }
     },
     "logging": {
-        "path":     "$([IO.Path]::Combine([IO.Path]::GetTempPath(), 'Prelude', 'Logs'))",
-        "filename": "$($Script_Timestamp_Start)_prelude.log"
+        "path":     "C:\\Prelude\\Logs",
+        "filename": "$($Script_Timestamp_Start)_prelude_<workflowname>.log"
     },
     "debugging": {
-        "enabled": true
+        "enabled": false
     }
 }

@@ -1,0 +1,188 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://github.com/dustinestes/Prelude/docs/schema/form.schema.json",
+    "title": "Prelude Form Definition",
+    "description": "Defines the UI form rendered by the Prelude renderer for a workflow step.",
+    "type": "object",
+    "required": ["title", "description", "sequence", "currentStep", "fields", "layout"],
+    "additionalProperties": false,
+    "properties": {
+
+        "title": {
+            "type": "string",
+            "description": "Displayed in the main content header. Example: \"OSD — Device Configuration\""
+        },
+
+        "description": {
+            "type": "string",
+            "description": "Subtext shown beneath the title in the main content header."
+        },
+
+        "sequence": {
+            "type": "array",
+            "description": "Ordered list of step names shown in the sidebar sequence panel.",
+            "items": { "type": "string" },
+            "minItems": 1
+        },
+
+        "currentStep": {
+            "type": "integer",
+            "description": "Zero-based index into sequence[] indicating the active step (highlighted in sidebar).",
+            "minimum": 0
+        },
+
+        "fields": {
+            "type": "object",
+            "description": "Map of field names to field definitions. Keys are used as HTML input id/name and as MECM variable targets.",
+            "additionalProperties": { "$ref": "#/definitions/field" }
+        },
+
+        "layout": {
+            "type": "array",
+            "description": "Ordered list of rows. Each row is an array of field names drawn from fields{}. Row length determines column count (1–4).",
+            "items": {
+                "type": "array",
+                "items": { "type": "string" },
+                "minItems": 1,
+                "maxItems": 4
+            }
+        }
+    },
+
+    "definitions": {
+
+        "field": {
+            "type": "object",
+            "required": ["type", "label"],
+            "additionalProperties": false,
+            "properties": {
+
+                "type": {
+                    "type": "string",
+                    "enum": ["text", "select", "checkbox"],
+                    "description": "Renders as <input type=\"text\">, <select>, or <input type=\"checkbox\"> respectively."
+                },
+
+                "label": {
+                    "type": "string",
+                    "description": "Displayed above the field in uppercase. Also used as the checkbox inline label."
+                },
+
+                "placeholder": {
+                    "type": "string",
+                    "description": "Placeholder text. For select: the disabled default option shown before a value is chosen."
+                },
+
+                "hint": {
+                    "type": "string",
+                    "description": "Small helper text shown below the field."
+                },
+
+                "enabled": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "When false, the field renders as disabled. Can be toggled at runtime via field events."
+                },
+
+                "default": {
+                    "description": "Initial value. For checkbox: boolean. For text/select: string.",
+                    "oneOf": [
+                        { "type": "boolean" },
+                        { "type": "string" }
+                    ]
+                },
+
+                "maxlength": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Maximum character length. Applies to text fields only (maps to HTML maxlength)."
+                },
+
+                "options": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "description": "Static list of option strings for a select field. Use source{} instead for data-driven lists."
+                },
+
+                "source": {
+                    "$ref": "#/definitions/source",
+                    "description": "Data source for populating a select field's options at load time. Mutually exclusive with options[]."
+                },
+
+                "events": {
+                    "$ref": "#/definitions/events",
+                    "description": "Map of DOM event names to server-side handler names. Handlers are invoked via POST /api/event."
+                },
+
+                "mecm": {
+                    "$ref": "#/definitions/mecm",
+                    "description": "Controls how this field's submitted value is written to the MECM Task Sequence environment."
+                }
+            }
+        },
+
+        "source": {
+            "type": "object",
+            "required": ["type", "path"],
+            "additionalProperties": false,
+            "description": "Describes where to load select options from.",
+            "properties": {
+
+                "type": {
+                    "type": "string",
+                    "enum": ["file", "property"],
+                    "description": "file: load a JSON array directly as the option list. property: load an object from a JSON file and use a named property of the selected parent object as the option list (used for dependent/cascading selects)."
+                },
+
+                "path": {
+                    "type": "string",
+                    "description": "Relative path to the JSON source file from the workflow root. Example: \".\\\\source\\\\site.json\""
+                },
+
+                "property": {
+                    "type": "string",
+                    "description": "Required when type is \"property\". The property name within each top-level object whose value provides the option list. Example: \"activedirectoryou\""
+                }
+            },
+            "if":   { "properties": { "type": { "const": "property" } } },
+            "then": { "required": ["type", "path", "property"] }
+        },
+
+        "events": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Supported DOM events that trigger a POST /api/event round-trip.",
+            "properties": {
+                "change": {
+                    "type": "string",
+                    "description": "Handler name sent to the server when the field value changes. The server returns field update patches."
+                }
+            }
+        },
+
+        "mecm": {
+            "type": "object",
+            "required": ["enabled", "variable"],
+            "additionalProperties": false,
+            "description": "Controls Task Sequence variable assignment on form submit.",
+            "properties": {
+
+                "enabled": {
+                    "type": "boolean",
+                    "description": "When false, this field's value is collected but not written to the TS environment."
+                },
+
+                "variable": {
+                    "type": "string",
+                    "description": "The Task Sequence variable name to set. Example: \"Prelude_ComputerName\""
+                },
+
+                "valueProperty": {
+                    "type": "string",
+                    "description": "Optional. When set, the submitted value is treated as a key into the source JSON object and this named property of the matched entry is written instead of the raw value. Used when the display value and TS variable value differ (e.g. writing an SMSID instead of a display name)."
+                }
+            }
+        }
+
+    }
+}

@@ -3,6 +3,7 @@
         "publisher": "Prelude",
         "name": "Prelude OSD",
         "version": "1.0.0",
+        "form": ".\\forms\\osd.json",
         "folders": {
             "assets":  ".\\assets",
             "bin":     ".\\bin",

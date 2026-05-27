@@ -1,0 +1,115 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://github.com/dustinestes/Prelude/docs/schema/initialize.schema.json",
+    "title": "Prelude Workflow Config",
+    "description": "Initialization configuration loaded by prelude.ps1 at startup. The root configs/initialize.json serves as the development default. Each workflow carries its own copy under workflows/<name>/configs/initialize.json with workflow-specific overrides (name, log path/filename, debugging flag). These are currently standalone files — there is no runtime inheritance between root and workflow copies. If a merge/override mechanism is added in the future, an 'extends' property should be used.",
+    "type": "object",
+    "required": ["script", "renderer", "logging", "debugging"],
+    "additionalProperties": false,
+    "properties": {
+
+        "script": {
+            "type": "object",
+            "required": ["publisher", "name", "version", "form", "folders"],
+            "additionalProperties": false,
+            "description": "Metadata and path configuration for the script package.",
+            "properties": {
+
+                "publisher": {
+                    "type": "string",
+                    "description": "Publisher name used in logging headers and window metadata. Example: \"Prelude\""
+                },
+
+                "name": {
+                    "type": "string",
+                    "description": "Human-readable script name used in logging. Example: \"Prelude OSD\""
+                },
+
+                "version": {
+                    "type": "string",
+                    "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                    "description": "Semantic version string. Example: \"1.0.0\""
+                },
+
+                "form": {
+                    "type": "string",
+                    "description": "Relative path to the form definition file, resolved from the workflow root. Example: \".\\\\forms\\\\osd.json\""
+                },
+
+                "folders": {
+                    "type": "object",
+                    "description": "Relative paths to each package subdirectory, resolved from the script root at runtime.",
+                    "required": ["assets", "bin", "configs", "forms", "modules", "source", "ui"],
+                    "additionalProperties": false,
+                    "properties": {
+                        "assets":  { "type": "string", "description": "Static assets (icons, images). Example: \".\\\\assets\"" },
+                        "bin":     { "type": "string", "description": "Bundled binaries (Chromium). Example: \".\\\\bin\"" },
+                        "configs": { "type": "string", "description": "JSON config files. Example: \".\\\\configs\"" },
+                        "forms":   { "type": "string", "description": "Form definition JSON files. Example: \".\\\\forms\"" },
+                        "modules": { "type": "string", "description": "PowerShell modules (.psm1). Example: \".\\\\modules\"" },
+                        "source":  { "type": "string", "description": "Source data files for field population. Example: \".\\\\source\"" },
+                        "ui":      { "type": "string", "description": "Web UI assets (HTML, CSS, JS). Example: \".\\\\ui\"" }
+                    }
+                }
+            }
+        },
+
+        "renderer": {
+            "type": "object",
+            "required": ["chromium", "window"],
+            "additionalProperties": false,
+            "description": "Settings for the Chromium-based renderer launched by renderer.psm1.",
+            "properties": {
+
+                "chromium": {
+                    "type": "string",
+                    "description": "Path to the Chromium executable relative to the script root. Example: \".\\\\bin\\\\chromium\\\\chrome.exe\""
+                },
+
+                "window": {
+                    "type": "object",
+                    "required": ["width", "height"],
+                    "additionalProperties": false,
+                    "description": "Initial window dimensions passed to Chromium via --window-size.",
+                    "properties": {
+                        "width":  { "type": "integer", "minimum": 400, "description": "Window width in pixels." },
+                        "height": { "type": "integer", "minimum": 300, "description": "Window height in pixels." }
+                    }
+                }
+            }
+        },
+
+        "logging": {
+            "type": "object",
+            "required": ["path", "filename"],
+            "additionalProperties": false,
+            "description": "PowerShell transcript log output settings.",
+            "properties": {
+
+                "path": {
+                    "type": "string",
+                    "description": "Directory where logs are written. Supports PowerShell expression strings evaluated at runtime. Example: \"C:\\\\Prelude\\\\Logs\""
+                },
+
+                "filename": {
+                    "type": "string",
+                    "description": "Log file name. Supports PowerShell expression strings evaluated at runtime. Example: \"$($Script_Timestamp_Start)_prelude_osd.log\""
+                }
+            }
+        },
+
+        "debugging": {
+            "type": "object",
+            "required": ["enabled"],
+            "additionalProperties": false,
+            "description": "Controls debug-mode behavior (verbose output, TS interaction bypass, etc.).",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "When true, enables verbose logging and bypasses MECM TS environment checks. Should be false in production workflow packages."
+                }
+            }
+        }
+
+    }
+}

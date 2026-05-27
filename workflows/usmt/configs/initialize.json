@@ -3,6 +3,7 @@
         "publisher": "Prelude",
         "name": "Prelude USMT",
         "version": "1.0.0",
+        "form": ".\\forms\\usmt.json",
         "folders": {
             "assets":  ".\\assets",
             "bin":     ".\\bin",
