@@ -528,6 +528,8 @@
                         "--disable-sync"
                         "--disable-default-apps"
                         "--disable-features=TranslateUI"
+                        "--disable-infobars"
+                        # "--disable-blink-features=AutomationControlled"
                     )
                     try {
                         $BrowserProcess = Start-Process -FilePath $ChromiumPath -ArgumentList $ChromiumArgs -PassThru -ErrorAction Stop
@@ -556,7 +558,20 @@
                 $SubmittedData  = $null
 
                 while ($Listener.IsListening -and $null -eq $ButtonChoice) {
-                    $Context  = $Listener.GetContext()
+
+                    # Non-blocking async wait so browser-exit is detectable between requests
+                    $ContextTask = $Listener.GetContextAsync()
+                    while (-not $ContextTask.IsCompleted) {
+                        if ($null -ne $BrowserProcess -and $BrowserProcess.HasExited) {
+                            Write-Verbose "          Browser closed without submitting"
+                            $ButtonChoice = "Cancel"
+                            break
+                        }
+                        Start-Sleep -Milliseconds 250
+                    }
+                    if ($null -ne $ButtonChoice) { break }
+
+                    $Context  = $ContextTask.Result
                     $Request  = $Context.Request
                     $Response = $Context.Response
 
@@ -570,6 +585,10 @@
 
                             "^/$" {
                                 Send-Prelude_FileResponse -Response $Response -FilePath (Join-Path $UI_Path "index.html") -ContentType "text/html; charset=utf-8"
+                            }
+
+                            "^/favicon\.svg$" {
+                                Send-Prelude_FileResponse -Response $Response -FilePath (Join-Path $UI_Path "favicon.svg") -ContentType "image/svg+xml"
                             }
 
                             "^/prelude\.css$" {

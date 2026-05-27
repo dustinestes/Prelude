@@ -10,7 +10,37 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         loadForm();
+        initMenu();
     });
+
+    // -------------------------------------------------------------------------
+    // Menu
+    // -------------------------------------------------------------------------
+
+    function initMenu() {
+        var btn      = document.getElementById('menu-btn');
+        var dropdown = document.getElementById('menu-dropdown');
+        if (!btn || !dropdown) return;
+
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var open = dropdown.classList.toggle('open');
+            btn.classList.toggle('open', open);
+        });
+
+        document.addEventListener('click', function () {
+            dropdown.classList.remove('open');
+            btn.classList.remove('open');
+        });
+
+        document.getElementById('menu-scripts').addEventListener('click', function () {
+            // TODO: implement Scripts panel
+        });
+
+        document.getElementById('menu-help').addEventListener('click', function () {
+            // TODO: implement Help panel
+        });
+    }
 
     function loadForm() {
         fetch('/api/form')
@@ -37,8 +67,7 @@
     }
 
     function renderTitlebar() {
-        var el = document.getElementById('titlebar-text');
-        if (el) el.textContent = 'PRELUDE — ' + formDef.title.toUpperCase();
+        document.title = '​';
     }
 
     function renderHeader() {
@@ -278,6 +307,7 @@
         })
         .then(function () { window.close(); });
     };
+
 
     // -------------------------------------------------------------------------
     // Utilities

@@ -3,7 +3,6 @@
 :root {
   --bg-app:             #111111;
   --bg-sidebar:         #0d0d0d;
-  --bg-titlebar:        #0a0a0a;
   --bg-input:           #0d0d0d;
   --bg-step-active:     #1a1a1a;
   --border:             #1e1e1e;
@@ -32,7 +31,6 @@
   :root {
     --bg-app:             #f5f5f5;
     --bg-sidebar:         #efefef;
-    --bg-titlebar:        #e8e8e8;
     --bg-input:           #ffffff;
     --bg-step-active:     #e4e4e4;
     --border:             #dedede;
@@ -72,21 +70,56 @@ html, body {
   background: var(--bg-app);
 }
 
-/* Titlebar */
-.titlebar {
+/* Topbar */
+.topbar {
   height: 32px;
-  background: var(--bg-titlebar);
+  background: var(--bg-app);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
-  padding: 0 14px;
-  gap: 8px;
+  justify-content: flex-end;
   flex-shrink: 0;
-  -webkit-app-region: drag;
+}
+.topbar-menu { position: relative; height: 100%; }
+.topbar-btn {
+  height: 100%;
+  width: 46px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Courier New', monospace;
+  transition: background 0.1s, color 0.1s;
+}
+.topbar-btn:hover        { background: var(--border); color: var(--text-primary); }
+.topbar-btn.open         { background: var(--border); color: var(--text-primary); }
+
+.menu-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  min-width: 160px;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border);
+  border-top: none;
+  z-index: 100;
+}
+.menu-dropdown.open { display: block; }
+.menu-item {
+  padding: 9px 16px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--text-secondary);
+  cursor: pointer;
   user-select: none;
 }
-.titlebar-dot  { width: 10px; height: 10px; border-radius: 50%; background: var(--border-input); }
-.titlebar-text { font-size: 10px; color: var(--text-muted); letter-spacing: 2px; margin-left: 8px; }
+.menu-item:hover { background: var(--bg-step-active); color: var(--text-primary); }
+.menu-item + .menu-item { border-top: 1px solid var(--border); }
 
 /* Body */
 .body { flex: 1; display: flex; overflow: hidden; }
@@ -107,9 +140,6 @@ html, body {
 .brand-accent { height: 3px; width: 34px; background: var(--accent-line); border-radius: 2px; flex-shrink: 0; }
 .brand-rule   { flex: 1; height: 1px; background: var(--rule); }
 .brand-name   { font-size: 15px; font-weight: 400; color: var(--text-primary); letter-spacing: 3px; line-height: 1.2; }
-.brand-bottom { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 3px; }
-.brand-short-rule { width: 32px; height: 1px; background: var(--rule); }
-.brand-sub    { font-size: 8px; color: var(--text-muted); letter-spacing: 2px; }
 
 .seq-label { font-size: 9px; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 8px; }
 .seq-list  { display: flex; flex-direction: column; gap: 2px; margin-bottom: 16px; }

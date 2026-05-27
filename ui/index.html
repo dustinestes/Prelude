@@ -2,17 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Prelude — automation config</title>
+<meta name="theme-color" media="(prefers-color-scheme: dark)"  content="#0a0a0a">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8e8e8">
+<title>&#8203;</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="prelude.css">
 </head>
 <body>
 <div class="app">
 
-  <div class="titlebar">
-    <div class="titlebar-dot"></div>
-    <div class="titlebar-dot"></div>
-    <div class="titlebar-dot"></div>
-    <div class="titlebar-text" id="titlebar-text">PRELUDE — AUTOMATION CONFIG</div>
+  <div class="topbar">
+    <div class="topbar-menu">
+      <button class="topbar-btn" id="menu-btn">&#8943;</button>
+      <div class="menu-dropdown" id="menu-dropdown">
+        <div class="menu-item" id="menu-scripts">SCRIPTS</div>
+        <div class="menu-item" id="menu-help">HELP</div>
+      </div>
+    </div>
   </div>
 
   <div class="body">
@@ -23,10 +29,6 @@
           <div class="brand-rule"></div>
         </div>
         <div class="brand-name">PRELUDE</div>
-        <div class="brand-bottom">
-          <div class="brand-short-rule"></div>
-          <div class="brand-sub">automation config</div>
-        </div>
       </div>
 
       <div class="seq-label">SEQUENCE</div>
