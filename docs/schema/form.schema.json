@@ -131,7 +131,7 @@
 
                 "path": {
                     "type": "string",
-                    "description": "Relative path to the JSON source file from the workflow root. Example: \".\\\\source\\\\site.json\""
+                    "description": "Relative path to the JSON source file from the workflow root. Example: \"source/site.json\""
                 },
 
                 "property": {

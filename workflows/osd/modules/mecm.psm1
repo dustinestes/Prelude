@@ -1,16 +1,6 @@
 #-------------------------------------------------------------------------------------------------------------#
 #    Prelude - Modules - MECM
 #-------------------------------------------------------------------------------------------------------------#
-#
-#    Module Name:  Prelude_MECM
-#    Description:  Module for MECM Task Sequence integration.
-#    Version:      1.0.0
-#    Author:       Dustin Estes
-#    Created:      2015-02-12
-#    Owner:        Dustin Estes | All rights reserved
-#
-#-------------------------------------------------------------------------------------------------------------#
-
 
 #-------------------------------------------------------------------------------------------------------------#
 # Helper Functions
@@ -377,7 +367,7 @@
         Initializes the MECM Task Sequence environment: confirms the TS is running,
         creates the TSEnvironment COM object, closes the TSProgressUI window, and sets
         any custom Task Sequence variables defined in the mecm.customvariables node
-        of config.json.
+        of workflow.json.
 
         .EXAMPLE
         Invoke-Prelude_PreShow
@@ -396,7 +386,7 @@
         prelude.ps1
 
         .LINK
-        config.json
+        workflow.json
         #>
 
         [CmdletBinding()]
@@ -489,7 +479,7 @@
     function Get-Prelude_StatusIndicators {
         <#
         .SYNOPSIS
-        Returns status indicator objects for the Prelude topbar.
+        Returns status indicator objects for the Prelude sidebar.
 
         .DESCRIPTION
         Called by the renderer when building the form payload. Returns an array of

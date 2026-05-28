@@ -25,7 +25,7 @@ Reference documentation for Prelude.
 | Schema | Description |
 |---|---|
 | [`schema/form.schema.json`](schema/form.schema.json) | Full property reference for form definition files — field types, validation rules, event hooks, and extension properties |
-| [`schema/config.schema.json`](schema/config.schema.json) | Full property reference for `config.json` — renderer settings, logging paths, folder layout, and domain-specific extension nodes |
+| [`schema/workflow.schema.json`](schema/workflow.schema.json) | Full property reference for `workflow.json` — renderer settings, logging paths, folder layout, and domain-specific extension nodes |
 
 <br>
 

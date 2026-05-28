@@ -109,7 +109,7 @@ These variables are set in the TS environment after the operator submits the for
 
 ## Custom Variables
 
-Custom variables are set automatically before the form is shown — no operator input required. They are defined in the `mecm.customvariables` node of [`config.json`](config.json) and implemented in [`modules/mecm.psm1`](modules/mecm.psm1).
+Custom variables are set automatically before the form is shown — no operator input required. They are defined in the `mecm.customvariables` node of [`workflow.json`](workflow.json) and implemented in [`modules/mecm.psm1`](modules/mecm.psm1).
 
 | TS Variable | Function | Description |
 |---|---|---|
@@ -118,7 +118,7 @@ Custom variables are set automatically before the form is shown — no operator 
 
 ### Adding a Custom Variable
 
-1. Add an entry to `customvariables` in the `mecm` node of `config.json`:
+1. Add an entry to `customvariables` in the `mecm` node of `workflow.json`:
    ```json
    "Prelude_MyVariable": "Get-MECM_MyVariable"
    ```
@@ -130,9 +130,9 @@ Custom variables are set automatically before the form is shown — no operator 
 
 ## Configuration
 
-### `config.json`
+### `workflow.json`
 
-Workflow metadata, folder paths, renderer window size, log output location, and debug flag. See [`docs/schema/config.schema.json`](../../docs/schema/config.schema.json) for the base schema reference.
+Workflow metadata, folder paths, renderer window size, log output location, and debug flag. See [`docs/schema/workflow.schema.json`](../../docs/schema/workflow.schema.json) for the base schema reference.
 
 #### `hooks` node
 

@@ -1,6 +1,6 @@
 {
     "title": "<Workflow Title>",
-    "description": "Complete the fields below. These values will be passed to the task sequence and cannot be changed after submission.",
+    "description": "Complete the fields below and click Submit when ready.",
 
     "sequence": [
         "step-one",
@@ -19,10 +19,6 @@
                 "required": true,
                 "pattern": "^[a-zA-Z0-9 ._-]+$",
                 "maxlength": 64
-            },
-            "mecm": {
-                "enabled": true,
-                "variable": "Prelude_ExampleText"
             }
         },
 
@@ -34,11 +30,7 @@
                 "Option A",
                 "Option B",
                 "Option C"
-            ],
-            "mecm": {
-                "enabled": true,
-                "variable": "Prelude_ExampleSelect"
-            }
+            ]
         },
 
         "ExampleSelectFromFile": {
@@ -47,11 +39,7 @@
             "placeholder": "Select an option...",
             "source": {
                 "type": "file",
-                "path": ".\\source\\example.json"
-            },
-            "mecm": {
-                "enabled": true,
-                "variable": "Prelude_ExampleSelectFromFile"
+                "path": "source/example.json"
             }
         },
 
@@ -62,23 +50,15 @@
             "enabled": false,
             "source": {
                 "type": "property",
-                "path": ".\\source\\example-parent.json",
+                "path": "source/example-parent.json",
                 "property": "subproperty"
-            },
-            "mecm": {
-                "enabled": true,
-                "variable": "Prelude_ExampleDependentSelect"
             }
         },
 
         "ExampleCheckbox": {
             "type": "checkbox",
             "label": "Example Checkbox",
-            "default": false,
-            "mecm": {
-                "enabled": true,
-                "variable": "Prelude_ExampleCheckbox"
-            }
+            "default": false
         }
 
     },

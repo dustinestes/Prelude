@@ -48,7 +48,7 @@ prelude.ps1 [-WorkflowPath <string>] [-Log] [-Verbose]
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `-WorkflowPath` | string | `workflows/_template` | Path to the workflow directory to load. Resolved to an absolute path at startup. |
-| `-Log` | switch | off | Enables the logging route — creates the log directory and writes the session header and footer directly to the log file. Log path is defined in `config.json → logging`. |
+| `-Log` | switch | off | Enables the logging route — creates the log directory and writes the session header and footer directly to the log file. Log path is defined in `workflow.json → logging`. |
 | `-Verbose` | switch | off | Enables the verbose route — writes all operational output and the session header/footer to the console. Standard PowerShell common parameter. |
 
 <br>
@@ -82,13 +82,13 @@ prelude.ps1 -WorkflowPath .\workflows\osd -Log -Verbose
 
 #### Responsibilities
 
-- Resolves paths and loads the workflow's `config.json` into `$Config`
+- Resolves paths and loads the workflow's `workflow.json` into `$Config`
 - Imports all `.psm1` modules from the framework `modules/` directory
 - Starts file logging when `-Log` is passed (via `Start-Prelude_Logging` in `logger.psm1`)
 - Imports all `.psm1` modules from the workflow's `modules/` directory
-- Calls each function listed in `config.json → hooks.pre` (workflow setup before the form)
-- Launches the renderer and waits for the operator to submit or cancel
-- Calls each function listed in `config.json → hooks.post` (workflow processing after submit)
+- Calls each function listed in `workflow.json → hooks.pre` (workflow setup before the form)
+- Launches the renderer and waits for the operator to submit or cancel; the renderer calls each function in `workflow.json → hooks.status` to build the sidebar status indicators
+- Calls each function listed in `workflow.json → hooks.post` (workflow processing after submit)
 - Stops file logging when `-Log` is passed (via `Stop-Prelude_Logging` in `logger.psm1`)
 
 ---
@@ -101,6 +101,7 @@ Core PowerShell framework modules. Loaded automatically at startup and shared ac
 |---|---|
 | `logger.psm1` | Standalone log writer — `Start-Prelude_Logging`, `Stop-Prelude_Logging`, and `Write-Prelude_Log`; writes only explicitly routed content directly to the log file |
 | `renderer.psm1` | HTTP listener, Chromium launcher, and API request handler. Serves the UI and handles `/api/form`, `/api/event`, `/api/validate`, `/api/submit`, and `/api/cancel` |
+| `status-checks.psm1` | Library of cross-platform status indicator functions. Each function returns a single status hashtable and is called by name via `workflow.json → hooks.status`. Domain-specific checks can be defined in any workflow module using the same pattern |
 
 ---
 
@@ -138,7 +139,7 @@ Reference documentation and JSON Schema files.
 | Path | Purpose |
 |---|---|
 | `schema/form.schema.json` | JSON Schema for form definition files (`forms.json`) |
-| `schema/config.schema.json` | JSON Schema for workflow config files (`config.json`) |
+| `schema/workflow.schema.json` | JSON Schema for workflow config files (`workflow.json`) |
 
 ---
 

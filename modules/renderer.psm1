@@ -1,15 +1,8 @@
 #-------------------------------------------------------------------------------------------------------------#
 #    Prelude - Modules - Renderer
 #-------------------------------------------------------------------------------------------------------------#
-#
-#    Module Name:  Prelude_Renderer
-#    Description:  Module for serving the configuration UI via a local HTTP server and browser.
-#    Version:      1.0.0
-#    Author:       Dustin Estes
-#    Created:      2026-05-26
-#    Owner:        Dustin Estes | All rights reserved
-#
-#-------------------------------------------------------------------------------------------------------------#
+
+# Place Script scope variables here
 
 
 #-------------------------------------------------------------------------------------------------------------#
@@ -92,8 +85,13 @@
         Absolute path to the workflow directory. Used to resolve relative source file paths in field
         definitions. When omitted, source paths are used as-is (resolved against CWD).
 
+        .PARAMETER StatusHooks
+        Array of function names to call for status indicators, drawn from workflow.json → hooks.status.
+        Each function is called in order; its return value is added to the status array. Functions that
+        are not found are silently skipped.
+
         .EXAMPLE
-        Build-Prelude_FormPayload -FormDef $Config_Form -WorkflowPath $WorkflowPath
+        Build-Prelude_FormPayload -FormDef $Config_Form -WorkflowPath $WorkflowPath -StatusHooks $Config.hooks.status
 
         .INPUTS
         None
@@ -113,7 +111,9 @@
             [Parameter(Mandatory=$true)]
             [PSCustomObject] $FormDef,
             [Parameter(Mandatory=$false)]
-            [string] $WorkflowPath = ""
+            [string] $WorkflowPath = "",
+            [Parameter(Mandatory=$false)]
+            [string[]] $StatusHooks = @()
         )
 
         begin {
@@ -151,12 +151,13 @@
                 $EnrichedFields[$FieldName] = $Field
             }
 
-            # Build status indicators — delegated to workflow module if defined
-            if (Get-Command 'Get-Prelude_StatusIndicators' -ErrorAction SilentlyContinue) {
-                $Status = Get-Prelude_StatusIndicators
-            }
-            else {
-                $Status = @()
+            # Build status indicators — call each function listed in workflow.json → hooks.status
+            $Status = @()
+            foreach ($FunctionName in $StatusHooks) {
+                if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
+                    $Result = & $FunctionName
+                    if ($null -ne $Result) { $Status += $Result }
+                }
             }
 
             $Return = @{
@@ -539,7 +540,7 @@
         Path to the form definition JSON file (e.g. .\forms.json).
 
         .PARAMETER ChromiumPath
-        Path to the Chromium executable. Defaults to the path in config.json.
+        Path to the Chromium executable. Defaults to the path in workflow.json.
 
         .EXAMPLE
         Show-Prelude_Renderer -FormPath $Path_Form -Config $Config
@@ -593,7 +594,7 @@
 
                 # Build enriched form payload (loads source files for all select fields)
                 Write-Verbose "      - Build Form Payload"
-                $FormPayload     = Build-Prelude_FormPayload -FormDef $Config_Form -WorkflowPath $WorkflowPath
+                $FormPayload     = Build-Prelude_FormPayload -FormDef $Config_Form -WorkflowPath $WorkflowPath -StatusHooks $Config.hooks.status
                 $FormPayloadJson = $FormPayload | ConvertTo-Json -Depth 10 -Compress
 
                 # Find free port and start listener
@@ -612,12 +613,8 @@
                     Exit 1501
                 }
 
-                # Resolve UI directory relative to the script root (handles both .\ and ./ prefixes)
-                $UI_Path = $Config.script.folders.ui
-                if (-not [IO.Path]::IsPathRooted($UI_Path)) {
-                    $UI_Relative = $UI_Path -replace '^\.[\\/]', ''
-                    $UI_Path     = Join-Path (Split-Path $PSScriptRoot -Parent) $UI_Relative
-                }
+                # UI assets live at the framework root — always <modules_dir>/../ui/
+                $UI_Path = Join-Path (Split-Path $PSScriptRoot -Parent) "ui"
 
                 # Launch browser
                 $BrowserProcess = $null

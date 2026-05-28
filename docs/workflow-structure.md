@@ -14,11 +14,11 @@ Layout and purpose of every file and folder within a workflow directory.
 
 ```
 workflows/<name>/
-├── config.json             # Workflow metadata, renderer settings, logging paths, domain extensions
+├── workflow.json             # Workflow metadata, renderer settings, logging paths, domain extensions
 ├── forms.json              # Form definition — fields, layout, validation, extension properties
-├── modules/                # Optional — workflow-specific PowerShell modules
+├── modules/                # Optional, name must match if used — workflow-specific PowerShell modules
 │   └── <name>.psm1         # Lifecycle hooks, status indicators, domain helpers
-├── source/                 # Optional — JSON data files for dropdown field population
+├── source/                 # Optional, name must match if used — JSON data files for dropdown field population
 └── README.md               # Workflow overview, configuration reference, and usage guide
 ```
 
@@ -28,31 +28,33 @@ workflows/<name>/
 
 ---
 
-### `config.json`
+### `workflow.json`
 
 Loaded by `prelude.ps1` at startup. Defines workflow metadata, path layout, renderer settings, and logging behavior. Domain-specific extension nodes can be added as top-level objects and are accessible at runtime as `$Config.<nodename>`.
 
-→ Full property reference: [`schema/config.schema.json`](schema/config.schema.json)
+→ Full property reference: [`schema/workflow.schema.json`](schema/workflow.schema.json)
 
 ---
 
-### Lifecycle Hooks (`config.json → hooks`)
+### Lifecycle Hooks (`workflow.json → hooks`)
 
-The `hooks` node in `config.json` lists workflow module functions to call at two points in the Prelude lifecycle. Functions are called in array order; any name that doesn't resolve to a loaded function is silently skipped.
+The `hooks` node in `workflow.json` lists function names to call at each phase of the Prelude lifecycle. Functions are called in array order; any name that doesn't resolve to a loaded function is silently skipped.
 
 | Phase | Config Key | Called When |
 |---|---|---|
 | Pre-show | `hooks.pre` | Before the form is displayed to the operator |
+| Status | `hooks.status` | When the renderer builds the form payload — each function returns one sidebar status indicator |
 | Post-submit | `hooks.post` | After the operator submits the form |
 
 ```json
 "hooks": {
-    "pre":  ["Invoke-Prelude_PreShow"],
-    "post": ["Invoke-Prelude_PostSubmit"]
+    "pre":    ["Invoke-Prelude_PreShow"],
+    "status": ["Get-Prelude_StatusCheck_Network", "Get-Prelude_StatusCheck_Power"],
+    "post":   ["Invoke-Prelude_PostSubmit"]
 }
 ```
 
-Implement hook functions in any `.psm1` file in the workflow's `modules/` directory:
+Implement `pre` and `post` hook functions in any `.psm1` file in the workflow's `modules/` directory:
 
 ```powershell
 function Invoke-Prelude_PreShow {
@@ -66,7 +68,17 @@ function Invoke-Prelude_PostSubmit {
 }
 ```
 
-The renderer also calls `Get-Prelude_StatusIndicators` (if defined) when building the form payload — return an array of `@{ label = "..."; state = "status-ok"|"status-warn" }` objects to populate the topbar status area.
+**Status hooks** are drawn from the library in `modules/status-checks.psm1`, which is auto-imported alongside all framework modules. Use the library functions directly in `hooks.status` — no workflow-module code required.
+
+Domain-specific checks not covered by the library can be defined in any workflow module using the same pattern — a function that returns a single `@{ label = "..."; state = "status-ok"|"status-warn" }` hashtable — and referenced by name in `hooks.status` alongside library checks.
+
+```powershell
+function Get-Prelude_StatusCheck_<YourCheck> {
+    $Status_<YourCheck> = @{ label = "<CHECK>: UNKNOWN"; state = "status-warn" }
+    # ... check logic ...
+    return $Status_<YourCheck>
+}
+```
 
 → See the workflow's `README.md` for the hooks it implements.
 
@@ -172,11 +184,11 @@ Any additional properties on a field definition beyond those listed above are al
 
 ### `modules/`
 
-Optional workflow-specific PowerShell modules. All `.psm1` files in this directory (excluding those prefixed with `#`) are imported automatically by `prelude.ps1` before lifecycle hooks run.
+Optional workflow-specific PowerShell modules. If the folder is present, it must use this exact name. All `.psm1` files in this directory (excluding those prefixed with `#`) are imported automatically by `prelude.ps1` before lifecycle hooks run.
 
 Keep module files flat — one or two focused files per workflow is easier to understand than many small single-purpose ones. Common uses:
 
-- Lifecycle hook functions (`hooks.pre` / `hooks.post`) and the optional `Get-Prelude_StatusIndicators` function for topbar status
+- Lifecycle hook functions (`hooks.pre` / `hooks.post`) and domain-specific status check functions for the sidebar (`hooks.status`)
 - Domain-specific validation functions referenced by `validation.functions` in form fields
 - Helpers for reading or writing external systems (directories, databases, deployment tools)
 
@@ -184,7 +196,7 @@ Keep module files flat — one or two focused files per workflow is easier to un
 
 ### `source/`
 
-Optional JSON data files that provide option lists for select fields with a `source` definition.
+Optional JSON data files that provide option lists for select fields with a `source` definition. If the folder is present, it must use this exact name, and field `source.path` values in `forms.json` must reference it accordingly (e.g. `"source/filename.json"`).
 
 - **`type: file`** — file must contain a JSON array of strings, or a JSON object whose keys become the option list
 - **`type: property`** — file must contain a JSON object where each top-level value has a named property holding a nested array or object of options
