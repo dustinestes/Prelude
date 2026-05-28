@@ -102,7 +102,7 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
             try {
                 Write-Prelude_Log "------------------------------------------------------------------------------"
                 Write-Prelude_Log "  Prelude"
-                Write-Prelude_Log "------------------------------------------------------------------------------`n"
+                Write-Prelude_Log "------------------------------------------------------------------------------"
                 Write-Prelude_Log "Started:                   $($Timestamp)"
                 Write-Prelude_Log "Output Path:               $($LogPath)"
                 Write-Prelude_Log "Username:                  $([System.Environment]::UserName)"
@@ -118,8 +118,8 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
                 Write-Prelude_Log "PSCompatibleVersions:      $($PSVersionTable.PSCompatibleVersions -join ', ')"
                 Write-Prelude_Log "PSRemotingProtocolVersion: $($PSVersionTable.PSRemotingProtocolVersion -join ".")"
                 Write-Prelude_Log "SerializationVersion:      $($PSVersionTable.SerializationVersion -join ".")"
-                Write-Prelude_Log "WSManStackVersion:         $($PSVersionTable.WSManStackVersion -join ".")`n"
-                Write-Prelude_Log "------------------------------------------------------------------------------`n"
+                Write-Prelude_Log "WSManStackVersion:         $($PSVersionTable.WSManStackVersion -join ".")"
+                Write-Prelude_Log "------------------------------------------------------------------------------"
             }
             catch {
                 Write-Error "          Error: Failed to write log header"
@@ -184,7 +184,6 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
             Write-Prelude_Log "------------------------------------------------------------------------------"
             Write-Prelude_Log "  End Prelude"
             Write-Prelude_Log "------------------------------------------------------------------------------"
-            Write-Prelude_Log "`n"
         }
 
         end {
