@@ -109,60 +109,60 @@ param (
 #EndRegion Import Workflow Modules
 
 
-# # ------------------------------------------------------------------------------------------------------------------------------------------
-# #  Pre-Show Hooks
-# # ------------------------------------------------------------------------------------------------------------------------------------------
-# #Region
+# ------------------------------------------------------------------------------------------------------------------------------------------
+#  Pre-Show Hooks
+# ------------------------------------------------------------------------------------------------------------------------------------------
+#Region
 
-#     Write-Verbose "  Pre-Show Hooks"
+    Write-Verbose "  Pre-Show Hooks"
 
-#     if ($Config.hooks.pre) {
-#         foreach ($FunctionName in $Config.hooks.pre) {
-#             Write-Verbose "    - $FunctionName"
-#             if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
-#                 try {
-#                     & $FunctionName -ErrorAction Stop
-#                     Write-Verbose "        Status: Complete"
-#                 }
-#                 catch {
-#                     Write-Verbose "        Error: $($PSItem.Exception.Message)"
-#                     Exit 1401
-#                 }
-#             }
-#             else {
-#                 Write-Verbose "        Status: Function not found — skipped"
-#             }
-#         }
-#     }
-#     else {
-#         Write-Verbose "    - Status: No hooks defined"
-#     }
+    if ($Config.hooks.pre) {
+        foreach ($FunctionName in $Config.hooks.pre) {
+            Write-Verbose "    - $FunctionName"
+            if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
+                try {
+                    & $FunctionName -ErrorAction Stop
+                    Write-Verbose "        Status: Complete"
+                }
+                catch {
+                    Write-Verbose "        Error: $($PSItem.Exception.Message)"
+                    Exit 1401
+                }
+            }
+            else {
+                Write-Verbose "        Status: Function not found — skipped"
+            }
+        }
+    }
+    else {
+        Write-Verbose "    - Status: No hooks defined"
+    }
 
-#     Write-Verbose "    - Section Complete"
-#     Write-Verbose ""
+    Write-Verbose "    - Section Complete"
+    Write-Verbose ""
 
-# #EndRegion Pre-Show Hooks
+#EndRegion Pre-Show Hooks
 
 
-# # ------------------------------------------------------------------------------------------------------------------------------------------
-# #  Show Configuration UI
-# # ------------------------------------------------------------------------------------------------------------------------------------------
-# #Region
+# ------------------------------------------------------------------------------------------------------------------------------------------
+#  Show Configuration UI
+# ------------------------------------------------------------------------------------------------------------------------------------------
+#Region
 
-#     Write-Verbose "  Show Configuration UI"
+    Write-Verbose "  Show Configuration UI"
 
-#     Write-Verbose "    - Launch Renderer"
-#     Show-Prelude_Renderer -FormPath $Path_Form | Out-Null
-#     Write-Verbose "        Button Choice: $Return_ButtonChoice"
-#     Write-Verbose "    - Submitted Values"
-#     foreach ($Key in $Prelude_SubmittedValues.Keys) {
-#         Write-Verbose "        $Key : $($Prelude_SubmittedValues[$Key])"
-#     }
+    Write-Verbose "    - Launch Renderer"
+    Show-Prelude_Renderer -FormPath $Path_Form -Config $Config | Out-Null
+    Write-Verbose "        Button Choice: $Return_ButtonChoice"
+    Write-Verbose "    - Submitted Values"
+    foreach ($Key in $Prelude_SubmittedValues.Keys) {
+        Write-Verbose "        $Key : $($Prelude_SubmittedValues[$Key])"
+    }
 
-#     Write-Verbose "    - Section Complete"
-#     Write-Verbose ""
+    Write-Verbose "    - Section Complete"
+    Write-Verbose ""
 
-# #EndRegion Show Configuration UI
+#EndRegion Show Configuration UI
 
 
 # # ------------------------------------------------------------------------------------------------------------------------------------------

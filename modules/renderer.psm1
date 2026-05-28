@@ -88,8 +88,12 @@
         .PARAMETER FormDef
         The parsed form definition object (from forms/*.json).
 
+        .PARAMETER WorkflowPath
+        Absolute path to the workflow directory. Used to resolve relative source file paths in field
+        definitions. When omitted, source paths are used as-is (resolved against CWD).
+
         .EXAMPLE
-        Build-Prelude_FormPayload -FormDef $Config_Form
+        Build-Prelude_FormPayload -FormDef $Config_Form -WorkflowPath $WorkflowPath
 
         .INPUTS
         None
@@ -107,7 +111,9 @@
         [CmdletBinding()]
         Param(
             [Parameter(Mandatory=$true)]
-            [PSCustomObject] $FormDef
+            [PSCustomObject] $FormDef,
+            [Parameter(Mandatory=$false)]
+            [string] $WorkflowPath = ""
         )
 
         begin {
@@ -133,9 +139,13 @@
                 if ($Src.events)      { $Field.events       = $Src.events      }
                 if ($Src.validation)  { $Field.validation   = $Src.validation  }
 
-                # Load options for select fields
-                if ($Src.type -eq 'select' -and $Src.source) {
-                    $Field.options = Get-Prelude_FieldOptions -FieldDef $Src
+                # Load options for select fields — from source file or inline static array
+                if ($Src.type -eq 'select') {
+                    if ($Src.source) {
+                        $Field.options = Get-Prelude_FieldOptions -FieldDef $Src -WorkflowPath $WorkflowPath
+                    } elseif ($null -ne $Src.PSObject.Properties['options']) {
+                        $Field.options = @($Src.options)
+                    }
                 }
 
                 $EnrichedFields[$FieldName] = $Field
@@ -179,8 +189,12 @@
         .PARAMETER FieldDef
         The field definition object from the form definition.
 
+        .PARAMETER WorkflowPath
+        Absolute path to the workflow directory. Relative source paths are resolved against this base.
+        When omitted, source paths are used as-is.
+
         .EXAMPLE
-        Get-Prelude_FieldOptions -FieldDef $FormDef.fields.Site
+        Get-Prelude_FieldOptions -FieldDef $FormDef.fields.Site -WorkflowPath $WorkflowPath
 
         .INPUTS
         None
@@ -198,7 +212,9 @@
         [CmdletBinding()]
         Param(
             [Parameter(Mandatory=$true)]
-            [PSCustomObject] $FieldDef
+            [PSCustomObject] $FieldDef,
+            [Parameter(Mandatory=$false)]
+            [string] $WorkflowPath = ""
         )
 
         begin {
@@ -211,9 +227,16 @@
             $Return = @()
 
             try {
+                # Resolve source path relative to the workflow directory when not absolute
+                $SourcePath = $FieldDef.source.path
+                if ($WorkflowPath -and -not [IO.Path]::IsPathRooted($SourcePath)) {
+                    $Relative   = $SourcePath -replace '\\', '/' -replace '^\./', ''
+                    $SourcePath = Join-Path $WorkflowPath $Relative
+                }
+
                 switch ($FieldDef.source.type) {
                     { $_ -ieq "file" } {
-                        $Content = Get-Content -Path $FieldDef.source.path -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+                        $Content = Get-Content -Path $SourcePath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
                         if ($Content.GetType().BaseType.FullName -eq 'System.Array') {
                             $Return = $Content | ForEach-Object { "$_" }
                         }
@@ -222,7 +245,7 @@
                         }
                     }
                     { $_ -ieq "property" } {
-                        $Content   = Get-Content -Path $FieldDef.source.path -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+                        $Content   = Get-Content -Path $SourcePath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
                         $PropName  = $FieldDef.source.property
                         $Return    = $Content.psobject.Properties.Value.$PropName |
                                      ForEach-Object { $_.psobject.Properties.Value } |
@@ -519,7 +542,7 @@
         Path to the Chromium executable. Defaults to the path in config.json.
 
         .EXAMPLE
-        Show-Prelude_Renderer -FormPath ".\forms.json"
+        Show-Prelude_Renderer -FormPath $Path_Form -Config $Config
 
         .INPUTS
         None
@@ -541,6 +564,8 @@
         Param(
             [Parameter(Mandatory=$true)]
             [string] $FormPath,
+            [Parameter(Mandatory=$true)]
+            [PSCustomObject] $Config,
             [string] $ChromiumPath = ""
         )
 
@@ -562,12 +587,13 @@
 
                 # Load form definition
                 Write-Verbose "      - Load Form Definition: $FormPath"
-                $Config_Form = Get-Content -Path $FormPath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+                $Config_Form  = Get-Content -Path $FormPath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+                $WorkflowPath = Split-Path $FormPath -Parent
                 New-Variable -Name "Config_Form" -Value $Config_Form -Scope Global -Force
 
                 # Build enriched form payload (loads source files for all select fields)
                 Write-Verbose "      - Build Form Payload"
-                $FormPayload     = Build-Prelude_FormPayload -FormDef $Config_Form
+                $FormPayload     = Build-Prelude_FormPayload -FormDef $Config_Form -WorkflowPath $WorkflowPath
                 $FormPayloadJson = $FormPayload | ConvertTo-Json -Depth 10 -Compress
 
                 # Find free port and start listener
@@ -625,7 +651,9 @@
                 elseif ($IsLinux -or $IsMacOS) {
                     $OpenCmd = if ($IsLinux) { "xdg-open" } else { "open" }
                     Write-Verbose "      - Open System Browser: $OpenCmd http://localhost:$Port/"
-                    $BrowserProcess = Start-Process -FilePath $OpenCmd -ArgumentList "http://localhost:$Port/" -PassThru
+                    Start-Process -FilePath $OpenCmd -ArgumentList "http://localhost:$Port/"
+                    # xdg-open/open exit immediately after handing off to the browser.
+                    # Leave $BrowserProcess null so the exit-detection loop is skipped.
                 }
                 else {
                     Write-Warning "          Warning: Chromium not found at '$ChromiumPath'. Navigate to http://localhost:$Port/ manually."
