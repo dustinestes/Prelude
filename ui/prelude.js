@@ -3,7 +3,9 @@
 
     var formDef          = null;
     var statusDef        = null;
-    var validationErrors = {};
+    var validationErrors = {};  // fieldId -> [error strings]
+    var currentStepIndex = 0;
+    var stepValidity     = {};  // stepId -> true|false (undefined = not yet validated)
 
     // -------------------------------------------------------------------------
     // Bootstrap
@@ -62,9 +64,11 @@
 
     function renderAll() {
         renderTitlebar();
-        renderSidebar();
         renderHeader();
-        renderFields();
+        renderStatus();
+        renderSteps();
+        renderCurrentStep();
+        updateFooterButtons();
     }
 
     function renderTitlebar() {
@@ -78,19 +82,33 @@
         if (desc)  desc.textContent  = formDef.description;
     }
 
-    function renderSidebar() {
-        renderSequence();
-        renderStatus();
-    }
-
-    function renderSequence() {
+    function renderSteps() {
         var list = document.getElementById('seq-list');
         if (!list) return;
         list.innerHTML = '';
-        formDef.sequence.forEach(function (step, i) {
-            var el = document.createElement('div');
-            el.className = 'seq-item' + (i === formDef.currentStep ? ' active' : '');
-            el.textContent = pad(i + 1) + '  ' + step;
+
+        var displayIndex = 0;
+        formDef.steps.forEach(function (step, i) {
+            if (!step.visible) return;
+            displayIndex++;
+
+            var el      = document.createElement('div');
+            var classes = ['seq-item'];
+
+            if (i === currentStepIndex)                  classes.push('active');
+            else if (!step.enabled)                      classes.push('disabled');
+            else                                         classes.push('clickable');
+            if (stepValidity[step.id] === false)         classes.push('invalid');
+
+            el.className  = classes.join(' ');
+            el.textContent = pad(displayIndex) + '  ' + step.title;
+
+            if (step.enabled && i !== currentStepIndex) {
+                (function (idx) {
+                    el.addEventListener('click', function () { goToStep(idx); });
+                }(i));
+            }
+
             list.appendChild(el);
         });
     }
@@ -109,48 +127,124 @@
         });
     }
 
-    function renderFields() {
+    function renderCurrentStep() {
         var group = document.getElementById('field-group');
         if (!group) return;
         group.innerHTML = '';
 
-        formDef.layout.forEach(function (row) {
-            var rowEl = document.createElement('div');
-            rowEl.className = 'field-row cols-' + row.length;
+        var step = formDef.steps[currentStepIndex];
+        if (!step) return;
 
-            row.forEach(function (fieldName) {
-                var def = formDef.fields[fieldName];
-                if (!def) return;
-                rowEl.appendChild(buildFieldEl(fieldName, def));
-            });
+        var widthMap = { 'full': 'field-full', '3/4': 'field-3-4', '1/2': 'field-1-2', '1/4': 'field-1-4' };
 
-            group.appendChild(rowEl);
+        // Normalize to array — PowerShell 5.1 can serialize single-element arrays as bare objects
+        var fields = Array.isArray(step.fields) ? step.fields : (step.fields ? [step.fields] : []);
+        fields.forEach(function (def) {
+            var widthClass = widthMap[def.width] || 'field-full';
+            group.appendChild(buildFieldEl(def.id, def, widthClass));
         });
     }
 
-    function buildFieldEl(name, def) {
-        var wrapper = document.createElement('div');
-        wrapper.className = 'field';
+    function updateFooterButtons() {
+        var btnBack   = document.getElementById('btn-back');
+        var btnNext   = document.getElementById('btn-next');
+        var btnSubmit = document.getElementById('btn-submit');
 
-        var label = document.createElement('div');
-        label.className = 'field-label';
-        label.textContent = def.label.toUpperCase();
-        wrapper.appendChild(label);
+        var isFirst = currentStepIndex === 0;
+        var isLast  = currentStepIndex === formDef.steps.length - 1;
+
+        if (btnBack)   btnBack.style.display   = isFirst ? 'none' : '';
+        if (btnNext)   btnNext.style.display   = isLast  ? 'none' : '';
+        if (btnSubmit) btnSubmit.style.display = isLast  ? ''     : 'none';
+    }
+
+    // -------------------------------------------------------------------------
+    // Step navigation
+    // -------------------------------------------------------------------------
+
+    window.nextStep = function () {
+        var step = formDef.steps[currentStepIndex];
+        if (!step) return;
+
+        var hasErrors = validateStepSync(step);
+        if (hasErrors) {
+            stepValidity[step.id] = false;
+            renderSteps();
+            return;
+        }
+
+        stepValidity[step.id] = true;
+
+        // Find next enabled step
+        var next = currentStepIndex + 1;
+        while (next < formDef.steps.length && !formDef.steps[next].enabled) {
+            next++;
+        }
+
+        if (next < formDef.steps.length) {
+            currentStepIndex = next;
+            validationErrors = {};
+            renderSteps();
+            renderCurrentStep();
+            updateFooterButtons();
+        }
+    };
+
+    window.prevStep = function () {
+        var prev = currentStepIndex - 1;
+        while (prev >= 0 && !formDef.steps[prev].enabled) {
+            prev--;
+        }
+
+        if (prev >= 0) {
+            currentStepIndex = prev;
+            validationErrors = {};
+            renderSteps();
+            renderCurrentStep();
+            updateFooterButtons();
+        }
+    };
+
+    function goToStep(index) {
+        if (index < 0 || index >= formDef.steps.length) return;
+        if (!formDef.steps[index].enabled) return;
+
+        currentStepIndex = index;
+        validationErrors = {};
+        renderSteps();
+        renderCurrentStep();
+        updateFooterButtons();
+    }
+
+    // -------------------------------------------------------------------------
+    // Field rendering
+    // -------------------------------------------------------------------------
+
+    function buildFieldEl(name, def, widthClass) {
+        var wrapper = document.createElement('div');
+        wrapper.className = 'field ' + (widthClass || 'field-full');
+
+        if (def.type !== 'checkbox') {
+            var label = document.createElement('div');
+            label.className = 'field-label';
+            label.textContent = (def.label || '').toUpperCase();
+            wrapper.appendChild(label);
+        }
 
         var input = buildInputEl(name, def);
         wrapper.appendChild(input);
 
         if (def.validation) {
             var errorEl = document.createElement('div');
-            errorEl.className = 'field-error';
-            errorEl.id        = name + '-error';
+            errorEl.className     = 'field-error';
+            errorEl.id            = name + '-error';
             errorEl.style.display = 'none';
             wrapper.appendChild(errorEl);
         }
 
         if (def.hint) {
             var hint = document.createElement('div');
-            hint.className = 'field-hint';
+            hint.className   = 'field-hint';
             hint.textContent = def.hint;
             wrapper.appendChild(hint);
         }
@@ -165,15 +259,15 @@
             case 'select':
                 el = document.createElement('select');
                 el.className = 'field-select';
-                el.id   = name;
-                el.name = name;
+                el.id        = name;
+                el.name      = name;
                 if (def.enabled === false) el.disabled = true;
 
                 if (def.placeholder) {
                     var placeholder = document.createElement('option');
-                    placeholder.value    = '';
-                    placeholder.disabled = true;
-                    placeholder.selected = true;
+                    placeholder.value       = '';
+                    placeholder.disabled    = true;
+                    placeholder.selected    = true;
                     placeholder.textContent = def.placeholder;
                     el.appendChild(placeholder);
                 }
@@ -193,8 +287,7 @@
 
                 if (def.validation) {
                     el.addEventListener('change', function () {
-                        var errors = validateFieldSync(name, def, el.value);
-                        setFieldError(name, errors);
+                        setFieldError(name, validateFieldSync(def, el.value));
                     });
                 }
                 break;
@@ -220,9 +313,9 @@
                 el.className = 'field-input';
                 el.id        = name;
                 el.name      = name;
-                if (def.placeholder)                              el.placeholder = def.placeholder;
-                if (def.validation && def.validation.maxlength)  el.maxLength   = def.validation.maxlength;
-                if (def.enabled === false)                        el.disabled    = true;
+                if (def.placeholder)                             el.placeholder = def.placeholder;
+                if (def.validation && def.validation.maxlength) el.maxLength   = def.validation.maxlength;
+                if (def.enabled === false)                       el.disabled    = true;
 
                 if (def.validation) {
                     el.addEventListener('blur', function () {
@@ -252,8 +345,8 @@
 
     function applyFieldUpdates(updates) {
         Object.keys(updates).forEach(function (fieldName) {
-            var update  = updates[fieldName];
-            var el      = document.getElementById(fieldName);
+            var update = updates[fieldName];
+            var el     = document.getElementById(fieldName);
             if (!el) return;
 
             if (update.hasOwnProperty('enabled')) {
@@ -267,15 +360,15 @@
 
             if (update.options !== undefined && el.tagName === 'SELECT') {
                 var current = el.value;
-                // keep placeholder option if present
+                // Preserve the leading disabled placeholder if present
                 while (el.options.length > 0 && !el.options[0].disabled) {
                     el.remove(0);
                 }
-                // if first option is not placeholder, clear completely
                 if (el.options.length === 0 || !el.options[0].disabled) {
                     el.innerHTML = '';
                 }
-                update.options.forEach(function (opt) {
+                var opts = Array.isArray(update.options) ? update.options : (update.options ? [update.options] : []);
+                opts.forEach(function (opt) {
                     var option = document.createElement('option');
                     option.value       = opt;
                     option.textContent = opt;
@@ -295,7 +388,21 @@
     // Validation
     // -------------------------------------------------------------------------
 
-    function validateFieldSync(name, def, value) {
+    function validateStepSync(step) {
+        var hasErrors = false;
+        var fields = Array.isArray(step.fields) ? step.fields : (step.fields ? [step.fields] : []);
+        fields.forEach(function (def) {
+            if (!def.validation) return;
+            var el    = document.getElementById(def.id);
+            var value = el ? (el.type === 'checkbox' ? (el.checked ? 'true' : 'false') : el.value) : '';
+            var errors = validateFieldSync(def, value);
+            setFieldError(def.id, errors);
+            if (errors.length > 0) hasErrors = true;
+        });
+        return hasErrors;
+    }
+
+    function validateFieldSync(def, value) {
         var errors = [];
         if (!def.validation) return errors;
         var v = def.validation;
@@ -327,7 +434,7 @@
     }
 
     function runFieldValidation(name, def, value) {
-        var syncErrors = validateFieldSync(name, def, value);
+        var syncErrors = validateFieldSync(def, value);
         if (syncErrors.length > 0) {
             setFieldError(name, syncErrors);
             return;
@@ -362,32 +469,41 @@
     // -------------------------------------------------------------------------
 
     function collectValues() {
-        var data = {};
+        var data   = {};
         var inputs = document.querySelectorAll('input[name], select[name]');
         for (var i = 0; i < inputs.length; i++) {
-            var el = inputs[i];
+            var el     = inputs[i];
             data[el.name] = el.type === 'checkbox' ? (el.checked ? 'true' : 'false') : el.value;
         }
         return data;
     }
 
     window.submitForm = function () {
-        var values = collectValues();
+        var values    = collectValues();
+        var hasErrors = false;
 
-        // Run sync validators for all fields up front
-        Object.keys(formDef.fields).forEach(function (name) {
-            var def = formDef.fields[name];
-            if (!def.validation) return;
-            var errors = validateFieldSync(name, def, values[name] || '');
-            setFieldError(name, errors);
+        // Run sync validation across all fields in all steps
+        formDef.steps.forEach(function (step) {
+            var fields = Array.isArray(step.fields) ? step.fields : (step.fields ? [step.fields] : []);
+            fields.forEach(function (def) {
+                if (!def.validation) return;
+                var errors = validateFieldSync(def, values[def.id] || '');
+                setFieldError(def.id, errors);
+                if (errors.length > 0) hasErrors = true;
+            });
         });
 
-        if (Object.keys(validationErrors).length > 0) return;
+        if (hasErrors) return;
 
-        // Collect fields that need server-side function validation
-        var fieldsToValidate = Object.keys(formDef.fields).filter(function (name) {
-            var def = formDef.fields[name];
-            return def.validation && def.validation.functions && def.validation.functions.length > 0;
+        // Collect fields requiring server-side function validation
+        var fieldsToValidate = [];
+        formDef.steps.forEach(function (step) {
+            var fields = Array.isArray(step.fields) ? step.fields : (step.fields ? [step.fields] : []);
+            fields.forEach(function (def) {
+                if (def.validation && def.validation.functions && def.validation.functions.length > 0) {
+                    fieldsToValidate.push(def);
+                }
+            });
         });
 
         if (fieldsToValidate.length === 0) {
@@ -395,20 +511,20 @@
             return;
         }
 
-        var btn = document.getElementById('btn-submit');
-        if (btn) { btn.disabled = true; btn.textContent = 'VALIDATING...'; }
+        var btnSubmit = document.getElementById('btn-submit');
+        if (btnSubmit) { btnSubmit.disabled = true; btnSubmit.textContent = 'VALIDATING...'; }
 
         var remaining = fieldsToValidate.length;
 
-        fieldsToValidate.forEach(function (name) {
-            validateFieldFunctions(name, values[name] || '', function (valid, message) {
-                setFieldError(name, valid ? [] : [message || 'Validation check failed.']);
+        fieldsToValidate.forEach(function (def) {
+            validateFieldFunctions(def.id, values[def.id] || '', function (valid, message) {
+                setFieldError(def.id, valid ? [] : [message || 'Validation check failed.']);
                 remaining--;
                 if (remaining === 0) {
                     if (Object.keys(validationErrors).length === 0) {
                         doSubmit();
                     } else {
-                        if (btn) { btn.disabled = false; btn.textContent = 'BEGIN SEQUENCE'; }
+                        if (btnSubmit) { btnSubmit.disabled = false; btnSubmit.textContent = 'SUBMIT'; }
                     }
                 }
             });
@@ -416,8 +532,8 @@
     };
 
     function doSubmit() {
-        var btn = document.getElementById('btn-submit');
-        if (btn) { btn.disabled = true; btn.textContent = 'SUBMITTING...'; }
+        var btnSubmit = document.getElementById('btn-submit');
+        if (btnSubmit) { btnSubmit.disabled = true; btnSubmit.textContent = 'SUBMITTING...'; }
 
         fetch('/api/submit', {
             method:  'POST',
@@ -427,7 +543,7 @@
         .then(function () { window.close(); })
         .catch(function (err) {
             console.error('Submit error:', err);
-            if (btn) { btn.disabled = false; btn.textContent = 'BEGIN SEQUENCE'; }
+            if (btnSubmit) { btnSubmit.disabled = false; btnSubmit.textContent = 'SUBMIT'; }
         });
     }
 
@@ -439,7 +555,6 @@
         })
         .then(function () { window.close(); });
     };
-
 
     // -------------------------------------------------------------------------
     // Utilities

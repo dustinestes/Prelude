@@ -49,8 +49,10 @@
       <div class="footer">
         <div class="footer-meta" id="footer-meta">v1.0.0 · prelude</div>
         <div class="footer-actions">
-          <button class="btn-cancel" onclick="cancelForm()">CANCEL</button>
-          <button class="btn-primary" id="btn-submit" onclick="submitForm()">BEGIN SEQUENCE</button>
+          <button class="btn-cancel"  onclick="cancelForm()">CANCEL</button>
+          <button class="btn-nav"     id="btn-back"   onclick="prevStep()"   style="display:none">BACK</button>
+          <button class="btn-nav"     id="btn-next"   onclick="nextStep()"   style="display:none">NEXT</button>
+          <button class="btn-primary" id="btn-submit" onclick="submitForm()" style="display:none">SUBMIT</button>
         </div>
       </div>
     </div>

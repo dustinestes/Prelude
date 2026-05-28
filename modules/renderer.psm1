@@ -123,32 +123,53 @@
         }
 
         process {
-            # Deep-clone the form fields so we can add options without mutating the original
-            $EnrichedFields = @{}
+            # Enrich each step — resolve condition, then enrich each field's options
+            $EnrichedSteps = @()
 
-            foreach ($FieldName in $FormDef.fields.psobject.Properties.Name) {
-                $Src = $FormDef.fields.$FieldName
-                $Field = @{
-                    type    = $Src.type
-                    label   = $Src.label
-                    enabled = if ($null -ne $Src.PSObject.Properties['enabled']) { $Src.enabled } else { $true }
+            foreach ($Step in $FormDef.steps) {
+                # Resolve step condition — default to enabled/visible when no condition is defined
+                $StepCondition = @{ enabled = $true; visible = $true }
+                if ($Step.condition -and (Get-Command $Step.condition -ErrorAction SilentlyContinue)) {
+                    $Result = & $Step.condition
+                    if ($null -ne $Result.enabled) { $StepCondition.enabled = [bool]$Result.enabled }
+                    if ($null -ne $Result.visible) { $StepCondition.visible = [bool]$Result.visible }
                 }
-                if ($Src.placeholder) { $Field.placeholder = $Src.placeholder }
-                if ($Src.hint)        { $Field.hint         = $Src.hint        }
-                if ($null -ne $Src.default) { $Field.default = $Src.default   }
-                if ($Src.events)      { $Field.events       = $Src.events      }
-                if ($Src.validation)  { $Field.validation   = $Src.validation  }
 
-                # Load options for select fields — from source file or inline static array
-                if ($Src.type -eq 'select') {
-                    if ($Src.source) {
-                        $Field.options = Get-Prelude_FieldOptions -FieldDef $Src -WorkflowPath $WorkflowPath
-                    } elseif ($null -ne $Src.PSObject.Properties['options']) {
-                        $Field.options = @($Src.options)
+                # Enrich each field in this step
+                $EnrichedFields = @()
+                foreach ($Src in $Step.fields) {
+                    $Field = @{
+                        id      = $Src.id
+                        type    = $Src.type
+                        label   = $Src.label
+                        width   = if ($Src.width) { $Src.width } else { 'full' }
+                        enabled = if ($null -ne $Src.PSObject.Properties['enabled']) { $Src.enabled } else { $true }
                     }
+                    if ($Src.placeholder)           { $Field.placeholder = $Src.placeholder }
+                    if ($Src.hint)                  { $Field.hint        = $Src.hint        }
+                    if ($null -ne $Src.PSObject.Properties['default']) { $Field.default = $Src.default }
+                    if ($Src.events)                { $Field.events      = $Src.events      }
+                    if ($Src.validation)            { $Field.validation  = $Src.validation  }
+
+                    # Load options for select fields — from source file or inline static array
+                    if ($Src.type -eq 'select') {
+                        if ($Src.source) {
+                            $Field.options = Get-Prelude_FieldOptions -FieldDef $Src -WorkflowPath $WorkflowPath
+                        } elseif ($null -ne $Src.PSObject.Properties['options']) {
+                            $Field.options = @($Src.options)
+                        }
+                    }
+
+                    $EnrichedFields += $Field
                 }
 
-                $EnrichedFields[$FieldName] = $Field
+                $EnrichedSteps += @{
+                    id      = $Step.id
+                    title   = $Step.title
+                    enabled = $StepCondition.enabled
+                    visible = $StepCondition.visible
+                    fields  = $EnrichedFields
+                }
             }
 
             # Build status indicators — call each function listed in workflow.json → hooks.status
@@ -164,10 +185,7 @@
                 form   = @{
                     title       = $FormDef.title
                     description = $FormDef.description
-                    sequence    = $FormDef.sequence
-                    currentStep = $FormDef.currentStep
-                    fields      = $EnrichedFields
-                    layout      = $FormDef.layout
+                    steps       = $EnrichedSteps
                 }
                 status = $Status
             }
@@ -195,7 +213,7 @@
         When omitted, source paths are used as-is.
 
         .EXAMPLE
-        Get-Prelude_FieldOptions -FieldDef $FormDef.fields.Site -WorkflowPath $WorkflowPath
+        Get-Prelude_FieldOptions -FieldDef $FieldDef -WorkflowPath $WorkflowPath
 
         .INPUTS
         None
@@ -280,17 +298,20 @@
         Handles a field change event and returns field update instructions for the browser.
 
         .DESCRIPTION
-        Called when the browser POSTs to /api/event. Runs the named event handler and returns a hashtable
-        of field updates: options to replace, enabled state to change, and/or values to set.
+        Called when the browser POSTs to /api/event. Looks up the named handler function and calls it
+        with the triggering field name and value as positional arguments. The handler is expected to
+        return a hashtable of field update patches (options, enabled state, value) keyed by field id.
+        Handler functions live in the workflow module — the framework does not implement any handlers.
 
         .PARAMETER EventName
-        The name of the event to handle (matches the 'change' value in the form field's events definition).
+        The name of the handler function to call (matches the 'change' value in the form field's events
+        definition). If no function with this name is loaded, a warning is emitted and an empty patch is returned.
 
         .PARAMETER FieldName
-        The name of the field that triggered the event.
+        The id of the field that triggered the event. Passed as the first positional argument to the handler.
 
         .PARAMETER Value
-        The current value of the triggering field.
+        The current value of the triggering field. Passed as the second positional argument to the handler.
 
         .EXAMPLE
         Invoke-Prelude_FieldEvent -EventName "AutomateSiteData" -FieldName "Site" -Value "Cleveland"
@@ -328,37 +349,12 @@
             $Return = @{}
 
             try {
-                switch ($EventName) {
-                    "AutomateSiteData" {
-                        # Load site.json and find the selected site entry
-                        $SiteDef  = $Config_Form.fields.Site
-                        $Content  = Get-Content -Path $SiteDef.source.path -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-                        $SiteData = $Content.$Value
-
-                        if ($SiteData) {
-                            # ActiveDirectoryOU: replace options and enable
-                            $OUOptions = @($SiteData.activedirectoryou.psobject.Properties.Value | Where-Object { $_ -ne "" })
-                            $Return["ActiveDirectoryOU"] = @{
-                                options = $OUOptions
-                                enabled = $true
-                            }
-
-                            # TimeZone: replace options and enable
-                            $TZOptions = @($SiteData.timezone.psobject.Properties.Value | Where-Object { $_ -ne "" })
-                            $Return["TimeZone"] = @{
-                                options = $TZOptions
-                                enabled = $true
-                            }
-                        }
-                        else {
-                            # No matching site — disable and clear dependent fields
-                            $Return["ActiveDirectoryOU"] = @{ options = @(); enabled = $false }
-                            $Return["TimeZone"]          = @{ options = @(); enabled = $false }
-                        }
-                    }
-                    Default {
-                        Write-Warning "          Warning: No handler defined for event '$EventName'"
-                    }
+                if (Get-Command $EventName -ErrorAction SilentlyContinue) {
+                    $Result = & $EventName $FieldName $Value
+                    if ($null -ne $Result) { $Return = $Result }
+                }
+                else {
+                    Write-Warning "          Warning: No handler found for event '$EventName'"
                 }
             }
             catch {
@@ -449,7 +445,11 @@
         process {
             $Return = @{ valid = $true }
 
-            $Field = $Config_Form.fields.$FieldName
+            $Field = $null
+            foreach ($Step in $Config_Form.steps) {
+                $Match = $Step.fields | Where-Object { $_.id -eq $FieldName }
+                if ($Match) { $Field = $Match; break }
+            }
             if (-not $Field -or
                 -not $Field.PSObject.Properties['validation'] -or
                 -not $Field.validation.PSObject.Properties['functions']) {

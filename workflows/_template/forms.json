@@ -1,72 +1,85 @@
 {
     "title": "<Workflow Title>",
-    "description": "Complete the fields below and click Submit when ready.",
+    "description": "Complete the steps below and click Submit when ready.",
 
-    "sequence": [
-        "step-one",
-        "step-two"
-    ],
-    "currentStep": 0,
+    "steps": [
 
-    "fields": {
+        {
+            "id": "step-one",
+            "title": "Step One",
+            "fields": [
 
-        "ExampleText": {
-            "type": "text",
-            "label": "Example Text Field",
-            "placeholder": "Enter a value...",
-            "hint": "Optional helper text shown below the field.",
-            "validation": {
-                "required": true,
-                "pattern": "^[a-zA-Z0-9 ._-]+$",
-                "maxlength": 64
-            }
-        },
+                {
+                    "id": "ExampleText",
+                    "type": "text",
+                    "label": "Example Text Field",
+                    "width": "full",
+                    "placeholder": "Enter a value...",
+                    "hint": "Optional helper text shown below the field.",
+                    "validation": {
+                        "required": true,
+                        "pattern": "^[a-zA-Z0-9 ._-]+$",
+                        "maxlength": 64
+                    }
+                },
 
-        "ExampleSelect": {
-            "type": "select",
-            "label": "Example Select (Static)",
-            "placeholder": "Select an option...",
-            "options": [
-                "Option A",
-                "Option B",
-                "Option C"
+                {
+                    "id": "ExampleSelect",
+                    "type": "select",
+                    "label": "Example Select (Static)",
+                    "width": "1/2",
+                    "placeholder": "Select an option...",
+                    "options": [
+                        "Option A",
+                        "Option B",
+                        "Option C"
+                    ]
+                },
+
+                {
+                    "id": "ExampleSelectFromFile",
+                    "type": "select",
+                    "label": "Example Select (From File)",
+                    "width": "1/2",
+                    "placeholder": "Select an option...",
+                    "source": {
+                        "type": "file",
+                        "path": "source/example.json"
+                    }
+                }
+
             ]
         },
 
-        "ExampleSelectFromFile": {
-            "type": "select",
-            "label": "Example Select (From File)",
-            "placeholder": "Select an option...",
-            "source": {
-                "type": "file",
-                "path": "source/example.json"
-            }
-        },
+        {
+            "id": "step-two",
+            "title": "Step Two",
+            "fields": [
 
-        "ExampleDependentSelect": {
-            "type": "select",
-            "label": "Example Dependent Select",
-            "placeholder": "",
-            "enabled": false,
-            "source": {
-                "type": "property",
-                "path": "source/example-parent.json",
-                "property": "subproperty"
-            }
-        },
+                {
+                    "id": "ExampleDependentSelect",
+                    "type": "select",
+                    "label": "Example Dependent Select",
+                    "width": "3/4",
+                    "placeholder": "Select an option...",
+                    "enabled": false,
+                    "source": {
+                        "type": "property",
+                        "path": "source/example-parent.json",
+                        "property": "subproperty"
+                    }
+                },
 
-        "ExampleCheckbox": {
-            "type": "checkbox",
-            "label": "Example Checkbox",
-            "default": false
+                {
+                    "id": "ExampleCheckbox",
+                    "type": "checkbox",
+                    "label": "Example Checkbox",
+                    "width": "1/4",
+                    "default": false
+                }
+
+            ]
         }
 
-    },
-
-    "layout": [
-        ["ExampleText"],
-        ["ExampleSelect", "ExampleSelectFromFile"],
-        ["ExampleDependentSelect"],
-        ["ExampleCheckbox"]
     ]
 }
