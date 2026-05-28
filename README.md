@@ -66,7 +66,7 @@ Prelude is for MECM administrators and system engineers who need to collect stru
 1. **Configure your fields** — define form controls in the workflow's `forms.json`
 2. **Set your sources** — point dropdown fields at JSON source files in `source/` for dynamic list population
 3. **Define events** — implement field event handlers in workflow modules
-4. **Package and deploy** — call `prelude.ps1 -WorkflowPath <path>` in the appropriate execution context
+4. **Package and deploy** — call `prelude.ps1 -WorkflowPath <path> [-Log] [-Verbose]` in the appropriate execution context
 5. **Run** — Prelude presents the form, the operator fills it in, and workflow hooks process the results
 
 ---
@@ -153,7 +153,7 @@ Each workflow in `workflows/` is a self-contained package for a specific automat
 2. **Edit `config.json`** to set metadata, logging, renderer settings, and any domain-specific nodes
 3. **Edit `forms.json`** to define form fields, add validation rules, and add any workflow-specific extension properties
 4. **Create or update source files** in `source/` for any dropdown fields
-5. **Deploy** — package the workflow directory and call `prelude.ps1 -WorkflowPath <path>` in your execution context (use `ServiceUI_x64.exe` from `bin/` when a SYSTEM-context GUI is required)
+5. **Deploy** — package the workflow directory and call `prelude.ps1 -WorkflowPath <path> [-Log] [-Verbose]` in your execution context (use `ServiceUI_x64.exe` from `bin/` when a SYSTEM-context GUI is required)
 
 > Full walkthrough → [`docs/getting-started.md`](docs/getting-started.md)
 

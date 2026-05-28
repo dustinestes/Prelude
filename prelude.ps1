@@ -1,8 +1,10 @@
+[CmdletBinding()]
 param (
     # Path to the workflow directory to load.
-    [string]$WorkflowPath = (Join-Path -Path $PWD -ChildPath "workflows" -AdditionalChildPath "_template")
+    [string]$WorkflowPath = (Join-Path -Path $PWD -ChildPath "workflows" -AdditionalChildPath "_template"),
+    # Enables file logging to the path defined in config.json → logging.
+    [switch]$Log
 )
-Write-Output "Path: $WorkflowPath"
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------
@@ -16,224 +18,201 @@ Write-Output "Path: $WorkflowPath"
     # Load workflow config
     $Config                     = Get-Content -Raw (Join-Path $WorkflowPath "config.json") -ErrorAction Stop | ConvertFrom-Json
 
-    # Script metadata
-    $Script_Timestamp_Start     = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd_HHmmssZ")
-    $Script_Start_DateTimeObject= (Get-Date).ToUniversalTime()
-    $Script_Start_DateUTC       = $Script_Start_DateTimeObject.ToString("yyyy-MM-dd")
-    $Script_Start_TimeUTC       = $Script_Start_DateTimeObject.ToString("HH:mm:ssZ")
-    $Script_Start_UnixEquinox   = (New-TimeSpan -Start (Get-Date "01/01/1970") -End $Script_Start_DateTimeObject).TotalSeconds
-
-    # Paths — all resolved relative to $WorkflowPath
-    $Path_Bin                   = Join-Path $WorkflowPath $Config.script.folders.bin
-    $Path_Modules               = Join-Path $WorkflowPath $Config.script.folders.modules
-    $Path_Source                = Join-Path $WorkflowPath $Config.script.folders.source
-    $Path_UI                    = Join-Path $WorkflowPath $Config.script.folders.ui
-    $Path_Form                  = Join-Path $WorkflowPath $Config.script.form
+    # Metadata
+    $Meta_Start                 = (Get-Date).ToUniversalTime()
+    $Meta_Start_Formatted       = ($Meta_Start).ToString($Config.logging.format_timestamp)
 
     # Logging
-    $Log_Folder                 = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.path)
-    $Log_Name                   = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.filename)
-    $Log_Path                   = Join-Path $Log_Folder $Log_Name
+    if ($Log) {
+        $Log_Folder                 = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.path)
+        $Log_Name                   = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.filename)
+        $Log_Path                   = Join-Path $Log_Folder $Log_Name
+    }
+
+    # Paths
+    # $Path_Bin                   = Join-Path $WorkflowPath $Config.script.folders.bin
+    # $Path_Modules               = Join-Path $WorkflowPath $Config.script.folders.modules
+    # $Path_Source                = Join-Path $WorkflowPath $Config.script.folders.source
+    # $Path_UI                    = Join-Path $WorkflowPath $Config.script.folders.ui
+    $Path_Form                  = Join-Path $WorkflowPath $Config.script.form
 
 #EndRegion Initialize Script
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------
-#  Initialize Logging
+#  Import Framework Modules
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #Region
 
-    Write-Host "  Initialize Logging"
-    Write-Host "    - Set Variables"
-    Write-Host "        Folder: $Log_Folder"
-    Write-Host "        Name:   $Log_Name"
-    Write-Host "        Path:   $Log_Path"
+    Write-Verbose "  Import Framework Modules"
 
-    Write-Host "    - Create Log Directory: " -NoNewline
-    try {
-        New-Item -ItemType Directory -Path $Log_Folder -Force -ErrorAction Stop | Out-Null
-        Write-Host "Success"
-    }
-    catch {
-        Write-Host "Failure"
-        Write-Host "        $($PSItem.Exception.Message)"
-        Exit 1101
+    foreach ($File in (Get-ChildItem -Path "$PSScriptRoot\modules" -Filter "*.psm1" -Recurse)) {
+        try {
+            Import-Module -Name $File.FullName -Force -ErrorAction Stop
+            Write-Verbose "        $($File.Name): Success"
+        }
+        catch {
+            Write-Verbose "        $($File.Name): Failed"
+            Write-Verbose "            $($PSItem.Exception.Message)"
+            Exit 1201
+        }
     }
 
-    Write-Host "    - Start Transcript: " -NoNewline
-    try {
-        Start-Transcript -Path $Log_Path -Append -Force -ErrorAction Stop | Out-Null
-        Write-Host "Success"
-    }
-    catch {
-        Write-Host "Failure"
-        Write-Host "        $($PSItem.Exception.Message)"
-        Exit 1101
-    }
+    Write-Verbose "    - Section Complete"
+    Write-Verbose ""
 
-    Write-Host "  End: Initialize Logging"
-    Write-Host ""
-
-    Write-Host "------------------------------------------------------------------------------"
-    Write-Host "  Prelude"
-    Write-Host "------------------------------------------------------------------------------"
-    Write-Host ""
-    Write-Host "    Start Date:        $Script_Start_DateUTC"
-    Write-Host "    Start Time:        $Script_Start_TimeUTC"
-    Write-Host "    Start Time (Unix): $Script_Start_UnixEquinox"
-    Write-Host ""
-    Write-Host "------------------------------------------------------------------------------"
-    Write-Host ""
-
-#EndRegion Initialize Logging
+#EndRegion Import Framework Modules
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------
-#  Import Content
+#  Start Logging
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #Region
 
-    Write-Host "  Import Content"
-    # Framework Modules
-        Write-Host "    - Framework Modules"
-        foreach ($File in (Get-ChildItem -Path "$PSScriptRoot\modules" -Filter "*.psm1" -Recurse | Where-Object { $_.Name -notlike "#*" })) {
-            try {
-                Import-Module -Name $File.FullName -Force -ErrorAction Stop
-                Write-Host "        $($File.Name): Success"
-            }
-            catch {
-                Write-Host "        $($File.Name): Failed"
-                Write-Host "            $($PSItem.Exception.Message)"
-                Exit 1201
-            }
-        }
+    Write-Verbose "  Start Logging"
 
-    # Workflow Modules
-        Write-Host "    - Workflow Modules"
-        foreach ($File in (Get-ChildItem -Path $Path_Modules -Filter "*.psm1" -Recurse | Where-Object { $_.Name -notlike "#*" })) {
-            try {
-                Import-Module -Name $File.FullName -Force -ErrorAction Stop
-                Write-Host "        $($File.Name): Success"
-            }
-            catch {
-                Write-Host "        $($File.Name): Failed"
-                Write-Host "            $($PSItem.Exception.Message)"
-                Exit 1202
-            }
-        }
-    Write-Host "    - Section Complete"
-    Write-Host ""
-
-#EndRegion Import Content
-
-
-# ------------------------------------------------------------------------------------------------------------------------------------------
-#  Pre-Show Hooks
-# ------------------------------------------------------------------------------------------------------------------------------------------
-#Region
-
-    Write-Host "  Pre-Show Hooks"
-    if ($Config.hooks.pre) {
-        foreach ($FunctionName in $Config.hooks.pre) {
-            Write-Host "    - $FunctionName"
-            if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
-                try {
-                    & $FunctionName -ErrorAction Stop
-                    Write-Host "        Status: Complete"
-                }
-                catch {
-                    Write-Host "        Error: $($PSItem.Exception.Message)"
-                    Exit 1401
-                }
-            }
-            else {
-                Write-Host "        Status: Function not found — skipped"
-            }
-        }
+    if ($Log) {
+        Start-Prelude_Logging -LogPath $Log_Path -Timestamp $Meta_Start_Formatted -Format $Config.logging.format_timestamp
     }
     else {
-        Write-Host "    - Status: No hooks defined"
+        Write-Verbose "    - Status: Logging disabled (pass -Log to enable)"
     }
-    Write-Host "    - Section Complete"
-    Write-Host ""
 
-#EndRegion Pre-Show Hooks
+    Write-Verbose "  End: Start Logging"
+    Write-Verbose ""
+
+#EndRegion Start Logging
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------
-#  Show Configuration UI
+#  Import Workflow Modules
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #Region
 
-    Write-Host "  Show Configuration UI"
-    Write-Host "    - Launch Renderer"
-    Show-Prelude_Renderer -FormPath $Path_Form | Out-Null
-    Write-Host "        Button Choice: $Return_ButtonChoice"
-    Write-Host "    - Submitted Values"
-    foreach ($Key in $Prelude_SubmittedValues.Keys) {
-        Write-Host "        $Key : $($Prelude_SubmittedValues[$Key])"
-    }
-    Write-Host "    - Section Complete"
-    Write-Host ""
+    Write-Verbose "  Import Workflow Modules"
 
-#EndRegion Show Configuration UI
-
-
-# ------------------------------------------------------------------------------------------------------------------------------------------
-#  Post-Submit Hooks
-# ------------------------------------------------------------------------------------------------------------------------------------------
-#Region
-
-    Write-Host "  Post-Submit Hooks"
-    if ($Config.hooks.post) {
-        foreach ($FunctionName in $Config.hooks.post) {
-            Write-Host "    - $FunctionName"
-            if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
-                try {
-                    & $FunctionName -ErrorAction Stop
-                    Write-Host "        Status: Complete"
-                }
-                catch {
-                    Write-Host "        Error: $($PSItem.Exception.Message)"
-                    Exit 1402
-                }
-            }
-            else {
-                Write-Host "        Status: Function not found — skipped"
-            }
+    foreach ($File in (Get-ChildItem -Path $WorkflowPath -Filter "*.psm1" -Recurse | Where-Object { $_.Name -notlike "#*" })) {
+        try {
+            Import-Module -Name $File.FullName -Force -ErrorAction Stop
+            Write-Verbose "    $($File.Name): Success"
+        }
+        catch {
+            Write-Verbose "    $($File.Name): Failed"
+            Write-Verbose "      $($PSItem.Exception.Message)"
+            Exit 1202
         }
     }
-    else {
-        Write-Host "    - Status: No hooks defined"
-    }
-    Write-Host "    - Section Complete"
-    Write-Host ""
 
-#EndRegion Post-Submit Hooks
+    Write-Verbose "  End: Import Workflow Modules"
+    Write-Verbose ""
+
+#EndRegion Import Workflow Modules
+
+
+# # ------------------------------------------------------------------------------------------------------------------------------------------
+# #  Pre-Show Hooks
+# # ------------------------------------------------------------------------------------------------------------------------------------------
+# #Region
+
+#     Write-Verbose "  Pre-Show Hooks"
+
+#     if ($Config.hooks.pre) {
+#         foreach ($FunctionName in $Config.hooks.pre) {
+#             Write-Verbose "    - $FunctionName"
+#             if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
+#                 try {
+#                     & $FunctionName -ErrorAction Stop
+#                     Write-Verbose "        Status: Complete"
+#                 }
+#                 catch {
+#                     Write-Verbose "        Error: $($PSItem.Exception.Message)"
+#                     Exit 1401
+#                 }
+#             }
+#             else {
+#                 Write-Verbose "        Status: Function not found — skipped"
+#             }
+#         }
+#     }
+#     else {
+#         Write-Verbose "    - Status: No hooks defined"
+#     }
+
+#     Write-Verbose "    - Section Complete"
+#     Write-Verbose ""
+
+# #EndRegion Pre-Show Hooks
+
+
+# # ------------------------------------------------------------------------------------------------------------------------------------------
+# #  Show Configuration UI
+# # ------------------------------------------------------------------------------------------------------------------------------------------
+# #Region
+
+#     Write-Verbose "  Show Configuration UI"
+
+#     Write-Verbose "    - Launch Renderer"
+#     Show-Prelude_Renderer -FormPath $Path_Form | Out-Null
+#     Write-Verbose "        Button Choice: $Return_ButtonChoice"
+#     Write-Verbose "    - Submitted Values"
+#     foreach ($Key in $Prelude_SubmittedValues.Keys) {
+#         Write-Verbose "        $Key : $($Prelude_SubmittedValues[$Key])"
+#     }
+
+#     Write-Verbose "    - Section Complete"
+#     Write-Verbose ""
+
+# #EndRegion Show Configuration UI
+
+
+# # ------------------------------------------------------------------------------------------------------------------------------------------
+# #  Post-Submit Hooks
+# # ------------------------------------------------------------------------------------------------------------------------------------------
+# #Region
+
+#     Write-Verbose "  Post-Submit Hooks"
+
+#     if ($Config.hooks.post) {
+#         foreach ($FunctionName in $Config.hooks.post) {
+#             Write-Verbose "    - $FunctionName"
+#             if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
+#                 try {
+#                     & $FunctionName -ErrorAction Stop
+#                     Write-Verbose "        Status: Complete"
+#                 }
+#                 catch {
+#                     Write-Verbose "        Error: $($PSItem.Exception.Message)"
+#                     Exit 1402
+#                 }
+#             }
+#             else {
+#                 Write-Verbose "        Status: Function not found — skipped"
+#             }
+#         }
+#     }
+#     else {
+#         Write-Verbose "    - Status: No hooks defined"
+#     }
+
+#     Write-Verbose "    - Section Complete"
+#     Write-Verbose ""
+
+# #EndRegion Post-Submit Hooks
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------
-#  Output Log Footer
+#  Stop Logging
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #Region
 
-    $Script_Stop_DateTimeObject = (Get-Date).ToUniversalTime()
-    $Script_Stop_DateUTC        = $Script_Stop_DateTimeObject.ToString("yyyy-MM-dd")
-    $Script_Stop_TimeUTC        = $Script_Stop_DateTimeObject.ToString("HH:mm:ssZ")
-    $Script_Stop_UnixEquinox    = (New-TimeSpan -Start (Get-Date "01/01/1970") -End $Script_Stop_DateTimeObject).TotalSeconds
-    $Script_Execution_Duration  = New-TimeSpan -Start $Script_Start_DateTimeObject -End $Script_Stop_DateTimeObject
+    Write-Verbose "  Stop Logging"
 
-    Write-Host "------------------------------------------------------------------------------"
-    Write-Host "    Stop Date:        $Script_Stop_DateUTC"
-    Write-Host "    Stop Time:        $Script_Stop_TimeUTC"
-    Write-Host "    Stop Time (Unix): $Script_Stop_UnixEquinox"
-    Write-Host "    Duration:         $($Script_Execution_Duration.Days)d $($Script_Execution_Duration.Hours)h $($Script_Execution_Duration.Minutes)m $($Script_Execution_Duration.Seconds)s $($Script_Execution_Duration.Milliseconds)ms"
-    Write-Host "------------------------------------------------------------------------------"
-    Write-Host "  End Script"
-    Write-Host "------------------------------------------------------------------------------"
-    Write-Host ""
+    Write-Verbose ""
+    if ($Log) {
+        Stop-Prelude_Logging -Start $Meta_Start
+    }
 
-    Stop-Transcript
+    Write-Verbose "  End: Stop Logging"
 
     Exit 0
 

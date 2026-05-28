@@ -81,9 +81,9 @@
 
         "logging": {
             "type": "object",
-            "required": ["path", "filename"],
+            "required": ["path", "format_timestamp", "filename"],
             "additionalProperties": false,
-            "description": "PowerShell transcript log output settings.",
+            "description": "Log output settings. The logger writes only content explicitly passed to Write-Prelude_Log — no automatic capture.",
             "properties": {
 
                 "path": {
@@ -91,9 +91,19 @@
                     "description": "Directory where logs are written. Supports PowerShell expression strings evaluated at runtime. Example: \"C:\\\\Prelude\\\\Logs\""
                 },
 
+                "format_timestamp": {
+                    "type": "string",
+                    "description": "DateTime format string used to stamp the session start and stop times. Example: \"yyyy-MM-dd_HHmmssZ\""
+                },
+
                 "filename": {
                     "type": "string",
-                    "description": "Log file name. Supports PowerShell expression strings evaluated at runtime. Example: \"$($Script_Timestamp_Start)_prelude_workflow.log\""
+                    "description": "Log file name. Supports PowerShell expression strings evaluated at runtime. Example: \"$($Meta_Start_Formatted)_prelude_workflow.log\""
+                },
+
+                "format_logentry": {
+                    "type": "string",
+                    "description": "Reserved for future use. Intended format template for individual log entries."
                 }
             }
         },

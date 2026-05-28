@@ -3,24 +3,24 @@
         "publisher": "Prelude",
         "name": "Prelude <WorkflowName>",
         "version": "1.0.0",
-        "form": ".\\forms.json",
+        "form": "forms.json",
         "folders": {
-            "bin":     ".\\bin",
-            "modules": ".\\modules",
-            "source":  ".\\source",
-            "ui":      ".\\ui"
+            "modules": "modules",
+            "source":  "/source"
         }
     },
     "renderer": {
-        "chromium": ".\\bin\\chromium\\chrome.exe",
+        "chromium": "./bin/chromium/chrome.exe",
         "window": {
             "width":  800,
             "height": 600
         }
     },
     "logging": {
-        "path":     "$([IO.Path]::GetTempPath())",
-        "filename": "$($Script_Timestamp_Start)_prelude_<workflowname>.log"
+        "path":             "$([IO.Path]::GetTempPath())prelude",
+        "filename":         "$($Meta_Start_Formatted)_prelude_<workflowname>.log",
+        "format_timestamp": "yyyy-MM-dd_HHmmssZ",
+        "format_logentry":  "<timestamp>"
     },
     "debugging": {
         "enabled": false

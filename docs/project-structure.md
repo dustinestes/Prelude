@@ -35,16 +35,61 @@ prelude/
 
 ### `prelude.ps1`
 
-The entry point. Accepts a `-WorkflowPath` parameter pointing to the workflow directory to load — defaults to its own directory so a self-contained deployment works without parameters.
+The entry point. Call it from your Task Sequence step or directly from a PowerShell session.
 
-Responsibilities:
+```powershell
+prelude.ps1 [-WorkflowPath <string>] [-Log] [-Verbose]
+```
+
+<br>
+
+#### Parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `-WorkflowPath` | string | `workflows/_template` | Path to the workflow directory to load. Resolved to an absolute path at startup. |
+| `-Log` | switch | off | Enables the logging route — creates the log directory and writes the session header and footer directly to the log file. Log path is defined in `config.json → logging`. |
+| `-Verbose` | switch | off | Enables the verbose route — writes all operational output and the session header/footer to the console. Standard PowerShell common parameter. |
+
+<br>
+
+#### Output Routes
+
+Prelude has two independent output routes. Either, both, or neither can be active for a given run.
+
+| Route | Activated by | What it captures |
+|---|---|---|
+| Verbose | `-Verbose` | All operational output (module imports, hook calls, submitted values) and the session header/footer — written to the console |
+| Logging | `-Log` | Only content explicitly passed to `Write-Prelude_Log` is written to the log file — no automatic capture of other output streams |
+
+**Invocation examples:**
+
+```powershell
+# Silent — no console output, no log file
+prelude.ps1 -WorkflowPath .\workflows\osd
+
+# Verbose only — all output visible on console, nothing written to disk
+prelude.ps1 -WorkflowPath .\workflows\osd -Verbose
+
+# Log only — session header/footer in log file; console is quiet
+prelude.ps1 -WorkflowPath .\workflows\osd -Log
+
+# Both — full console output and log file written
+prelude.ps1 -WorkflowPath .\workflows\osd -Log -Verbose
+```
+
+<br>
+
+#### Responsibilities
+
 - Resolves paths and loads the workflow's `config.json` into `$Config`
-- Starts transcript logging
 - Imports all `.psm1` modules from the framework `modules/` directory
+- Starts file logging when `-Log` is passed (via `Start-Prelude_Logging` in `logger.psm1`)
 - Imports all `.psm1` modules from the workflow's `modules/` directory
 - Calls each function listed in `config.json → hooks.pre` (workflow setup before the form)
 - Launches the renderer and waits for the operator to submit or cancel
 - Calls each function listed in `config.json → hooks.post` (workflow processing after submit)
+- Stops file logging when `-Log` is passed (via `Stop-Prelude_Logging` in `logger.psm1`)
 
 ---
 
@@ -54,6 +99,7 @@ Core PowerShell framework modules. Loaded automatically at startup and shared ac
 
 | Module | Purpose |
 |---|---|
+| `logger.psm1` | Standalone log writer — `Start-Prelude_Logging`, `Stop-Prelude_Logging`, and `Write-Prelude_Log`; writes only explicitly routed content directly to the log file |
 | `renderer.psm1` | HTTP listener, Chromium launcher, and API request handler. Serves the UI and handles `/api/form`, `/api/event`, `/api/validate`, `/api/submit`, and `/api/cancel` |
 
 ---
