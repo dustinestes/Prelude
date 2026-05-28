@@ -103,7 +103,7 @@
 
                 "format_logentry": {
                     "type": "string",
-                    "description": "Reserved for future use. Intended format template for individual log entries."
+                    "description": "Format template for each log entry written by Write-Prelude_Log. Uses $($Token) syntax. Available tokens: $($Timestamp) — entry timestamp; $($Severity) — Info, Warning, or Error; $($ProcessId) — PID; $($CallingModule) — filename of the calling script or module; $($Message) — the message content. Example: \"[$($Timestamp)] [$($Severity)] [$($CallingModule)] $($Message)\""
                 }
             }
         },

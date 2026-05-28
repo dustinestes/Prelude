@@ -6,6 +6,10 @@
 $Script:LogPath         = $null
 # Timestamp format string — set by Start-Prelude_Logging, used by Stop-Prelude_Logging.
 $Script:TimestampFormat = $null
+# Log entry format string — set by Start-Prelude_Logging, applied by Write-Prelude_Log.
+$Script:EntryFormat     = $null
+# Built-in default used when format_logentry is absent or empty in config.
+$Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)] $($Message)'
 
 
 #-------------------------------------------------------------------------------------------------------------#
@@ -33,10 +37,16 @@ $Script:TimestampFormat = $null
 
         .PARAMETER Format
         The timestamp format string (e.g. "yyyy-MM-dd_HHmmssZ") stored for use by
-        Stop-Prelude_Logging when formatting the session stop time.
+        Stop-Prelude_Logging when formatting the session stop time, and by
+        Write-Prelude_Log when stamping each log entry.
+
+        .PARAMETER EntryFormat
+        Optional. PowerShell expression string defining the log entry format written
+        to the log file by Write-Prelude_Log. Defaults to the built-in format when
+        absent or empty. See Write-Prelude_Log for available tokens.
 
         .EXAMPLE
-        Start-Prelude_Logging -LogPath $Log_Path -Timestamp $Meta_Start_Formatted -Format $Config.logging.format_timestamp
+        Start-Prelude_Logging -LogPath $Log_Path -Timestamp $Meta_Start_Formatted -Format $Config.logging.format_timestamp -EntryFormat $Config.logging.format_logentry
 
         .INPUTS
         None
@@ -55,7 +65,9 @@ $Script:TimestampFormat = $null
             [Parameter(Mandatory=$true)]
             [string] $Timestamp,
             [Parameter(Mandatory=$true)]
-            [string] $Format
+            [string] $Format,
+            [Parameter(Mandatory=$false)]
+            [string] $EntryFormat
         )
 
         begin {
@@ -84,6 +96,7 @@ $Script:TimestampFormat = $null
             # Activate log routing
             $Script:LogPath         = $LogPath
             $Script:TimestampFormat = $Format
+            $Script:EntryFormat     = if ([string]::IsNullOrEmpty($EntryFormat)) { $Script:DefaultEntryFormat } else { $EntryFormat }
 
             # Write header
             try {
@@ -177,6 +190,7 @@ $Script:TimestampFormat = $null
         end {
             $Script:LogPath         = $null
             $Script:TimestampFormat = $null
+            $Script:EntryFormat     = $null
             Write-Verbose "--------------------------------------------------------------------------------------------------"
             Write-Verbose "  End: $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
@@ -190,18 +204,30 @@ $Script:TimestampFormat = $null
 
         .DESCRIPTION
         Routes output independently to two destinations:
-          - Verbose route: Write-Verbose — visible on console when -Verbose is active
+          - Verbose route: Write-Verbose — visible on console when -Verbose is active;
+            always the raw message with no format applied
           - Logging route: Add-Content to the active log file — written to disk when
-            Start-Prelude_Logging has been called (i.e. when -Log is active)
+            Start-Prelude_Logging has been called (i.e. when -Log is active); the
+            message is formatted using the active format_logentry template
 
-        Use this for structured session content (headers, footers) that should appear
-        in the log file regardless of whether -Verbose is active.
+        The following tokens are available in format_logentry templates:
+          $Timestamp     — entry timestamp in format_timestamp format
+          $Severity      — Info, Warning, or Error (from the -Severity parameter)
+          $ProcessId     — PID of the current process
+          $CallingModule — filename of the script or module that called Write-Prelude_Log
+          $Message       — the message string
 
         .PARAMETER Message
         The message string to write.
 
+        .PARAMETER Severity
+        Optional. Severity classification for the log entry. Accepted values: Info,
+        Warning, Error. Defaults to Info.
+
         .EXAMPLE
-        Write-Prelude_Log "    Start Date: $Meta_Start_Formatted"
+        Write-Prelude_Log "Assigned user: $Username"
+        Write-Prelude_Log "Disk space below threshold" -Severity Warning
+        Write-Prelude_Log "Failed to connect to site server" -Severity Error
 
         .INPUTS
         None
@@ -216,16 +242,33 @@ $Script:TimestampFormat = $null
         [CmdletBinding()]
         Param(
             [Parameter(Mandatory=$true, Position=0)]
-            [string] $Message
+            [string] $Message,
+            [Parameter(Mandatory=$false)]
+            [ValidateSet('Info', 'Warning', 'Error')]
+            [string] $Severity = 'Info'
         )
 
         process {
-            # Verbose route — shows on console when -Verbose is active
+            # Verbose route — raw message, no format applied
             Write-Verbose $Message
 
-            # Logging route — writes directly to log file when -Log is active
+            # Logging route — format entry and write to file when -Log is active
             if ($null -ne $Script:LogPath) {
-                Add-Content -Path $Script:LogPath -Value $Message -ErrorAction SilentlyContinue
+                $CallStack   = Get-PSCallStack
+                $EntryValues = @{
+                    Timestamp     = (Get-Date).ToUniversalTime().ToString($Script:TimestampFormat)
+                    Severity      = $Severity
+                    ProcessId     = [string][System.Diagnostics.Process]::GetCurrentProcess().Id
+                    CallingModule = if ($CallStack.Count -gt 1 -and $CallStack[1].ScriptName) {
+                                        Split-Path $CallStack[1].ScriptName -Leaf
+                                    } else { '<unknown>' }
+                    Message       = $Message
+                }
+                $FormattedEntry = $Script:EntryFormat
+                foreach ($Key in $EntryValues.Keys) {
+                    $FormattedEntry = $FormattedEntry -replace [regex]::Escape('$($' + $Key + ')'), $EntryValues[$Key]
+                }
+                Add-Content -Path $Script:LogPath -Value $FormattedEntry -ErrorAction SilentlyContinue
             }
         }
     }

@@ -20,7 +20,7 @@
         "path":             "$([IO.Path]::GetTempPath())prelude",
         "filename":         "$($Meta_Start_Formatted)_prelude_<workflowname>.log",
         "format_timestamp": "yyyy-MM-dd_HHmmssZ",
-        "format_logentry":  "<timestamp>"
+        "format_logentry":  "[$($Timestamp)] [$($Severity)] [$($CallingModule)] $($Message)"
     },
     "debugging": {
         "enabled": false

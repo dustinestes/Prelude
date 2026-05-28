@@ -72,7 +72,7 @@ param (
     Write-Verbose "  Start Logging"
 
     if ($Log) {
-        Start-Prelude_Logging -LogPath $Log_Path -Timestamp $Meta_Start_Formatted -Format $Config.logging.format_timestamp
+        Start-Prelude_Logging -LogPath $Log_Path -Timestamp $Meta_Start_Formatted -Format $Config.logging.format_timestamp -EntryFormat $Config.logging.format_logentry
     }
     else {
         Write-Verbose "    - Status: Logging disabled (pass -Log to enable)"
