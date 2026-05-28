@@ -272,7 +272,8 @@
                     el.appendChild(placeholder);
                 }
 
-                (def.options || []).forEach(function (opt) {
+                var opts = Array.isArray(def.options) ? def.options : [];
+                opts.forEach(function (opt) {
                     var option = document.createElement('option');
                     option.value       = opt;
                     option.textContent = opt;
