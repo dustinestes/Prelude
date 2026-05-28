@@ -5,8 +5,10 @@
         "version": "1.0.0",
         "form": "forms.json",
         "folders": {
+            "bin":     ".\\bin",
             "modules": "modules",
-            "source":  "/source"
+            "source":  "/source",
+            "ui":      ".\\ui"
         }
     },
     "renderer": {
