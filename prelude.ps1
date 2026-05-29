@@ -165,39 +165,39 @@ param (
 #EndRegion Show Configuration UI
 
 
-# # ------------------------------------------------------------------------------------------------------------------------------------------
-# #  Post-Submit Hooks
-# # ------------------------------------------------------------------------------------------------------------------------------------------
-# #Region
+# ------------------------------------------------------------------------------------------------------------------------------------------
+#  Post-Submit Hooks
+# ------------------------------------------------------------------------------------------------------------------------------------------
+#Region
 
-#     Write-Verbose "  Post-Submit Hooks"
+    Write-Verbose "  Post-Submit Hooks"
 
-#     if ($Config.hooks.post) {
-#         foreach ($FunctionName in $Config.hooks.post) {
-#             Write-Verbose "    - $FunctionName"
-#             if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
-#                 try {
-#                     & $FunctionName -ErrorAction Stop
-#                     Write-Verbose "        Status: Complete"
-#                 }
-#                 catch {
-#                     Write-Verbose "        Error: $($PSItem.Exception.Message)"
-#                     Exit 1402
-#                 }
-#             }
-#             else {
-#                 Write-Verbose "        Status: Function not found — skipped"
-#             }
-#         }
-#     }
-#     else {
-#         Write-Verbose "    - Status: No hooks defined"
-#     }
+    if ($Config.hooks.post) {
+        foreach ($FunctionName in $Config.hooks.post) {
+            Write-Verbose "    - $FunctionName"
+            if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
+                try {
+                    & $FunctionName -ErrorAction Stop
+                    Write-Verbose "        Status: Complete"
+                }
+                catch {
+                    Write-Verbose "        Error: $($PSItem.Exception.Message)"
+                    Exit 1402
+                }
+            }
+            else {
+                Write-Verbose "        Status: Function not found — skipped"
+            }
+        }
+    }
+    else {
+        Write-Verbose "    - Status: No hooks defined"
+    }
 
-#     Write-Verbose "    - Section Complete"
-#     Write-Verbose ""
+    Write-Verbose "    - Section Complete"
+    Write-Verbose ""
 
-# #EndRegion Post-Submit Hooks
+#EndRegion Post-Submit Hooks
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------
