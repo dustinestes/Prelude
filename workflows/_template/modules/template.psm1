@@ -140,8 +140,8 @@
             # pass the hashtable unless you want to override it.
             #
             # Write-Verbose "    - Export Values"
-            # Export-Prelude_Json -Path "$($Config.logging.path)\submitted-values.json" -Force
-            # Export-Prelude_Csv  -Path "$($Config.logging.path)\submissions.csv" -Append
+            Export-Prelude_Json -Path "$($Config.logging.path)\submitted-values.json" -Force
+            Export-Prelude_Csv  -Path "$($Config.logging.path)\submitted-values.csv" -Append
 
             Write-Verbose "    - Status: Complete"
         }
