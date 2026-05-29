@@ -43,7 +43,7 @@ The `hooks` node in `workflow.json` lists function names to call at each phase o
 | Phase | Config Key | Called When |
 |---|---|---|
 | Pre-show | `hooks.pre` | Before the form is displayed to the operator |
-| Status | `hooks.status` | When the renderer builds the form payload — each function returns one sidebar status indicator |
+| Status | `hooks.status` | When the render module builds the form payload — each function returns one sidebar status indicator |
 | Post-submit | `hooks.post` | After the operator submits the form |
 
 ```json
@@ -68,7 +68,7 @@ function Invoke-Prelude_PostSubmit {
 }
 ```
 
-**Status hooks** are drawn from the library in `modules/status-checks.psm1`, which is auto-imported alongside all framework modules. Use the library functions directly in `hooks.status` — no workflow-module code required.
+**Status hooks** are drawn from the library in `modules/status.psm1`, which is auto-imported alongside all framework modules. Use the library functions directly in `hooks.status` — no workflow-module code required.
 
 Domain-specific checks not covered by the library can be defined in any workflow module using the same pattern — a function that returns a single `@{ label = "..."; state = "status-ok"|"status-warn" }` hashtable — and referenced by name in `hooks.status` alongside library checks.
 

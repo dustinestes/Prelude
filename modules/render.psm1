@@ -579,7 +579,7 @@
         None
 
         .LINK
-        modules/renderer.psm1
+        modules/render.psm1
 
         .LINK
         ui/index.html

@@ -55,7 +55,7 @@ Use a conventional commit prefix followed by a short, present-tense description:
 
 ```
 feat: add radio button field type support
-fix: resolve renderer startup failure
+fix: resolve render module startup failure
 docs: update getting-started walkthrough
 chore: remove unused validation helpers
 ```

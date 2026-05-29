@@ -153,7 +153,7 @@
     # ---------------------------------------------------------------------------
     # Example: Domain-specific status check
     # ---------------------------------------------------------------------------
-    # Define workflow-specific checks not covered by the library in modules/status-checks.psm1.
+    # Define workflow-specific checks not covered by the library in modules/status.psm1.
     # Each function must return a hashtable with 'label' and 'state' keys.
     # Register the function name in workflow.json → hooks.status to include it in the sidebar.
     #

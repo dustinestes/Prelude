@@ -96,7 +96,7 @@ No internet connection required. No build step. Runs entirely from the package s
 | Linux    | Tested   | |
 | macOS    | Untested | No test device available — community reports welcome |
 
-> Platform compatibility reflects the Prelude renderer and framework. Individual workflows may have their own platform requirements — see each workflow's README for details.
+> Platform compatibility reflects the Prelude render module and framework. Individual workflows may have their own platform requirements — see each workflow's README for details.
 
 ---
 
@@ -113,10 +113,10 @@ prelude/
 ├── docs/                   # Reference documentation
 │   └── schema/             # JSON Schema files for validation
 ├── modules/                # Core PowerShell framework modules — auto-imported at startup
-│   ├── logger.psm1         # Log writer — Start/Stop/Write-Prelude_Log
-│   ├── renderer.psm1       # HTTP listener, Chromium launcher, and API request handler
-│   └── status-checks.psm1  # Library of cross-platform status indicator functions
-├── ui/                     # Web UI assets served by the renderer
+│   ├── log.psm1             # Log writer — Start/Stop/Write-Prelude_Log
+│   ├── render.psm1          # HTTP listener, Chromium launcher, and API request handler
+│   └── status.psm1          # Library of cross-platform status indicator functions
+├── ui/                     # Web UI assets served by the render module
 ├── workflows/              # Workflow packages — one subdirectory per use case
 │   ├── _template/          # Starter template for new workflows
 │   ├── osd/                # OS Deployment workflow

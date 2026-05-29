@@ -2,7 +2,7 @@
 #    Prelude - Bin - Get-ChromiumPortable
 #-------------------------------------------------------------------------------------------------------------#
 #
-#    Description:  Downloads Chrome for Testing (stable) into bin/chromium/ for use by the Prelude renderer.
+#    Description:  Downloads Chrome for Testing (stable) into bin/chromium/ for use by the Prelude render module.
 #    Version:      1.0.0
 #    Author:       Dustin Estes
 #    Created:      2026-05-26
