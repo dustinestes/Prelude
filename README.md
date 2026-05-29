@@ -113,6 +113,7 @@ prelude/
 ├── docs/                   # Reference documentation
 │   └── schema/             # JSON Schema files for validation
 ├── modules/                # Core PowerShell framework modules — auto-imported at startup
+│   ├── export.psm1          # Library of pre-built post-submit export functions
 │   ├── log.psm1             # Log writer — Start/Stop/Write-Prelude_Log
 │   ├── render.psm1          # HTTP listener, Chromium launcher, and API request handler
 │   └── status.psm1          # Library of cross-platform status indicator functions

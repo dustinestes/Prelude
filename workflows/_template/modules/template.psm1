@@ -132,6 +132,17 @@
             #     # Set-<YourTarget> -Name $Key -Value $Prelude_SubmittedValues[$Key]
             # }
 
+            # ---------------------------------------------------------------------------
+            # Example: Export submitted values using the export module
+            # ---------------------------------------------------------------------------
+            # export.psm1 provides pre-built functions for common output targets.
+            # Each function reads $Prelude_SubmittedValues automatically — no need to
+            # pass the hashtable unless you want to override it.
+            #
+            # Write-Verbose "    - Export Values"
+            Export-Prelude_Json -Path (Join-Path $Config.logging.path "submitted-values.json") -Force
+            Export-Prelude_Csv  -Path (Join-Path $Config.logging.path "submitted-values.csv") -Append
+
             Write-Verbose "    - Status: Complete"
         }
 
