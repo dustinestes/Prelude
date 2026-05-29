@@ -12,25 +12,29 @@ param (
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #Region
 
+    # Metadata — captured before any I/O so the timestamp reflects true script start
+    $Meta_Start                 = (Get-Date).ToUniversalTime()
+
     # Resolve WorkflowPath to an absolute path
     $WorkflowPath               = (Resolve-Path -LiteralPath $WorkflowPath -ErrorAction Stop).Path
 
     # Load workflow config
     $Config                     = Get-Content -Raw (Join-Path $WorkflowPath "workflow.json") -ErrorAction Stop | ConvertFrom-Json
 
-    # Metadata
-    $Meta_Start                 = (Get-Date).ToUniversalTime()
+    # Format start timestamp now that the format string is available from config
     $Meta_Start_Formatted       = ($Meta_Start).ToString($Config.logging.format_timestamp)
 
-    # Logging
-    if ($Log) {
-        $Log_Folder                 = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.path)
-        $Log_Name                   = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.filename)
-        $Log_Path                   = Join-Path $Log_Folder $Log_Name
-    }
+    # Expand PowerShell expressions in config string properties so callers can use them as plain values.
+    # format_logentry is intentionally excluded — its tokens ($Timestamp, $Severity, etc.) are deferred
+    # and expanded per entry inside Write-Prelude_Log.
+    $Config.logging.path        = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.path)
+    $Config.logging.filename    = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.filename)
 
     # Paths
     $Path_Form                  = Join-Path $WorkflowPath "forms.json"
+    if ($Log) {
+        $Log_Path               = Join-Path $Config.logging.path $Config.logging.filename
+    }
 
 #EndRegion Initialize Script
 
