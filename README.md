@@ -88,6 +88,20 @@ No internet connection required. No build step. Runs entirely from the package s
 
 <br/>
 
+## What It Works On
+
+| Platform | Status   | Notes |
+|---|---|---|
+| Windows  | Tested   | |
+| Linux    | Tested   | |
+| macOS    | Untested | No test device available — community reports welcome |
+
+> Platform compatibility reflects the Prelude renderer and framework. Individual workflows may have their own platform requirements — see each workflow's README for details.
+
+---
+
+<br/>
+
 ## What It's Made Of
 
 ### Project Structure
@@ -98,8 +112,10 @@ prelude/
 ├── bin/                    # Bundled binaries (Chromium, ServiceUI)
 ├── docs/                   # Reference documentation
 │   └── schema/             # JSON Schema files for validation
-├── modules/                # Core PowerShell framework modules
-│   └── renderer.psm1       # HTTP listener, Chromium launcher, and API request handler
+├── modules/                # Core PowerShell framework modules — auto-imported at startup
+│   ├── logger.psm1         # Log writer — Start/Stop/Write-Prelude_Log
+│   ├── renderer.psm1       # HTTP listener, Chromium launcher, and API request handler
+│   └── status-checks.psm1  # Library of cross-platform status indicator functions
 ├── ui/                     # Web UI assets served by the renderer
 ├── workflows/              # Workflow packages — one subdirectory per use case
 │   ├── _template/          # Starter template for new workflows
@@ -150,7 +166,7 @@ Each workflow in `workflows/` is a self-contained package for a specific automat
 ## Where To Start
 
 1. **Copy `workflows/_template/`** and rename it to match your workflow
-2. **Edit `config.json`** to set metadata, logging, renderer settings, and any domain-specific nodes
+2. **Edit `workflow.json`** to set metadata, logging, renderer settings, and any domain-specific nodes
 3. **Edit `forms.json`** to define form fields, add validation rules, and add any workflow-specific extension properties
 4. **Create or update source files** in `source/` for any dropdown fields
 5. **Deploy** — package the workflow directory and call `prelude.ps1 -WorkflowPath <path> [-Log] [-Verbose]` in your execution context (use `ServiceUI_x64.exe` from `bin/` when a SYSTEM-context GUI is required)

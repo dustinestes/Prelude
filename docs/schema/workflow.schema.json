@@ -1,26 +1,26 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "$id": "https://github.com/dustinestes/Prelude/docs/schema/config.schema.json",
+    "$id": "https://github.com/dustinestes/Prelude/docs/schema/workflow.schema.json",
     "title": "Prelude Workflow Config",
-    "description": "Workflow configuration loaded by prelude.ps1 at startup from config.json at the workflow root. The standard nodes (script, renderer, logging, debugging, hooks) are validated strictly. Any additional top-level node is treated as a domain-specific extension — it must be an object and is accessible at runtime as a property of the $Config variable (e.g. $Config.domain, $Config.bitlocker). Domain extensions are not validated by this schema; document their structure in the workflow README.",
+    "description": "Workflow configuration loaded by prelude.ps1 at startup from workflow.json at the workflow root. The standard nodes (metadata, renderer, logging, debugging, hooks) are validated strictly. Any additional top-level node is treated as a domain-specific extension — it must be an object and is accessible at runtime as a property of the $Config variable (e.g. $Config.domain, $Config.bitlocker). Domain extensions are not validated by this schema; document their structure in the workflow README.",
     "type": "object",
-    "required": ["script", "renderer", "logging", "debugging"],
+    "required": ["metadata", "renderer", "logging", "debugging"],
     "additionalProperties": {
         "type": "object",
         "description": "Domain-specific configuration node. Any key not listed in the standard properties is treated as a workflow extension and must be an object. Accessible at runtime as $Config.<nodename>."
     },
     "properties": {
 
-        "script": {
+        "metadata": {
             "type": "object",
-            "required": ["publisher", "name", "version", "form", "folders"],
+            "required": ["publisher", "name", "version"],
             "additionalProperties": false,
-            "description": "Metadata and path configuration for the workflow package.",
+            "description": "Identity and descriptive metadata for the workflow package. Used in logging headers and for identification by operators and administrators.",
             "properties": {
 
                 "publisher": {
                     "type": "string",
-                    "description": "Publisher name used in logging headers. Example: \"Prelude\""
+                    "description": "Name of the person or team that authored this workflow. Example: \"Prelude\""
                 },
 
                 "name": {
@@ -32,25 +32,8 @@
                     "type": "string",
                     "pattern": "^\\d+\\.\\d+\\.\\d+$",
                     "description": "Semantic version string. Example: \"1.0.0\""
-                },
-
-                "form": {
-                    "type": "string",
-                    "description": "Relative path to the form definition file, resolved from the workflow root. Example: \".\\\\forms.json\""
-                },
-
-                "folders": {
-                    "type": "object",
-                    "required": ["bin", "modules", "source", "ui"],
-                    "additionalProperties": false,
-                    "description": "Relative paths to each workflow subdirectory, resolved from the workflow root at runtime.",
-                    "properties": {
-                        "bin":     { "type": "string", "description": "Bundled binaries (Chromium, ServiceUI). Example: \".\\\\bin\"" },
-                        "modules": { "type": "string", "description": "PowerShell modules (.psm1). Example: \".\\\\modules\"" },
-                        "source":  { "type": "string", "description": "Source data files for field population. Example: \".\\\\source\"" },
-                        "ui":      { "type": "string", "description": "Web UI assets (HTML, CSS, JS). Example: \".\\\\ui\"" }
-                    }
                 }
+
             }
         },
 
@@ -63,7 +46,7 @@
 
                 "chromium": {
                     "type": "string",
-                    "description": "Path to the Chromium executable relative to the workflow root. Example: \".\\\\bin\\\\chromium\\\\chrome.exe\""
+                    "description": "Path to the Chromium executable relative to the workflow root. Example: \"bin/chromium/chrome.exe\""
                 },
 
                 "window": {
@@ -124,12 +107,17 @@
         "hooks": {
             "type": "object",
             "additionalProperties": false,
-            "description": "Optional lifecycle hooks. Lists function names (from loaded workflow modules) to call before and after the form is shown. Functions are called in array order; unlisted or undefined functions are silently skipped.",
+            "description": "Optional lifecycle hooks. Lists function names to call at each phase of the Prelude lifecycle. Functions are called in array order; any name that does not resolve to a loaded function is silently skipped.",
             "properties": {
                 "pre": {
                     "type": "array",
                     "items": { "type": "string" },
                     "description": "Functions to call before the form is shown. Example: [\"Invoke-Prelude_PreShow\"]"
+                },
+                "status": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "description": "Functions to call when building the form payload. Each function must return a hashtable with 'label' and 'state' keys. Results are combined in order and displayed in the sidebar. Library checks are available in modules/status-checks.psm1; domain-specific checks can be defined in any workflow module. Example: [\"Get-Prelude_StatusCheck_Network\", \"Get-Prelude_StatusCheck_Power\"]"
                 },
                 "post": {
                     "type": "array",

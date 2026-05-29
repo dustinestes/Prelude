@@ -1,15 +1,8 @@
 #-------------------------------------------------------------------------------------------------------------#
 #    Prelude - Modules - Renderer
 #-------------------------------------------------------------------------------------------------------------#
-#
-#    Module Name:  Prelude_Renderer
-#    Description:  Module for serving the configuration UI via a local HTTP server and browser.
-#    Version:      1.0.0
-#    Author:       Dustin Estes
-#    Created:      2026-05-26
-#    Owner:        Dustin Estes | All rights reserved
-#
-#-------------------------------------------------------------------------------------------------------------#
+
+# Place Script scope variables here
 
 
 #-------------------------------------------------------------------------------------------------------------#
@@ -92,8 +85,13 @@
         Absolute path to the workflow directory. Used to resolve relative source file paths in field
         definitions. When omitted, source paths are used as-is (resolved against CWD).
 
+        .PARAMETER StatusHooks
+        Array of function names to call for status indicators, drawn from workflow.json → hooks.status.
+        Each function is called in order; its return value is added to the status array. Functions that
+        are not found are silently skipped.
+
         .EXAMPLE
-        Build-Prelude_FormPayload -FormDef $Config_Form -WorkflowPath $WorkflowPath
+        Build-Prelude_FormPayload -FormDef $Config_Form -WorkflowPath $WorkflowPath -StatusHooks $Config.hooks.status
 
         .INPUTS
         None
@@ -113,7 +111,9 @@
             [Parameter(Mandatory=$true)]
             [PSCustomObject] $FormDef,
             [Parameter(Mandatory=$false)]
-            [string] $WorkflowPath = ""
+            [string] $WorkflowPath = "",
+            [Parameter(Mandatory=$false)]
+            [string[]] $StatusHooks = @()
         )
 
         begin {
@@ -123,50 +123,69 @@
         }
 
         process {
-            # Deep-clone the form fields so we can add options without mutating the original
-            $EnrichedFields = @{}
+            # Enrich each step — resolve condition, then enrich each field's options
+            $EnrichedSteps = @()
 
-            foreach ($FieldName in $FormDef.fields.psobject.Properties.Name) {
-                $Src = $FormDef.fields.$FieldName
-                $Field = @{
-                    type    = $Src.type
-                    label   = $Src.label
-                    enabled = if ($null -ne $Src.PSObject.Properties['enabled']) { $Src.enabled } else { $true }
+            foreach ($Step in $FormDef.steps) {
+                # Resolve step condition — default to enabled/visible when no condition is defined
+                $StepCondition = @{ enabled = $true; visible = $true }
+                if ($Step.condition -and (Get-Command $Step.condition -ErrorAction SilentlyContinue)) {
+                    $Result = & $Step.condition
+                    if ($null -ne $Result.enabled) { $StepCondition.enabled = [bool]$Result.enabled }
+                    if ($null -ne $Result.visible) { $StepCondition.visible = [bool]$Result.visible }
                 }
-                if ($Src.placeholder) { $Field.placeholder = $Src.placeholder }
-                if ($Src.hint)        { $Field.hint         = $Src.hint        }
-                if ($null -ne $Src.default) { $Field.default = $Src.default   }
-                if ($Src.events)      { $Field.events       = $Src.events      }
-                if ($Src.validation)  { $Field.validation   = $Src.validation  }
 
-                # Load options for select fields — from source file or inline static array
-                if ($Src.type -eq 'select') {
-                    if ($Src.source) {
-                        $Field.options = Get-Prelude_FieldOptions -FieldDef $Src -WorkflowPath $WorkflowPath
-                    } elseif ($null -ne $Src.PSObject.Properties['options']) {
-                        $Field.options = @($Src.options)
+                # Enrich each field in this step
+                $EnrichedFields = @()
+                foreach ($Src in $Step.fields) {
+                    $Field = @{
+                        id      = $Src.id
+                        type    = $Src.type
+                        label   = $Src.label
+                        width   = if ($Src.width) { $Src.width } else { 'full' }
+                        enabled = if ($null -ne $Src.PSObject.Properties['enabled']) { $Src.enabled } else { $true }
                     }
+                    if ($Src.placeholder)           { $Field.placeholder = $Src.placeholder }
+                    if ($Src.hint)                  { $Field.hint        = $Src.hint        }
+                    if ($null -ne $Src.PSObject.Properties['default']) { $Field.default = $Src.default }
+                    if ($Src.events)                { $Field.events      = $Src.events      }
+                    if ($Src.validation)            { $Field.validation  = $Src.validation  }
+
+                    # Load options for select fields — from source file or inline static array
+                    if ($Src.type -eq 'select') {
+                        if ($Src.source) {
+                            $Field.options = Get-Prelude_FieldOptions -FieldDef $Src -WorkflowPath $WorkflowPath
+                        } elseif ($null -ne $Src.PSObject.Properties['options']) {
+                            $Field.options = @($Src.options)
+                        }
+                    }
+
+                    $EnrichedFields += $Field
                 }
 
-                $EnrichedFields[$FieldName] = $Field
+                $EnrichedSteps += @{
+                    id      = $Step.id
+                    title   = $Step.title
+                    enabled = $StepCondition.enabled
+                    visible = $StepCondition.visible
+                    fields  = $EnrichedFields
+                }
             }
 
-            # Build status indicators — delegated to workflow module if defined
-            if (Get-Command 'Get-Prelude_StatusIndicators' -ErrorAction SilentlyContinue) {
-                $Status = Get-Prelude_StatusIndicators
-            }
-            else {
-                $Status = @()
+            # Build status indicators — call each function listed in workflow.json → hooks.status
+            $Status = @()
+            foreach ($FunctionName in $StatusHooks) {
+                if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
+                    $Result = & $FunctionName
+                    if ($null -ne $Result) { $Status += $Result }
+                }
             }
 
             $Return = @{
                 form   = @{
                     title       = $FormDef.title
                     description = $FormDef.description
-                    sequence    = $FormDef.sequence
-                    currentStep = $FormDef.currentStep
-                    fields      = $EnrichedFields
-                    layout      = $FormDef.layout
+                    steps       = $EnrichedSteps
                 }
                 status = $Status
             }
@@ -194,7 +213,7 @@
         When omitted, source paths are used as-is.
 
         .EXAMPLE
-        Get-Prelude_FieldOptions -FieldDef $FormDef.fields.Site -WorkflowPath $WorkflowPath
+        Get-Prelude_FieldOptions -FieldDef $FieldDef -WorkflowPath $WorkflowPath
 
         .INPUTS
         None
@@ -279,17 +298,20 @@
         Handles a field change event and returns field update instructions for the browser.
 
         .DESCRIPTION
-        Called when the browser POSTs to /api/event. Runs the named event handler and returns a hashtable
-        of field updates: options to replace, enabled state to change, and/or values to set.
+        Called when the browser POSTs to /api/event. Looks up the named handler function and calls it
+        with the triggering field name and value as positional arguments. The handler is expected to
+        return a hashtable of field update patches (options, enabled state, value) keyed by field id.
+        Handler functions live in the workflow module — the framework does not implement any handlers.
 
         .PARAMETER EventName
-        The name of the event to handle (matches the 'change' value in the form field's events definition).
+        The name of the handler function to call (matches the 'change' value in the form field's events
+        definition). If no function with this name is loaded, a warning is emitted and an empty patch is returned.
 
         .PARAMETER FieldName
-        The name of the field that triggered the event.
+        The id of the field that triggered the event. Passed as the first positional argument to the handler.
 
         .PARAMETER Value
-        The current value of the triggering field.
+        The current value of the triggering field. Passed as the second positional argument to the handler.
 
         .EXAMPLE
         Invoke-Prelude_FieldEvent -EventName "AutomateSiteData" -FieldName "Site" -Value "Cleveland"
@@ -327,37 +349,12 @@
             $Return = @{}
 
             try {
-                switch ($EventName) {
-                    "AutomateSiteData" {
-                        # Load site.json and find the selected site entry
-                        $SiteDef  = $Config_Form.fields.Site
-                        $Content  = Get-Content -Path $SiteDef.source.path -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-                        $SiteData = $Content.$Value
-
-                        if ($SiteData) {
-                            # ActiveDirectoryOU: replace options and enable
-                            $OUOptions = @($SiteData.activedirectoryou.psobject.Properties.Value | Where-Object { $_ -ne "" })
-                            $Return["ActiveDirectoryOU"] = @{
-                                options = $OUOptions
-                                enabled = $true
-                            }
-
-                            # TimeZone: replace options and enable
-                            $TZOptions = @($SiteData.timezone.psobject.Properties.Value | Where-Object { $_ -ne "" })
-                            $Return["TimeZone"] = @{
-                                options = $TZOptions
-                                enabled = $true
-                            }
-                        }
-                        else {
-                            # No matching site — disable and clear dependent fields
-                            $Return["ActiveDirectoryOU"] = @{ options = @(); enabled = $false }
-                            $Return["TimeZone"]          = @{ options = @(); enabled = $false }
-                        }
-                    }
-                    Default {
-                        Write-Warning "          Warning: No handler defined for event '$EventName'"
-                    }
+                if (Get-Command $EventName -ErrorAction SilentlyContinue) {
+                    $Result = & $EventName $FieldName $Value
+                    if ($null -ne $Result) { $Return = $Result }
+                }
+                else {
+                    Write-Warning "          Warning: No handler found for event '$EventName'"
                 }
             }
             catch {
@@ -448,7 +445,11 @@
         process {
             $Return = @{ valid = $true }
 
-            $Field = $Config_Form.fields.$FieldName
+            $Field = $null
+            foreach ($Step in $Config_Form.steps) {
+                $Match = $Step.fields | Where-Object { $_.id -eq $FieldName }
+                if ($Match) { $Field = $Match; break }
+            }
             if (-not $Field -or
                 -not $Field.PSObject.Properties['validation'] -or
                 -not $Field.validation.PSObject.Properties['functions']) {
@@ -539,7 +540,7 @@
         Path to the form definition JSON file (e.g. .\forms.json).
 
         .PARAMETER ChromiumPath
-        Path to the Chromium executable. Defaults to the path in config.json.
+        Path to the Chromium executable. Defaults to the path in workflow.json.
 
         .EXAMPLE
         Show-Prelude_Renderer -FormPath $Path_Form -Config $Config
@@ -593,7 +594,7 @@
 
                 # Build enriched form payload (loads source files for all select fields)
                 Write-Verbose "      - Build Form Payload"
-                $FormPayload     = Build-Prelude_FormPayload -FormDef $Config_Form -WorkflowPath $WorkflowPath
+                $FormPayload     = Build-Prelude_FormPayload -FormDef $Config_Form -WorkflowPath $WorkflowPath -StatusHooks $Config.hooks.status
                 $FormPayloadJson = $FormPayload | ConvertTo-Json -Depth 10 -Compress
 
                 # Find free port and start listener
@@ -612,12 +613,8 @@
                     Exit 1501
                 }
 
-                # Resolve UI directory relative to the script root (handles both .\ and ./ prefixes)
-                $UI_Path = $Config.script.folders.ui
-                if (-not [IO.Path]::IsPathRooted($UI_Path)) {
-                    $UI_Relative = $UI_Path -replace '^\.[\\/]', ''
-                    $UI_Path     = Join-Path (Split-Path $PSScriptRoot -Parent) $UI_Relative
-                }
+                # UI assets live at the framework root — always <modules_dir>/../ui/
+                $UI_Path = Join-Path (Split-Path $PSScriptRoot -Parent) "ui"
 
                 # Launch browser
                 $BrowserProcess = $null

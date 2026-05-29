@@ -1,16 +1,6 @@
 #-------------------------------------------------------------------------------------------------------------#
 #    Prelude - Modules - MECM
 #-------------------------------------------------------------------------------------------------------------#
-#
-#    Module Name:  Prelude_MECM
-#    Description:  Module for MECM Task Sequence integration.
-#    Version:      1.0.0
-#    Author:       Dustin Estes
-#    Created:      2015-02-12
-#    Owner:        Dustin Estes | All rights reserved
-#
-#-------------------------------------------------------------------------------------------------------------#
-
 
 #-------------------------------------------------------------------------------------------------------------#
 # Helper Functions
@@ -377,7 +367,7 @@
         Initializes the MECM Task Sequence environment: confirms the TS is running,
         creates the TSEnvironment COM object, closes the TSProgressUI window, and sets
         any custom Task Sequence variables defined in the mecm.customvariables node
-        of config.json.
+        of workflow.json.
 
         .EXAMPLE
         Invoke-Prelude_PreShow
@@ -396,7 +386,7 @@
         prelude.ps1
 
         .LINK
-        config.json
+        workflow.json
         #>
 
         [CmdletBinding()]
@@ -489,7 +479,7 @@
     function Get-Prelude_StatusIndicators {
         <#
         .SYNOPSIS
-        Returns status indicator objects for the Prelude topbar.
+        Returns status indicator objects for the Prelude sidebar.
 
         .DESCRIPTION
         Called by the renderer when building the form payload. Returns an array of
@@ -579,6 +569,99 @@
 
 
 #-------------------------------------------------------------------------------------------------------------#
+# Event Handler Functions
+#-------------------------------------------------------------------------------------------------------------#
+#Region
+
+    function AutomateSiteData {
+        <#
+        .SYNOPSIS
+        Field event handler — populates dependent fields when the Site selection changes.
+
+        .DESCRIPTION
+        Called by the renderer when the Site select field fires a change event. Loads the site
+        source file, finds the selected site entry, and returns update patches for the
+        ActiveDirectoryOU and TimeZone fields: replacing their option lists and enabling them
+        when a valid site is selected, or clearing and disabling them when no match is found.
+
+        .PARAMETER FieldName
+        The id of the field that triggered the event. Passed by the renderer as the first
+        positional argument — always "Site" in this handler.
+
+        .PARAMETER Value
+        The selected site name. Passed by the renderer as the second positional argument.
+
+        .EXAMPLE
+        AutomateSiteData "Site" "Cleveland"
+
+        .INPUTS
+        None
+
+        .OUTPUTS
+        Hashtable keyed by field id, each value a hashtable with 'options' and 'enabled' keys.
+
+        .LINK
+        renderer.psm1
+        #>
+
+        [CmdletBinding()]
+        Param(
+            [Parameter(Position=0)] [string] $FieldName,
+            [Parameter(Position=1)] [string] $Value
+        )
+
+        process {
+            $Return = @{}
+
+            try {
+                # Find the Site field definition to get its source file path
+                $SiteField = $null
+                foreach ($Step in $Config_Form.steps) {
+                    $SiteField = $Step.fields | Where-Object { $_.id -eq "Site" }
+                    if ($SiteField) { break }
+                }
+
+                if (-not $SiteField) {
+                    Write-Warning "          Warning: Site field definition not found in form"
+                    return
+                }
+
+                # Resolve source path relative to workflow root
+                $WorkflowRoot = Split-Path $PSScriptRoot -Parent
+                $SourcePath   = Join-Path $WorkflowRoot ($SiteField.source.path -replace '\\', '/')
+
+                $Content  = Get-Content -Path $SourcePath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+                $SiteData = $Content.$Value
+
+                if ($SiteData) {
+                    $OUOptions = @($SiteData.activedirectoryou.psobject.Properties.Value | Where-Object { $_ -ne "" })
+                    $TZOptions = @($SiteData.timezone.psobject.Properties.Value          | Where-Object { $_ -ne "" })
+                    $Return = @{
+                        "ActiveDirectoryOU" = @{ options = $OUOptions; enabled = $true }
+                        "TimeZone"          = @{ options = $TZOptions;  enabled = $true }
+                    }
+                }
+                else {
+                    $Return = @{
+                        "ActiveDirectoryOU" = @{ options = @(); enabled = $false }
+                        "TimeZone"          = @{ options = @(); enabled = $false }
+                    }
+                }
+            }
+            catch {
+                Write-Warning "          Warning: AutomateSiteData failed — $($PSItem.Exception.Message)"
+            }
+        }
+
+        end {
+            Return $Return
+        }
+    }
+
+#EndRegion Event Handler Functions
+
+
+#-------------------------------------------------------------------------------------------------------------#
 # Main Functions
 #-------------------------------------------------------------------------------------------------------------#
 #Region
@@ -631,52 +714,57 @@
                     return
                 }
 
-                foreach ($FieldName in $Config_Form.fields.psobject.Properties.Name) {
-                    $FieldDef = $Config_Form.fields.$FieldName
+                $WorkflowRoot = Split-Path $PSScriptRoot -Parent
 
-                    Write-Host "        $FieldName"
+                foreach ($Step in $Config_Form.steps) {
+                    foreach ($FieldDef in $Step.fields) {
+                        $FieldName = $FieldDef.id
 
-                    # Skip fields with MECM disabled or no variable name
-                    if ($FieldDef.mecm.enabled -ne $true) {
-                        Write-Host "            Status: Skipped — mecm.enabled is false"
-                        continue
-                    }
-                    if ($FieldDef.mecm.variable -in "",$null) {
-                        Write-Host "            Status: Skipped — no mecm.variable defined"
-                        continue
-                    }
+                        Write-Host "        $FieldName"
 
-                    $TSVariable = $FieldDef.mecm.variable
-                    $RawValue   = $Prelude_SubmittedValues[$FieldName]
+                        # Skip fields with MECM disabled or no variable name
+                        if ($FieldDef.mecm.enabled -ne $true) {
+                            Write-Host "            Status: Skipped — mecm.enabled is false"
+                            continue
+                        }
+                        if ($FieldDef.mecm.variable -in "",$null) {
+                            Write-Host "            Status: Skipped — no mecm.variable defined"
+                            continue
+                        }
 
-                    Write-Host "            TS Variable: $TSVariable"
-                    Write-Host "            Raw Value:   $RawValue"
+                        $TSVariable = $FieldDef.mecm.variable
+                        $RawValue   = $Prelude_SubmittedValues[$FieldName]
 
-                    # Resolve valueProperty for fields like AssignedUser (need SMSID not display name)
-                    $ResolvedValue = $RawValue
-                    if ($FieldDef.mecm.valueProperty -and $FieldDef.source.type -ieq "file") {
-                        try {
-                            $SourceContent = Get-Content -Path $FieldDef.source.path -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-                            if ($SourceContent.$RawValue) {
-                                $ResolvedValue = $SourceContent.$RawValue.$($FieldDef.mecm.valueProperty)
-                                Write-Host "            Resolved Value: $ResolvedValue"
+                        Write-Host "            TS Variable: $TSVariable"
+                        Write-Host "            Raw Value:   $RawValue"
+
+                        # Resolve valueProperty for fields like AssignedUser (need SMSID not display name)
+                        $ResolvedValue = $RawValue
+                        if ($FieldDef.mecm.valueProperty -and $FieldDef.source.type -ieq "file") {
+                            try {
+                                $SourcePath    = Join-Path $WorkflowRoot ($FieldDef.source.path -replace '\\', '/')
+                                $SourceContent = Get-Content -Path $SourcePath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+                                if ($SourceContent.$RawValue) {
+                                    $ResolvedValue = $SourceContent.$RawValue.$($FieldDef.mecm.valueProperty)
+                                    Write-Host "            Resolved Value: $ResolvedValue"
+                                }
+                            }
+                            catch {
+                                Write-Host "            Warning: Could not resolve valueProperty — using raw value"
                             }
                         }
-                        catch {
-                            Write-Host "            Warning: Could not resolve valueProperty — using raw value"
+
+                        # Write to Task Sequence (guarded by tsinteractionwhendebugging in debug mode)
+                        $ShouldWrite = $MECM_TaskSequenceRunning -eq $true -or
+                                      ($Config.debugging.enabled -eq $true -and $Config.mecm.configuration.tsinteractionwhendebugging -eq $true)
+
+                        if ($ShouldWrite) {
+                            Set-MECM_TSEnvironmentVariable -Name $TSVariable -Value "$ResolvedValue" -ErrorAction Stop
+                            Write-Host "            Status: Set"
                         }
-                    }
-
-                    # Write to Task Sequence (guarded by tsinteractionwhendebugging in debug mode)
-                    $ShouldWrite = $MECM_TaskSequenceRunning -eq $true -or
-                                  ($Config.debugging.enabled -eq $true -and $Config.mecm.configuration.tsinteractionwhendebugging -eq $true)
-
-                    if ($ShouldWrite) {
-                        Set-MECM_TSEnvironmentVariable -Name $TSVariable -Value "$ResolvedValue" -ErrorAction Stop
-                        Write-Host "            Status: Set"
-                    }
-                    else {
-                        Write-Host "            Status: Skipped — TS interaction disabled in debug mode"
+                        else {
+                            Write-Host "            Status: Skipped — TS interaction disabled in debug mode"
+                        }
                     }
                 }
             }

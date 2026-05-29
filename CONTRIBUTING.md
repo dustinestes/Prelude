@@ -36,7 +36,7 @@ git clone https://github.com/dustinestes/prelude.git
 cd prelude
 ```
 
-To test locally, set `debugging.enabled` to `true` in the workflow's `config.json`. This bypasses environment checks in pre-show hooks and lets the form run in a standard PowerShell session.
+To test locally, set `debugging.enabled` to `true` in the workflow's `workflow.json`. This bypasses environment checks in pre-show hooks and lets the form run in a standard PowerShell session.
 
 ---
 

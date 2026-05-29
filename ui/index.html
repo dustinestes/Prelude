@@ -11,16 +11,6 @@
 <body>
 <div class="app">
 
-  <div class="topbar">
-    <div class="topbar-menu">
-      <button class="topbar-btn" id="menu-btn">&#8943;</button>
-      <div class="menu-dropdown" id="menu-dropdown">
-        <div class="menu-item" id="menu-scripts">SCRIPTS</div>
-        <div class="menu-item" id="menu-help">HELP</div>
-      </div>
-    </div>
-  </div>
-
   <div class="body">
     <div class="sidebar">
       <div class="brand-mark">
@@ -47,13 +37,25 @@
       <div class="field-group" id="field-group"></div>
 
       <div class="footer">
-        <div class="footer-meta" id="footer-meta">v1.0.0 · prelude</div>
         <div class="footer-actions">
-          <button class="btn-cancel" onclick="cancelForm()">CANCEL</button>
-          <button class="btn-primary" id="btn-submit" onclick="submitForm()">BEGIN SEQUENCE</button>
+          <button class="btn-cancel"  onclick="cancelForm()">CANCEL</button>
+          <button class="btn-nav"     id="btn-back"   onclick="prevStep()"   style="display:none">BACK</button>
+          <button class="btn-nav"     id="btn-next"   onclick="nextStep()"   style="display:none">NEXT</button>
+          <button class="btn-primary" id="btn-submit" onclick="submitForm()" style="display:none">SUBMIT</button>
         </div>
       </div>
     </div>
+  </div>
+
+  <div class="app-footer">
+    <div class="app-footer-menu">
+      <button class="app-footer-btn" id="menu-btn">&#8943;</button>
+      <div class="menu-dropdown" id="menu-dropdown">
+        <div class="menu-item" id="menu-scripts">SCRIPTS</div>
+        <div class="menu-item" id="menu-help">HELP</div>
+      </div>
+    </div>
+    <div class="app-footer-meta" id="footer-meta">v1.0.0 · prelude</div>
   </div>
 
 </div>

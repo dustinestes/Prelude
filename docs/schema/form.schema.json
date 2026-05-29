@@ -2,9 +2,9 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "$id": "https://github.com/dustinestes/Prelude/docs/schema/form.schema.json",
     "title": "Prelude Form Definition",
-    "description": "Defines the UI form rendered by the Prelude renderer for a workflow step.",
+    "description": "Defines the UI form rendered by the Prelude renderer for a workflow. Fields are grouped into steps and rendered in array order. Step order and field order within each step are determined by array position.",
     "type": "object",
-    "required": ["title", "description", "sequence", "currentStep", "fields", "layout"],
+    "required": ["title", "description", "steps"],
     "additionalProperties": false,
     "properties": {
 
@@ -18,45 +18,61 @@
             "description": "Subtext shown beneath the title in the main content header."
         },
 
-        "sequence": {
+        "steps": {
             "type": "array",
-            "description": "Ordered list of step names shown in the sidebar sequence panel.",
-            "items": { "type": "string" },
-            "minItems": 1
-        },
-
-        "currentStep": {
-            "type": "integer",
-            "description": "Zero-based index into sequence[] indicating the active step (highlighted in sidebar).",
-            "minimum": 0
-        },
-
-        "fields": {
-            "type": "object",
-            "description": "Map of field names to field definitions. Keys become the HTML input id/name attributes and the keys in the submitted values hashtable.",
-            "additionalProperties": { "$ref": "#/definitions/field" }
-        },
-
-        "layout": {
-            "type": "array",
-            "description": "Ordered list of rows. Each row is an array of field names drawn from fields{}. Row length determines column count (1–4).",
-            "items": {
-                "type": "array",
-                "items": { "type": "string" },
-                "minItems": 1,
-                "maxItems": 4
-            }
+            "description": "Ordered list of form steps. Steps are displayed in the sidebar and rendered one at a time. Navigation proceeds linearly using Next and Back buttons, or by clicking an enabled step in the sidebar.",
+            "minItems": 1,
+            "items": { "$ref": "#/definitions/step" }
         }
+
     },
 
     "definitions": {
 
+        "step": {
+            "type": "object",
+            "required": ["id", "title", "fields"],
+            "additionalProperties": false,
+            "description": "A single step in the form workflow. Owns its fields and controls its own enabled/visible state via an optional condition function.",
+            "properties": {
+
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$",
+                    "description": "Stable kebab-case identifier for this step. Used as the DOM reference for navigation and sidebar rendering. Must be unique within the steps array. Convention: derive from the step title, lowercase, spaces replaced with hyphens. Example: \"device-configuration\""
+                },
+
+                "title": {
+                    "type": "string",
+                    "description": "Display name shown in the sidebar and used as the active step label. Example: \"Device Configuration\""
+                },
+
+                "condition": {
+                    "type": "string",
+                    "description": "Optional PowerShell function name called at form load time to determine whether this step is enabled and visible. The function must return a hashtable with 'enabled' (boolean) and 'visible' (boolean) keys. When enabled is false the step is inaccessible; visible controls whether it appears in the sidebar as greyed-out (true) or is hidden entirely (false). When omitted the step is always enabled and visible. Example: \"Test-StepCondition\""
+                },
+
+                "fields": {
+                    "type": "array",
+                    "description": "Ordered list of field definitions for this step. Fields render left-to-right in a four-column grid and wrap automatically. Array order determines render order.",
+                    "minItems": 0,
+                    "items": { "$ref": "#/definitions/field" }
+                }
+
+            }
+        },
+
         "field": {
             "type": "object",
-            "required": ["type", "label"],
+            "required": ["id", "type", "label"],
             "additionalProperties": {},
-            "description": "Framework-defined field properties are listed here. Additional properties are allowed for workflow-specific extensions — document them in the workflow README.",
+            "description": "A single form field. Framework-defined properties are listed here. Additional properties are allowed for workflow-specific extensions — document them in the workflow README.",
             "properties": {
+
+                "id": {
+                    "type": "string",
+                    "description": "Stable identifier for this field. Used as the HTML input id/name attribute and as the key in the submitted values hashtable passed to post-submit hooks. Must be unique within the form. Convention: PascalCase matching the data concept. Example: \"ComputerName\""
+                },
 
                 "type": {
                     "type": "string",
@@ -67,6 +83,13 @@
                 "label": {
                     "type": "string",
                     "description": "Displayed above the field in uppercase. Also used as the checkbox inline label."
+                },
+
+                "width": {
+                    "type": "string",
+                    "enum": ["full", "3/4", "1/2", "1/4"],
+                    "default": "full",
+                    "description": "Column span within the four-column field grid. Fields flow left-to-right and wrap automatically when the row fills. Defaults to 'full' (100%) when omitted. Use narrower widths for short inputs (e.g. checkboxes at '1/4', paired selects at '1/2')."
                 },
 
                 "placeholder": {
@@ -111,8 +134,9 @@
 
                 "validation": {
                     "$ref": "#/definitions/validation",
-                    "description": "Validation rules for this field. Standard rules (required, pattern, maxlength) are enforced by the JS layer on blur and submit. Function rules are resolved server-side via POST /api/validate."
+                    "description": "Validation rules for this field. Standard rules (required, pattern, maxlength) are enforced by the JS layer on blur and on Next/Submit. Function rules are resolved server-side via POST /api/validate."
                 }
+
             }
         },
 
@@ -131,13 +155,14 @@
 
                 "path": {
                     "type": "string",
-                    "description": "Relative path to the JSON source file from the workflow root. Example: \".\\\\source\\\\site.json\""
+                    "description": "Relative path to the JSON source file from the workflow root. Example: \"source/site.json\""
                 },
 
                 "property": {
                     "type": "string",
                     "description": "Required when type is \"property\". The property name within each top-level object whose value provides the option list. Example: \"activedirectoryou\""
                 }
+
             },
             "if":   { "properties": { "type": { "const": "property" } } },
             "then": { "required": ["type", "path", "property"] }
@@ -163,7 +188,7 @@
 
                 "required": {
                     "type": "boolean",
-                    "description": "When true, the field must have a non-empty value before the form can be submitted."
+                    "description": "When true, the field must have a non-empty value before the step can be advanced or the form submitted."
                 },
 
                 "pattern": {
@@ -183,8 +208,9 @@
                     "minItems": 1,
                     "description": "List of PowerShell function names for domain-specific validation. Each receives the field value as the first positional argument and must return a boolean. Called server-side via POST /api/validate."
                 }
+
             }
-        },
+        }
 
     }
 }

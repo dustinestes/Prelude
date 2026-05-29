@@ -2,7 +2,7 @@
 param (
     # Path to the workflow directory to load.
     [string]$WorkflowPath = (Join-Path -Path $PWD -ChildPath "workflows" -AdditionalChildPath "_template"),
-    # Enables file logging to the path defined in config.json → logging.
+    # Enables file logging to the path defined in workflow.json → logging.
     [switch]$Log
 )
 
@@ -16,7 +16,7 @@ param (
     $WorkflowPath               = (Resolve-Path -LiteralPath $WorkflowPath -ErrorAction Stop).Path
 
     # Load workflow config
-    $Config                     = Get-Content -Raw (Join-Path $WorkflowPath "config.json") -ErrorAction Stop | ConvertFrom-Json
+    $Config                     = Get-Content -Raw (Join-Path $WorkflowPath "workflow.json") -ErrorAction Stop | ConvertFrom-Json
 
     # Metadata
     $Meta_Start                 = (Get-Date).ToUniversalTime()
@@ -30,11 +30,7 @@ param (
     }
 
     # Paths
-    # $Path_Bin                   = Join-Path $WorkflowPath $Config.script.folders.bin
-    # $Path_Modules               = Join-Path $WorkflowPath $Config.script.folders.modules
-    # $Path_Source                = Join-Path $WorkflowPath $Config.script.folders.source
-    # $Path_UI                    = Join-Path $WorkflowPath $Config.script.folders.ui
-    $Path_Form                  = Join-Path $WorkflowPath $Config.script.form
+    $Path_Form                  = Join-Path $WorkflowPath "forms.json"
 
 #EndRegion Initialize Script
 

@@ -14,11 +14,11 @@ Layout and purpose of every file and folder within a workflow directory.
 
 ```
 workflows/<name>/
-├── config.json             # Workflow metadata, renderer settings, logging paths, domain extensions
+├── workflow.json             # Workflow metadata, renderer settings, logging paths, domain extensions
 ├── forms.json              # Form definition — fields, layout, validation, extension properties
-├── modules/                # Optional — workflow-specific PowerShell modules
+├── modules/                # Optional, name must match if used — workflow-specific PowerShell modules
 │   └── <name>.psm1         # Lifecycle hooks, status indicators, domain helpers
-├── source/                 # Optional — JSON data files for dropdown field population
+├── source/                 # Optional, name must match if used — JSON data files for dropdown field population
 └── README.md               # Workflow overview, configuration reference, and usage guide
 ```
 
@@ -28,31 +28,33 @@ workflows/<name>/
 
 ---
 
-### `config.json`
+### `workflow.json`
 
 Loaded by `prelude.ps1` at startup. Defines workflow metadata, path layout, renderer settings, and logging behavior. Domain-specific extension nodes can be added as top-level objects and are accessible at runtime as `$Config.<nodename>`.
 
-→ Full property reference: [`schema/config.schema.json`](schema/config.schema.json)
+→ Full property reference: [`schema/workflow.schema.json`](schema/workflow.schema.json)
 
 ---
 
-### Lifecycle Hooks (`config.json → hooks`)
+### Lifecycle Hooks (`workflow.json → hooks`)
 
-The `hooks` node in `config.json` lists workflow module functions to call at two points in the Prelude lifecycle. Functions are called in array order; any name that doesn't resolve to a loaded function is silently skipped.
+The `hooks` node in `workflow.json` lists function names to call at each phase of the Prelude lifecycle. Functions are called in array order; any name that doesn't resolve to a loaded function is silently skipped.
 
 | Phase | Config Key | Called When |
 |---|---|---|
 | Pre-show | `hooks.pre` | Before the form is displayed to the operator |
+| Status | `hooks.status` | When the renderer builds the form payload — each function returns one sidebar status indicator |
 | Post-submit | `hooks.post` | After the operator submits the form |
 
 ```json
 "hooks": {
-    "pre":  ["Invoke-Prelude_PreShow"],
-    "post": ["Invoke-Prelude_PostSubmit"]
+    "pre":    ["Invoke-Prelude_PreShow"],
+    "status": ["Get-Prelude_StatusCheck_Network", "Get-Prelude_StatusCheck_Power"],
+    "post":   ["Invoke-Prelude_PostSubmit"]
 }
 ```
 
-Implement hook functions in any `.psm1` file in the workflow's `modules/` directory:
+Implement `pre` and `post` hook functions in any `.psm1` file in the workflow's `modules/` directory:
 
 ```powershell
 function Invoke-Prelude_PreShow {
@@ -66,7 +68,17 @@ function Invoke-Prelude_PostSubmit {
 }
 ```
 
-The renderer also calls `Get-Prelude_StatusIndicators` (if defined) when building the form payload — return an array of `@{ label = "..."; state = "status-ok"|"status-warn" }` objects to populate the topbar status area.
+**Status hooks** are drawn from the library in `modules/status-checks.psm1`, which is auto-imported alongside all framework modules. Use the library functions directly in `hooks.status` — no workflow-module code required.
+
+Domain-specific checks not covered by the library can be defined in any workflow module using the same pattern — a function that returns a single `@{ label = "..."; state = "status-ok"|"status-warn" }` hashtable — and referenced by name in `hooks.status` alongside library checks.
+
+```powershell
+function Get-Prelude_StatusCheck_<YourCheck> {
+    $Status_<YourCheck> = @{ label = "<CHECK>: UNKNOWN"; state = "status-warn" }
+    # ... check logic ...
+    return $Status_<YourCheck>
+}
+```
 
 → See the workflow's `README.md` for the hooks it implements.
 
@@ -74,17 +86,49 @@ The renderer also calls `Get-Prelude_StatusIndicators` (if defined) when buildin
 
 ### `forms.json`
 
-The form definition. Controls everything the operator sees: field layout, types, labels, validation rules, data sources, field events, and how each value maps to a Task Sequence variable.
+The form definition. Controls everything the operator sees: steps, field layout, types, labels, validation rules, data sources, field events, and how each value maps to a Task Sequence variable.
 
 → Full property reference: [`schema/form.schema.json`](schema/form.schema.json)
 
 <br>
 
+#### Steps and Navigation
+
+The form is a `steps` array. Each step is shown one at a time; the operator navigates with **Back** and **Next** buttons. On the final step, **Next** is replaced with **Submit**. The sidebar lists all visible steps — enabled past steps are clickable for direct navigation.
+
+Each step requires an `id` (kebab-case, unique within the form), a `title` (shown in the sidebar and as the step label), and a `fields` array. An optional `condition` function can control whether the step is accessible.
+
+**Step condition function** — return a hashtable with `enabled` and `visible` boolean keys. When `enabled` is false the step is inaccessible regardless of navigation. When `visible` is false the step is hidden from the sidebar entirely; when true it appears greyed out.
+
+```powershell
+function Test-StepCondition {
+    param()
+    return @{ enabled = $true; visible = $true }
+}
+```
+
+<br>
+
+#### Field Layout (`width`)
+
+Fields within a step render in a four-column grid and flow left-to-right, wrapping automatically. The `width` property on each field controls how many columns it spans.
+
+| Value | Span | Typical Use |
+|---|---|---|
+| `full` | 4 of 4 columns | Default. Wide inputs, section-spanning fields |
+| `3/4` | 3 of 4 columns | Medium-wide inputs paired with a narrow field |
+| `1/2` | 2 of 4 columns | Paired inputs side by side |
+| `1/4` | 1 of 4 columns | Short inputs, checkboxes |
+
+<br>
+
 #### Field Types
+
+Each field requires an `id` (PascalCase, unique within the form — becomes the submitted values key), a `type`, and a `label`.
 
 | Type | Renders As | Notes |
 |---|---|---|
-| `text` | `<input type="text">` | Supports `placeholder`, `validation` |
+| `text` | `<input type="text">` | Supports `placeholder`, `hint`, `validation` |
 | `select` | `<select>` | Supports static `options`, data-driven `source`, and `events.change` |
 | `checkbox` | `<input type="checkbox">` | Supports `default` boolean |
 
@@ -96,22 +140,25 @@ The `validation` node is optional on any field. Include only the rules that appl
 
 | Property | Type | Enforced By | Description |
 |---|---|---|---|
-| `required` | boolean | Browser (on blur + submit) | Field must have a non-empty value before the form can be submitted |
-| `pattern` | string | Browser (on blur + submit) | ECMAScript regex the entire value must match. Example: `^[a-zA-Z][a-zA-Z0-9-]{0,14}$` |
-| `maxlength` | integer | Browser (attribute + submit) | Maximum character length. Also sets the HTML `maxlength` attribute on text inputs to prevent over-entry |
-| `functions` | array of strings | Server (on blur + submit) | PowerShell function names for domain-specific checks. Each receives the field value as its first positional argument and must return a boolean |
+| `required` | boolean | Browser (on blur + Next/Submit) | Field must have a non-empty value before the step can be advanced or the form submitted |
+| `pattern` | string | Browser (on blur + Next/Submit) | ECMAScript regex the entire value must match. Example: `^[a-zA-Z][a-zA-Z0-9-]{0,14}$` |
+| `maxlength` | integer | Browser (attribute + Next/Submit) | Maximum character length. Also sets the HTML `maxlength` attribute on text inputs to prevent over-entry |
+| `functions` | array of strings | Server (on blur + Submit) | PowerShell function names for domain-specific checks. Each receives the field value as its first positional argument and must return a boolean |
 
 **Validation behavior:**
-- Standard rules (`required`, `pattern`, `maxlength`) run synchronously in the browser — on field blur and again on submit
-- Function rules call server-side PowerShell via `POST /api/validate` — on field blur and on submit
+- Standard rules (`required`, `pattern`, `maxlength`) run synchronously in the browser — on field blur and when the operator clicks Next or Submit
+- Function rules call server-side PowerShell via `POST /api/validate` — on field blur and on Submit
+- Next is blocked until all fields on the current step pass sync validation
 - Submission is blocked until all rules across all fields pass
 - Invalid fields show a red border and an inline error message below the input
 
 **Example — text field with all validation types:**
 ```json
-"ComputerName": {
+{
+    "id": "ComputerName",
     "type": "text",
     "label": "Computer Name",
+    "width": "1/2",
     "placeholder": "WKS-CORP-0042",
     "hint": "Must follow naming convention: prefix-site-number",
     "validation": {
@@ -119,13 +166,13 @@ The `validation` node is optional on any field. Include only the rules that appl
         "pattern": "^[a-zA-Z][a-zA-Z0-9-]{0,14}$",
         "maxlength": 15,
         "functions": ["Test-ComputerName_Available"]
-    },
+    }
 }
 ```
 
 **Implementing a validation function:**
 
-Validation functions live in `modules/validations.psm1` within the workflow directory. The function name must match the string in `validation.functions`. It receives the submitted value as its first positional argument and returns `$true` (pass) or `$false` (fail).
+Validation functions live in any `.psm1` file in the workflow's `modules/` directory. The function name must match the string in `validation.functions`. It receives the submitted value as its first positional argument and returns `$true` (pass) or `$false` (fail).
 
 ```powershell
 function Test-ComputerName_Available {
@@ -150,7 +197,7 @@ Select fields can load their option list from a JSON file at render time instead
 
 #### Field Events (`events`)
 
-Fields can trigger server-side PowerShell handlers when their value changes. The handler name is sent to the server via `POST /api/event`. The server returns a set of field update patches (options to replace, enabled state to toggle, values to set) that are applied to the form in place.
+Fields can trigger server-side PowerShell handlers when their value changes. The handler name is sent to the server via `POST /api/event`. The server calls the named function from the loaded workflow module and returns a set of field update patches (options to replace, enabled state to toggle, values to set) that are applied to the form in place.
 
 ```json
 "events": {
@@ -158,7 +205,20 @@ Fields can trigger server-side PowerShell handlers when their value changes. The
 }
 ```
 
-The corresponding handler is implemented as a `switch` case in `Invoke-Prelude_FieldEvent` inside `renderer.psm1`.
+The corresponding handler is implemented as a function in the workflow's `modules/` directory. The framework calls it with the triggering field id and selected value as positional arguments and expects a hashtable of field update patches keyed by field id.
+
+```powershell
+function AutomateSiteData {
+    param(
+        [Parameter(Position=0)] [string] $FieldName,
+        [Parameter(Position=1)] [string] $Value
+    )
+    # Return a hashtable of field updates keyed by field id
+    return @{
+        "DependentField" = @{ options = @("A", "B"); enabled = $true }
+    }
+}
+```
 
 <br>
 
@@ -172,11 +232,11 @@ Any additional properties on a field definition beyond those listed above are al
 
 ### `modules/`
 
-Optional workflow-specific PowerShell modules. All `.psm1` files in this directory (excluding those prefixed with `#`) are imported automatically by `prelude.ps1` before lifecycle hooks run.
+Optional workflow-specific PowerShell modules. If the folder is present, it must use this exact name. All `.psm1` files in this directory (excluding those prefixed with `#`) are imported automatically by `prelude.ps1` before lifecycle hooks run.
 
 Keep module files flat — one or two focused files per workflow is easier to understand than many small single-purpose ones. Common uses:
 
-- Lifecycle hook functions (`hooks.pre` / `hooks.post`) and the optional `Get-Prelude_StatusIndicators` function for topbar status
+- Lifecycle hook functions (`hooks.pre` / `hooks.post`) and domain-specific status check functions for the sidebar (`hooks.status`)
 - Domain-specific validation functions referenced by `validation.functions` in form fields
 - Helpers for reading or writing external systems (directories, databases, deployment tools)
 
@@ -184,7 +244,7 @@ Keep module files flat — one or two focused files per workflow is easier to un
 
 ### `source/`
 
-Optional JSON data files that provide option lists for select fields with a `source` definition.
+Optional JSON data files that provide option lists for select fields with a `source` definition. If the folder is present, it must use this exact name, and field `source.path` values in `forms.json` must reference it accordingly (e.g. `"source/filename.json"`).
 
 - **`type: file`** — file must contain a JSON array of strings, or a JSON object whose keys become the option list
 - **`type: property`** — file must contain a JSON object where each top-level value has a named property holding a nested array or object of options
