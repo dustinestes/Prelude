@@ -80,6 +80,33 @@ function Get-Prelude_StatusCheck_<YourCheck> {
 }
 ```
 
+**Post-submit hooks** receive submitted field values via the global `$Prelude_SubmittedValues` hashtable, keyed by field name as defined in `forms.json`. The hook function itself takes no parameters — access the hashtable directly.
+
+```powershell
+function Invoke-Prelude_PostSubmit {
+    param()
+    foreach ($Key in $Prelude_SubmittedValues.Keys) {
+        # $Key is the field name; $Prelude_SubmittedValues[$Key] is its submitted value
+    }
+}
+```
+
+`modules/export.psm1` is a pre-built library of output functions for common post-submit targets. Each function reads `$Prelude_SubmittedValues` automatically — call them directly from your post-submit hook without passing the hashtable.
+
+| Function | Output |
+|---|---|
+| `Export-Prelude_Json` | Writes submitted values to a JSON file. Use `-Force` to overwrite an existing file. |
+| `Export-Prelude_Csv` | Writes submitted values as a CSV row. Use `-Append` to add a row to an existing file rather than overwrite. |
+| `Export-Prelude_EnvVar` | Sets submitted values as environment variables. Use `-Scope` (Process / User / Machine) and `-Prefix` to namespace the variable names. |
+
+```powershell
+function Invoke-Prelude_PostSubmit {
+    param()
+    Export-Prelude_Json -Path "$($Config.logging.path)\submitted-values.json" -Force
+    Export-Prelude_Csv  -Path "$($Config.logging.path)\submissions.csv" -Append
+}
+```
+
 → See the workflow's `README.md` for the hooks it implements.
 
 ---
