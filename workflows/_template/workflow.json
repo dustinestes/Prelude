@@ -21,12 +21,12 @@
         "enabled": false
     },
     "hooks": {
-        "pre":    [],
+        "pre":    ["Invoke-Prelude_PreShow"],
         "status": [
             "Get-Prelude_StatusCheck_Network",
             "Get-Prelude_StatusCheck_Power",
             "Get-Prelude_StatusCheck_AwaitingInput"
         ],
-        "post":   []
+        "post":   ["Invoke-Prelude_PostSubmit"]
     }
 }
