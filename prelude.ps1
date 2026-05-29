@@ -46,7 +46,7 @@ param (
 
     Write-Verbose "  Import Framework Modules"
 
-    foreach ($File in (Get-ChildItem -Path "$PSScriptRoot\modules" -Filter "*.psm1" -Recurse)) {
+    foreach ($File in (Get-ChildItem -Path (Join-Path $PSScriptRoot "modules") -Filter "*.psm1" -Recurse)) {
         try {
             Import-Module -Name $File.FullName -Force -ErrorAction Stop
             Write-Verbose "        $($File.Name): Success"
