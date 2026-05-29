@@ -301,7 +301,7 @@
         Called when the browser POSTs to /api/event. Looks up the named handler function and calls it
         with the triggering field name and value as positional arguments. The handler is expected to
         return a hashtable of field update patches (options, enabled state, value) keyed by field id.
-        Handler functions live in the workflow module — the framework does not implement any handlers.
+        Handler functions may be framework-provided (event.psm1) or workflow-specific (e.g. template.psm1).
 
         .PARAMETER EventName
         The name of the handler function to call (matches the 'change' value in the form field's events

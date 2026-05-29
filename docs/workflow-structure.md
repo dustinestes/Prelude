@@ -218,31 +218,86 @@ Select fields can load their option list from a JSON file at render time instead
 | Source Type | Description |
 |---|---|
 | `file` | Loads a JSON array directly as the option list |
-| `property` | Loads a JSON object and uses a named property of the selected parent entry as the option list — used for dependent/cascading selects |
+| `property` | Loads a JSON object and aggregates a named property across all top-level entries as the initial option list. Used with `parent` and `Invoke-Prelude_FieldEvent_Change_FilterDependent` to filter the list at runtime based on a parent field selection. |
 
 <br>
 
 #### Field Events (`events`)
 
-Fields can trigger server-side PowerShell handlers when their value changes. The handler name is sent to the server via `POST /api/event`. The server calls the named function from the loaded workflow module and returns a set of field update patches (options to replace, enabled state to toggle, values to set) that are applied to the form in place.
+Fields can trigger server-side PowerShell handlers when their value changes. The handler name is set in `events.change` and sent to the server via `POST /api/event`. The server calls the named function and returns a set of field update patches — options to replace, enabled state to set, values to assign — which are applied to the form immediately.
 
 ```json
 "events": {
-    "change": "AutomateSiteData"
+    "change": "<HandlerFunctionName>"
 }
 ```
 
-The corresponding handler is implemented as a function in the workflow's `modules/` directory. The framework calls it with the triggering field id and selected value as positional arguments and expects a hashtable of field update patches keyed by field id.
+Updates apply to fields on any step, not just the current one. Fields on other steps reflect the correct state when the operator navigates to them.
+
+<br>
+
+**Framework-provided handlers**
+
+For common patterns, Prelude ships built-in handlers in `modules/event.psm1`. Reference these directly in `events.change` — no workflow-module code required.
+
+| Handler | Behavior |
+|---|---|
+| `Invoke-Prelude_FieldEvent_Change_FilterDependent` | Filters one or more dependent select fields based on the selected value. Dependent fields declare a `parent` property pointing to the triggering field. |
+
+**`Invoke-Prelude_FieldEvent_Change_FilterDependent`**
+
+Wire the parent field to the handler and declare the relationship on the dependent field with the `parent` property:
+
+```json
+{
+    "id": "ExampleSelect",
+    "type": "select",
+    "options": ["Option A", "Option B"],
+    "events": {
+        "change": "Invoke-Prelude_FieldEvent_Change_FilterDependent"
+    }
+},
+{
+    "id": "ExampleDependentSelect",
+    "type": "select",
+    "enabled": false,
+    "parent": "ExampleSelect",
+    "source": {
+        "type": "property",
+        "path": "source/example-parent.json",
+        "property": "subproperty"
+    }
+}
+```
+
+When the parent changes, the handler loads `source.path`, looks up the selected value's entry, and returns the `source.property` object as the new option list — enabling the dependent field and resetting it to its placeholder. If no match is found the dependent field is cleared and disabled. Multiple dependent fields can declare the same `parent` and are all updated in a single pass.
+
+<br>
+
+**Custom handlers**
+
+For domain-specific behavior not covered by the built-in handlers, implement a function in the workflow's `modules/` directory and reference it by name in `events.change`. The framework calls it with the triggering field id and selected value as positional arguments and expects a hashtable of field update patches keyed by field id.
+
+Because the handler is plain PowerShell, it can call any external system directly — an API, a database, Active Directory, a configuration management tool — and return the result as options. No pre-loading data to files or coordinating timing with other processes.
 
 ```powershell
-function AutomateSiteData {
+function Get-SoftwarePackagesByDepartment {
     param(
         [Parameter(Position=0)] [string] $FieldName,
         [Parameter(Position=1)] [string] $Value
     )
-    # Return a hashtable of field updates keyed by field id
-    return @{
-        "DependentField" = @{ options = @("A", "B"); enabled = $true }
+    try {
+        # Fetch live data from any external system — API, database, directory, CMDB, etc.
+        $Packages = Invoke-RestMethod -Uri "https://cmdb.internal/api/software?department=$Value"
+        $Options  = @($Packages | Select-Object -ExpandProperty Name)
+        return @{
+            "SoftwarePackage" = @{ options = $Options; enabled = ($Options.Count -gt 0) }
+        }
+    }
+    catch {
+        return @{
+            "SoftwarePackage" = @{ options = @(); enabled = $false }
+        }
     }
 }
 ```

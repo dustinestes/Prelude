@@ -352,10 +352,30 @@
         .catch(function (err) { console.error('Event error:', err); });
     }
 
+    function findFieldDef(fieldName) {
+        for (var i = 0; i < formDef.steps.length; i++) {
+            var fields = Array.isArray(formDef.steps[i].fields) ? formDef.steps[i].fields : (formDef.steps[i].fields ? [formDef.steps[i].fields] : []);
+            for (var j = 0; j < fields.length; j++) {
+                if (fields[j].id === fieldName) return fields[j];
+            }
+        }
+        return null;
+    }
+
     function applyFieldUpdates(updates) {
         Object.keys(updates).forEach(function (fieldName) {
             var update = updates[fieldName];
-            var el     = document.getElementById(fieldName);
+
+            // Always update formDef so off-step fields reflect the correct state when their step renders
+            var def = findFieldDef(fieldName);
+            if (def) {
+                if (update.options !== undefined) def.options = Array.isArray(update.options) ? update.options : (update.options ? [update.options] : []);
+                if (update.hasOwnProperty('enabled')) def.enabled = update.enabled;
+                if (update.value   !== undefined) def.value   = update.value;
+            }
+
+            // Apply to DOM only if the element is currently rendered
+            var el = document.getElementById(fieldName);
             if (!el) return;
 
             if (update.hasOwnProperty('enabled')) {
@@ -368,22 +388,18 @@
             }
 
             if (update.options !== undefined && el.tagName === 'SELECT') {
-                var current = el.value;
-                // Preserve the leading disabled placeholder if present
-                while (el.options.length > 0 && !el.options[0].disabled) {
-                    el.remove(0);
-                }
-                if (el.options.length === 0 || !el.options[0].disabled) {
-                    el.innerHTML = '';
-                }
+                // Preserve the disabled placeholder, replace everything else
+                var placeholder = (el.options.length > 0 && el.options[0].disabled) ? el.options[0].cloneNode(true) : null;
+                el.innerHTML = '';
+                if (placeholder) el.appendChild(placeholder);
                 var opts = Array.isArray(update.options) ? update.options : (update.options ? [update.options] : []);
                 opts.forEach(function (opt) {
                     var option = document.createElement('option');
                     option.value       = opt;
                     option.textContent = opt;
-                    if (opt === current) option.selected = true;
                     el.appendChild(option);
                 });
+                el.value = '';
             }
 
             if (update.value !== undefined) {

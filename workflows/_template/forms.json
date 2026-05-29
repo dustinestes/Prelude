@@ -33,7 +33,10 @@
                         "Option A",
                         "Option B",
                         "Option C"
-                    ]
+                    ],
+                    "events": {
+                        "change": "Invoke-Prelude_FieldEvent_Change_FilterDependent"
+                    }
                 },
 
                 {
@@ -46,6 +49,21 @@
                         "type": "file",
                         "path": "source/example.json"
                     }
+                },
+
+                {
+                    "id": "ExampleDependentSelect",
+                    "type": "select",
+                    "label": "Example Dependent Select",
+                    "width": "3/4",
+                    "placeholder": "Select an option...",
+                    "enabled": false,
+                    "parent": "ExampleSelect",
+                    "source": {
+                        "type": "property",
+                        "path": "source/example-parent.json",
+                        "property": "subproperty"
+                    }
                 }
 
             ]
@@ -55,21 +73,6 @@
             "id": "step-two",
             "title": "Step Two",
             "fields": [
-
-                {
-                    "id": "ExampleDependentSelect",
-                    "type": "select",
-                    "label": "Example Dependent Select",
-                    "width": "3/4",
-                    "placeholder": "Select an option...",
-                    "enabled": false,
-                    "source": {
-                        "type": "property",
-                        "path": "source/example-parent.json",
-                        "property": "subproperty"
-                    }
-                },
-
                 {
                     "id": "ExampleCheckbox",
                     "type": "checkbox",

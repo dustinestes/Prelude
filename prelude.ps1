@@ -15,8 +15,9 @@ param (
     # Metadata — captured before any I/O so the timestamp reflects true script start
     $Meta_Start                 = (Get-Date).ToUniversalTime()
 
-    # Resolve WorkflowPath to an absolute path
+    # Resolve WorkflowPath to an absolute path and expose globally so framework and workflow modules can reference it
     $WorkflowPath               = (Resolve-Path -LiteralPath $WorkflowPath -ErrorAction Stop).Path
+    New-Variable -Name "WorkflowPath" -Value $WorkflowPath -Scope Global -Force
 
     # Load workflow config
     $Config                     = Get-Content -Raw (Join-Path $WorkflowPath "workflow.json") -ErrorAction Stop | ConvertFrom-Json
