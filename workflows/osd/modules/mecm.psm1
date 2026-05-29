@@ -482,7 +482,7 @@
         Returns status indicator objects for the Prelude sidebar.
 
         .DESCRIPTION
-        Called by the renderer when building the form payload. Returns an array of
+        Called by the render module when building the form payload. Returns an array of
         status indicator objects (label, state) reflecting current network and MECM
         Task Sequence environment state.
 
@@ -595,17 +595,17 @@
         Field event handler — populates dependent fields when the Site selection changes.
 
         .DESCRIPTION
-        Called by the renderer when the Site select field fires a change event. Loads the site
+        Called by the render module when the Site select field fires a change event. Loads the site
         source file, finds the selected site entry, and returns update patches for the
         ActiveDirectoryOU and TimeZone fields: replacing their option lists and enabling them
         when a valid site is selected, or clearing and disabling them when no match is found.
 
         .PARAMETER FieldName
-        The id of the field that triggered the event. Passed by the renderer as the first
+        The id of the field that triggered the event. Passed by the render module as the first
         positional argument — always "Site" in this handler.
 
         .PARAMETER Value
-        The selected site name. Passed by the renderer as the second positional argument.
+        The selected site name. Passed by the render module as the second positional argument.
 
         .EXAMPLE
         AutomateSiteData "Site" "Cleveland"
@@ -617,7 +617,7 @@
         Hashtable keyed by field id, each value a hashtable with 'options' and 'enabled' keys.
 
         .LINK
-        renderer.psm1
+        render.psm1
         #>
 
         [CmdletBinding()]

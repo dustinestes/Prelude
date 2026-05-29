@@ -19,7 +19,7 @@ prelude/
 ├── docs/                   # Reference documentation
 │   └── schema/             # JSON Schema files for config validation
 ├── modules/                # Core PowerShell framework modules
-├── ui/                     # Web UI assets served by the renderer
+├── ui/                     # Web UI assets served by the render module
 ├── workflows/              # Workflow packages — one subdirectory per use case
 ├── CONTRIBUTING.md
 ├── LICENSE
@@ -84,12 +84,12 @@ prelude.ps1 -WorkflowPath .\workflows\osd -Log -Verbose
 
 - Resolves paths and loads the workflow's `workflow.json` into `$Config`
 - Imports all `.psm1` modules from the framework `modules/` directory
-- Starts file logging when `-Log` is passed (via `Start-Prelude_Logging` in `logger.psm1`)
+- Starts file logging when `-Log` is passed (via `Start-Prelude_Logging` in `log.psm1`)
 - Imports all `.psm1` modules from the workflow's `modules/` directory
 - Calls each function listed in `workflow.json → hooks.pre` (workflow setup before the form)
-- Launches the renderer and waits for the operator to submit or cancel; the renderer calls each function in `workflow.json → hooks.status` to build the sidebar status indicators
+- Launches the render module and waits for the operator to submit or cancel; the render module calls each function in `workflow.json → hooks.status` to build the sidebar status indicators
 - Calls each function listed in `workflow.json → hooks.post` (workflow processing after submit)
-- Stops file logging when `-Log` is passed (via `Stop-Prelude_Logging` in `logger.psm1`)
+- Stops file logging when `-Log` is passed (via `Stop-Prelude_Logging` in `log.psm1`)
 
 ---
 
@@ -99,15 +99,15 @@ Core PowerShell framework modules. Loaded automatically at startup and shared ac
 
 | Module | Purpose |
 |---|---|
-| `logger.psm1` | Standalone log writer — `Start-Prelude_Logging`, `Stop-Prelude_Logging`, and `Write-Prelude_Log`; writes only explicitly routed content directly to the log file |
-| `renderer.psm1` | HTTP listener, Chromium launcher, and API request handler. Serves the UI and handles `/api/form`, `/api/event`, `/api/validate`, `/api/submit`, and `/api/cancel` |
-| `status-checks.psm1` | Library of cross-platform status indicator functions. Each function returns a single status hashtable and is called by name via `workflow.json → hooks.status`. Domain-specific checks can be defined in any workflow module using the same pattern |
+| `log.psm1` | Standalone log writer — `Start-Prelude_Logging`, `Stop-Prelude_Logging`, and `Write-Prelude_Log`; writes only explicitly routed content directly to the log file |
+| `render.psm1` | HTTP listener, Chromium launcher, and API request handler. Serves the UI and handles `/api/form`, `/api/event`, `/api/validate`, `/api/submit`, and `/api/cancel` |
+| `status.psm1` | Library of cross-platform status indicator functions. Each function returns a single status hashtable and is called by name via `workflow.json → hooks.status`. Domain-specific checks can be defined in any workflow module using the same pattern |
 
 ---
 
 ### `ui/`
 
-Web assets served by the renderer to the Chromium window. Shared across all workflows — not workflow-specific.
+Web assets served by the render module to the Chromium window. Shared across all workflows — not workflow-specific.
 
 | File | Purpose |
 |---|---|
@@ -151,7 +151,7 @@ Bundled binaries required for deployment. Not workflow-specific — shared acros
 |---|---|
 | `ServiceUI_x64.exe` | MDT ServiceUI — launches Prelude in the interactive session from the SYSTEM context (required for WinPE and Task Sequence GUI) |
 | `ServiceUI_x86.exe` | 32-bit variant of ServiceUI |
-| `Get-ChromiumPortable.ps1` | Downloads a portable Chromium build into `bin/chromium/` for use by the renderer |
+| `Get-ChromiumPortable.ps1` | Downloads a portable Chromium build into `bin/chromium/` for use by the render module |
 
 ---
 

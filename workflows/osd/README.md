@@ -214,7 +214,7 @@ To add domain-specific validation to a field (for example, checking that a compu
    }
    ```
 
-The renderer calls the function server-side when the field loses focus and again on submit. Submission is blocked if the function returns `$false`.
+The render module calls the function server-side when the field loses focus and again on submit. Submission is blocked if the function returns `$false`.
 
 <br>
 
