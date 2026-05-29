@@ -400,72 +400,72 @@
 
         process {
             # Confirm Task Sequence
-            Write-Host "    - Confirm Task Sequence Environment"
+            Write-Verbose "      - Confirm Task Sequence Environment"
             $Global:MECM_TaskSequenceRunning = $false
 
             try {
                 $Global:MECM_TaskSequenceRunning = Confirm-MECM_InTaskSequence -ErrorAction Stop
-                Write-Host "        Status: $(if ($Global:MECM_TaskSequenceRunning) { 'Running' } else { 'Not Running' })"
+                Write-Verbose "          Status: $(if ($Global:MECM_TaskSequenceRunning) { 'Running' } else { 'Not Running' })"
             }
             catch {
-                Write-Host "        Error: $($PSItem.Exception.Message)"
+                Write-Error "          Error: $($PSItem.Exception.Message)"
                 Exit 1301
             }
 
             # Create TSEnvironment COM Object
-            Write-Host "    - Create TSEnvironment COM Object"
+            Write-Verbose "      - Create TSEnvironment COM Object"
 
             if ($Global:MECM_TaskSequenceRunning) {
                 try {
                     $Global:MECM_TSEnvironmentObject = New-MECM_TSEnvironmentObject -ErrorAction Stop
-                    Write-Host "        Status: Success"
+                    Write-Verbose "          Status: Success"
                 }
                 catch {
-                    Write-Host "        Error: $($PSItem.Exception.Message)"
+                    Write-Error "          Error: $($PSItem.Exception.Message)"
                     Exit 1302
                 }
             }
             else {
-                Write-Host "        Status: Skipped — Task Sequence not running"
+                Write-Verbose "          Status: Skipped — Task Sequence not running"
             }
 
             # Close TSProgressUI
-            Write-Host "    - Close TSProgressUI Window"
+            Write-Verbose "      - Close TSProgressUI Window"
 
             if ($Global:MECM_TaskSequenceRunning) {
                 try {
                     Stop-MECM_TSProgressUI -ErrorAction Stop
-                    Write-Host "        Status: Success"
+                    Write-Verbose "          Status: Success"
                 }
                 catch {
-                    Write-Host "        Error: $($PSItem.Exception.Message)"
+                    Write-Error "          Error: $($PSItem.Exception.Message)"
                     Exit 1303
                 }
             }
             else {
-                Write-Host "        Status: Skipped — Task Sequence not running"
+                Write-Verbose "          Status: Skipped — Task Sequence not running"
             }
 
             # Set Custom Variables
-            Write-Host "    - Set Custom Variables"
+            Write-Verbose "      - Set Custom Variables"
 
             if ($Global:MECM_TaskSequenceRunning -or $Config.debugging.enabled) {
                 try {
                     foreach ($Item in $Config.mecm.customvariables.psobject.Properties) {
-                        Write-Host "        Variable: $($Item.Name)"
-                        Write-Host "            Function: $($Item.Value)"
+                        Write-Verbose "          Variable: $($Item.Name)"
+                        Write-Verbose "              Function: $($Item.Value)"
                         $Result = & $Item.Value -VariableName $Item.Name
-                        Write-Host "            Value:  $($Result[0])"
-                        Write-Host "            Status: $($Result[1])"
+                        Write-Verbose "              Value:  $($Result[0])"
+                        Write-Verbose "              Status: $($Result[1])"
                     }
                 }
                 catch {
-                    Write-Host "        Error: $($PSItem.Exception.Message)"
+                    Write-Error "          Error: $($PSItem.Exception.Message)"
                     Exit 1309
                 }
             }
             else {
-                Write-Host "        Status: Skipped — Task Sequence not running"
+                Write-Verbose "          Status: Skipped — Task Sequence not running"
             }
         }
 
@@ -499,22 +499,38 @@
         [CmdletBinding()]
         Param()
 
-        $NetworkAvailable = [bool](Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' })
+        begin {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+        }
 
-        return @(
-            @{
-                label = if ($NetworkAvailable)                    { "NETWORK OK"       } else { "NETWORK ERROR"       }
-                state = if ($NetworkAvailable)                    { "status-ok"        } else { "status-warn"         }
-            },
-            @{
-                label = if ($Global:MECM_TaskSequenceRunning)    { "MECM READY"       } else { "MECM NOT RUNNING"    }
-                state = if ($Global:MECM_TaskSequenceRunning)    { "status-ok"        } else { "status-warn"         }
-            },
-            @{
-                label = "AWAITING INPUT"
-                state = "status-warn"
-            }
-        )
+        process {
+            $NetworkAvailable = [bool](Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' })
+
+            $Return = @(
+                @{
+                    label = if ($NetworkAvailable)                    { "NETWORK OK"       } else { "NETWORK ERROR"       }
+                    state = if ($NetworkAvailable)                    { "status-ok"        } else { "status-warn"         }
+                },
+                @{
+                    label = if ($Global:MECM_TaskSequenceRunning)    { "MECM READY"       } else { "MECM NOT RUNNING"    }
+                    state = if ($Global:MECM_TaskSequenceRunning)    { "status-ok"        } else { "status-warn"         }
+                },
+                @{
+                    label = "AWAITING INPUT"
+                    state = "status-warn"
+                }
+            )
+        }
+
+        end {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+
+            Return ,$Return
+        }
     }
 
     function Invoke-Prelude_PostSubmit {
@@ -548,12 +564,12 @@
         }
 
         process {
-            Write-Host "    - Set Task Sequence Variables"
+            Write-Verbose "      - Set Task Sequence Variables"
             try {
                 Invoke-MECM_SetTaskSequenceVariables -ErrorAction Stop
             }
             catch {
-                Write-Host "        Error: $($PSItem.Exception.Message)"
+                Write-Error "          Error: $($PSItem.Exception.Message)"
                 Exit 1307
             }
         }
@@ -610,6 +626,12 @@
             [Parameter(Position=1)] [string] $Value
         )
 
+        begin {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+        }
+
         process {
             $Return = @{}
 
@@ -654,6 +676,10 @@
         }
 
         end {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+
             Return $Return
         }
     }
@@ -710,7 +736,7 @@
         process {
             try {
                 if (-not ($MECM_TaskSequenceRunning -eq $true) -and -not ($Config.debugging.enabled -eq $true)) {
-                    Write-Host "        Status: Skipped — Task Sequence not running"
+                    Write-Verbose "          Status: Skipped — Task Sequence not running"
                     return
                 }
 
@@ -720,23 +746,23 @@
                     foreach ($FieldDef in $Step.fields) {
                         $FieldName = $FieldDef.id
 
-                        Write-Host "        $FieldName"
+                        Write-Verbose "          $FieldName"
 
                         # Skip fields with MECM disabled or no variable name
                         if ($FieldDef.mecm.enabled -ne $true) {
-                            Write-Host "            Status: Skipped — mecm.enabled is false"
+                            Write-Verbose "              Status: Skipped — mecm.enabled is false"
                             continue
                         }
                         if ($FieldDef.mecm.variable -in "",$null) {
-                            Write-Host "            Status: Skipped — no mecm.variable defined"
+                            Write-Verbose "              Status: Skipped — no mecm.variable defined"
                             continue
                         }
 
                         $TSVariable = $FieldDef.mecm.variable
                         $RawValue   = $Prelude_SubmittedValues[$FieldName]
 
-                        Write-Host "            TS Variable: $TSVariable"
-                        Write-Host "            Raw Value:   $RawValue"
+                        Write-Verbose "              TS Variable: $TSVariable"
+                        Write-Verbose "              Raw Value:   $RawValue"
 
                         # Resolve valueProperty for fields like AssignedUser (need SMSID not display name)
                         $ResolvedValue = $RawValue
@@ -746,11 +772,11 @@
                                 $SourceContent = Get-Content -Path $SourcePath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
                                 if ($SourceContent.$RawValue) {
                                     $ResolvedValue = $SourceContent.$RawValue.$($FieldDef.mecm.valueProperty)
-                                    Write-Host "            Resolved Value: $ResolvedValue"
+                                    Write-Verbose "              Resolved Value: $ResolvedValue"
                                 }
                             }
                             catch {
-                                Write-Host "            Warning: Could not resolve valueProperty — using raw value"
+                                Write-Warning "              Warning: Could not resolve valueProperty — using raw value"
                             }
                         }
 
@@ -760,17 +786,17 @@
 
                         if ($ShouldWrite) {
                             Set-MECM_TSEnvironmentVariable -Name $TSVariable -Value "$ResolvedValue" -ErrorAction Stop
-                            Write-Host "            Status: Set"
+                            Write-Verbose "              Status: Set"
                         }
                         else {
-                            Write-Host "            Status: Skipped — TS interaction disabled in debug mode"
+                            Write-Verbose "              Status: Skipped — TS interaction disabled in debug mode"
                         }
                     }
                 }
             }
             catch {
-                Write-Host "        Error: Failed during Set Task Sequence Variables"
-                Write-Host "            $($PSItem.Exception.Message)"
+                Write-Error "          Error: Failed during Set Task Sequence Variables"
+                Write-Error "          $($PSItem.Exception.Message)"
                 Exit 1307
             }
         }

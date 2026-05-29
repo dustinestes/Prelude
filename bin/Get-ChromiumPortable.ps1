@@ -51,12 +51,12 @@ $BinaryPath = Join-Path $OutputDir $BinaryName
 
 # Skip if already present and not forcing
 if ((Test-Path $BinaryPath) -and -not $Force) {
-    Write-Host "Chromium already present at: $BinaryPath"
-    Write-Host "Use -Force to re-download."
+    Write-Verbose "Chromium already present at: $BinaryPath"
+    Write-Verbose "Use -Force to re-download."
     Exit 0
 }
 
-Write-Host "Fetching Chrome for Testing versions..."
+Write-Verbose "Fetching Chrome for Testing versions..."
 
 $VersionsUrl = "https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json"
 $VersionData = Invoke-RestMethod -Uri $VersionsUrl -ErrorAction Stop
@@ -75,26 +75,25 @@ if (-not $Download) {
     Exit 1
 }
 
-Write-Host "Channel:  $Channel"
-Write-Host "Version:  $Version"
-Write-Host "Platform: $Platform"
-Write-Host "URL:      $($Download.url)"
-Write-Host ""
+Write-Verbose "Channel:  $Channel"
+Write-Verbose "Version:  $Version"
+Write-Verbose "Platform: $Platform"
+Write-Verbose "URL:      $($Download.url)"
 
 # Download zip
 $TempDir = [IO.Path]::GetTempPath()
 $ZipPath     = Join-Path $TempDir "prelude-chromium-$Version.zip"
 $ExtractTemp = Join-Path $TempDir "prelude-chromium-extract"
 
-Write-Host "Downloading... " -NoNewline
+Write-Verbose "Downloading..."
 Invoke-WebRequest -Uri $Download.url -OutFile $ZipPath -ErrorAction Stop
-Write-Host "Done"
+Write-Verbose "Download complete"
 
 # Extract
-Write-Host "Extracting... " -NoNewline
+Write-Verbose "Extracting..."
 if (Test-Path $ExtractTemp) { Remove-Item $ExtractTemp -Recurse -Force }
 Expand-Archive -Path $ZipPath -DestinationPath $ExtractTemp -Force
-Write-Host "Done"
+Write-Verbose "Extraction complete"
 
 # Move contents of chrome-{platform}/ into bin/chromium/
 $SourceDir = Join-Path $ExtractTemp $ZipFolder
@@ -113,11 +112,10 @@ Remove-Item $ExtractTemp -Recurse -Force -ErrorAction SilentlyContinue
 
 # Verify
 if (Test-Path $BinaryPath) {
-    Write-Host ""
-    Write-Host "Chromium installed: $BinaryPath"
+    Write-Verbose "Chromium installed: $BinaryPath"
     if ($IsLinux -or $IsMacOS) {
         chmod +x $BinaryPath
-        Write-Host "Permissions set: +x"
+        Write-Verbose "Permissions set: +x"
     }
 }
 else {
