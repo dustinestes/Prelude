@@ -83,8 +83,11 @@
         }
 
         end {
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
             Write-Verbose ""
+            Write-Verbose "    Return: $($Return)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
         }
     }
 
@@ -171,8 +174,11 @@
         }
 
         end {
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
             Write-Verbose ""
+            Write-Verbose "    Return: $($Return)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
         }
     }
 
@@ -253,8 +259,11 @@
         }
 
         end {
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
             Write-Verbose ""
+            Write-Verbose "    Return: $($Return)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
         }
     }
 
