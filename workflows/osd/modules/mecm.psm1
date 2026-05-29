@@ -529,7 +529,7 @@
             Write-Verbose "  End: $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
-            Return ,$Return
+            Return $Return
         }
     }
 

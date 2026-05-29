@@ -99,6 +99,7 @@ Core PowerShell framework modules. Loaded automatically at startup and shared ac
 
 | Module | Purpose |
 |---|---|
+| `export.psm1` | Library of pre-built post-submit export functions. Each function reads `$Prelude_SubmittedValues` and writes to a target format or destination — JSON file, CSV file, or environment variables. Called from workflow post-submit hooks |
 | `log.psm1` | Standalone log writer — `Start-Prelude_Logging`, `Stop-Prelude_Logging`, and `Write-Prelude_Log`; writes only explicitly routed content directly to the log file |
 | `render.psm1` | HTTP listener, Chromium launcher, and API request handler. Serves the UI and handles `/api/form`, `/api/event`, `/api/validate`, `/api/submit`, and `/api/cancel` |
 | `status.psm1` | Library of cross-platform status indicator functions. Each function returns a single status hashtable and is called by name via `workflow.json → hooks.status`. Domain-specific checks can be defined in any workflow module using the same pattern |
