@@ -62,7 +62,7 @@
                     "label": "Example Dependent Select",
                     "width": "3/4",
                     "placeholder": "Select an option...",
-                    "enabled": true,
+                    "enabled": false,
                     "source": {
                         "type": "property",
                         "path": "source/example-parent.json",
