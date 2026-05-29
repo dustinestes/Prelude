@@ -102,8 +102,8 @@ function Invoke-Prelude_PostSubmit {
 ```powershell
 function Invoke-Prelude_PostSubmit {
     param()
-    Export-Prelude_Json -Path "$($Config.logging.path)\submitted-values.json" -Force
-    Export-Prelude_Csv  -Path "$($Config.logging.path)\submitted-values.csv" -Append
+    Export-Prelude_Json -Path (Join-Path $Config.logging.path "submitted-values.json") -Force
+    Export-Prelude_Csv  -Path (Join-Path $Config.logging.path "submitted-values.csv") -Append
 }
 ```
 

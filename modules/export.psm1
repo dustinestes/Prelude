@@ -71,7 +71,7 @@
                 return
             }
 
-            $Parent = Split-Path -Path $Path -Parent
+            $Parent = [System.IO.Path]::GetDirectoryName($Path)
             if ($Parent -and -not (Test-Path $Parent)) {
                 if ($PSCmdlet.ShouldProcess($Parent, "Create directory")) {
                     New-Item -ItemType Directory -Path $Parent -Force | Out-Null
@@ -171,7 +171,7 @@
                 return
             }
 
-            $Parent = Split-Path -Path $Path -Parent
+            $Parent = [System.IO.Path]::GetDirectoryName($Path)
             if ($Parent -and -not (Test-Path $Parent)) {
                 if ($PSCmdlet.ShouldProcess($Parent, "Create directory")) {
                     New-Item -ItemType Directory -Path $Parent -Force | Out-Null
