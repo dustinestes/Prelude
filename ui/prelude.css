@@ -78,43 +78,15 @@ html, body {
   background: var(--bg-app);
 }
 
-/* Topbar */
-.topbar {
-  height: 32px;
-  background: var(--bg-app);
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-shrink: 0;
-}
-.topbar-menu { position: relative; height: 100%; }
-.topbar-btn {
-  height: 100%;
-  width: 46px;
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  font-size: 16px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Courier New', monospace;
-  transition: background 0.1s, color 0.1s;
-}
-.topbar-btn:hover        { background: var(--border); color: var(--text-primary); }
-.topbar-btn.open         { background: var(--border); color: var(--text-primary); }
-
 .menu-dropdown {
   display: none;
   position: absolute;
-  top: 100%;
+  bottom: 100%;
+  left: 0;
   right: 0;
-  min-width: 160px;
   background: var(--bg-sidebar);
   border: 1px solid var(--border);
-  border-top: none;
+  border-bottom: none;
   z-index: 100;
 }
 .menu-dropdown.open { display: block; }
@@ -173,6 +145,21 @@ html, body {
 .status-ok      { background: var(--status-ok); }
 .status-warn    { background: var(--status-warn); }
 .status-idle    { background: var(--status-idle); }
+
+.sidebar-footer { position: relative; margin: 0 -18px -22px; border-top: 1px solid var(--border); display: flex; flex-direction: row; }
+.sidebar-footer-btn {
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 10px 14px;
+  font-family: 'Courier New', monospace;
+  transition: background 0.1s, color 0.1s;
+}
+.sidebar-footer-btn:hover { background: var(--bg-step-active); color: var(--text-primary); }
+.sidebar-footer-btn.open  { background: var(--bg-step-active); color: var(--text-primary); }
 
 /* Main */
 .main        { flex: 1; display: flex; flex-direction: column; padding: 28px 32px; overflow-y: auto; }
