@@ -6,6 +6,7 @@
     var validationErrors = {};  // fieldId -> [error strings]
     var currentStepIndex = 0;
     var stepValidity     = {};  // stepId -> true|false (undefined = not yet validated)
+    var storedValues     = {};  // fieldId -> value, persists across step renders
 
     // -------------------------------------------------------------------------
     // Bootstrap
@@ -174,6 +175,7 @@
         }
 
         stepValidity[step.id] = true;
+        storeCurrentValues();
 
         // Find next enabled step
         var next = currentStepIndex + 1;
@@ -191,6 +193,8 @@
     };
 
     window.prevStep = function () {
+        storeCurrentValues();
+
         var prev = currentStepIndex - 1;
         while (prev >= 0 && !formDef.steps[prev].enabled) {
             prev--;
@@ -209,6 +213,7 @@
         if (index < 0 || index >= formDef.steps.length) return;
         if (!formDef.steps[index].enabled) return;
 
+        storeCurrentValues();
         currentStepIndex = index;
         validationErrors = {};
         renderSteps();
@@ -280,6 +285,8 @@
                     el.appendChild(option);
                 });
 
+                if (storedValues[name] !== undefined) el.value = storedValues[name];
+
                 if (def.events && def.events.change) {
                     el.addEventListener('change', function () {
                         handleFieldEvent(def.events.change, name, el.value);
@@ -301,7 +308,7 @@
                 el.type    = 'checkbox';
                 el.id      = name;
                 el.name    = name;
-                el.checked = def.default === true;
+                el.checked = storedValues[name] !== undefined ? storedValues[name] === 'true' : def.default === true;
                 if (def.enabled === false) el.disabled = true;
 
                 wrapper.appendChild(el);
@@ -317,6 +324,7 @@
                 if (def.placeholder)                             el.placeholder = def.placeholder;
                 if (def.validation && def.validation.maxlength) el.maxLength   = def.validation.maxlength;
                 if (def.enabled === false)                       el.disabled    = true;
+                if (storedValues[name] !== undefined)            el.value       = storedValues[name];
 
                 if (def.validation) {
                     el.addEventListener('blur', function () {
@@ -469,11 +477,21 @@
     // Submit / Cancel
     // -------------------------------------------------------------------------
 
-    function collectValues() {
-        var data   = {};
+    function storeCurrentValues() {
         var inputs = document.querySelectorAll('input[name], select[name]');
         for (var i = 0; i < inputs.length; i++) {
-            var el     = inputs[i];
+            var el = inputs[i];
+            storedValues[el.name] = el.type === 'checkbox' ? (el.checked ? 'true' : 'false') : el.value;
+        }
+    }
+
+    function collectValues() {
+        // Merge stored values from previously visited steps with the current DOM
+        var data = {};
+        Object.keys(storedValues).forEach(function (k) { data[k] = storedValues[k]; });
+        var inputs = document.querySelectorAll('input[name], select[name]');
+        for (var i = 0; i < inputs.length; i++) {
+            var el = inputs[i];
             data[el.name] = el.type === 'checkbox' ? (el.checked ? 'true' : 'false') : el.value;
         }
         return data;
@@ -483,8 +501,10 @@
         var values    = collectValues();
         var hasErrors = false;
 
-        // Run sync validation across all fields in all steps
+        // Validate the current (final) step — previous steps are trusted via stepValidity
+        // since the user could not have advanced past them without passing validation
         formDef.steps.forEach(function (step) {
+            if (stepValidity[step.id] === true) return;
             var fields = Array.isArray(step.fields) ? step.fields : (step.fields ? [step.fields] : []);
             fields.forEach(function (def) {
                 if (!def.validation) return;
@@ -496,9 +516,10 @@
 
         if (hasErrors) return;
 
-        // Collect fields requiring server-side function validation
+        // Collect fields requiring server-side function validation — current step only
         var fieldsToValidate = [];
         formDef.steps.forEach(function (step) {
+            if (stepValidity[step.id] === true) return;
             var fields = Array.isArray(step.fields) ? step.fields : (step.fields ? [step.fields] : []);
             fields.forEach(function (def) {
                 if (def.validation && def.validation.functions && def.validation.functions.length > 0) {
