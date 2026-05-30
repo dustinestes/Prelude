@@ -10,7 +10,7 @@ All work must follow this flow without exception:
 
 1. **Issue first** — every change must have a GitHub issue. If one does not exist, create it before starting.
 2. **Branch per issue** — all commits go to a branch named for the issue. Never commit directly to `main`.
-3. **PR to close** — open a pull request to merge the branch into `main`. The PR is how issues get closed.
+3. **PR to close** — open a pull request to merge the branch into `main`. Claude opens the PR; the human reviews and merges it. CI passing is a necessary condition, not a sufficient one — it cannot catch behavioral regressions in untested paths, UI changes, documentation accuracy, or architectural decisions.
 4. **Cleanup** — after the PR merges, switch to `main`, pull, and delete the local branch:
    ```bash
    git checkout main && git pull && git branch -d <branch-name>
