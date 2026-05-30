@@ -1,0 +1,33 @@
+name: JSON Schema Validation
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - 'workflows/**/*.json'
+      - 'docs/schema/*.json'
+      - '.github/workflows/json-schema.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'workflows/**/*.json'
+      - 'docs/schema/*.json'
+      - '.github/workflows/json-schema.yml'
+
+jobs:
+  validate:
+    name: Validate JSON
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install check-jsonschema
+        run: pip install check-jsonschema
+
+      - name: Validate forms.json files
+        run: find workflows -name forms.json | xargs check-jsonschema --schemafile docs/schema/form.schema.json
+
+      - name: Validate workflow.json files
+        run: find workflows -name workflow.json | xargs check-jsonschema --schemafile docs/schema/workflow.schema.json
