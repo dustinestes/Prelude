@@ -32,7 +32,7 @@ OS Deployment workflow for Prelude. Presents a configuration form to the operato
 | Windows | WinPE or full OS — required for Windows Forms GUI and Task Sequence context |
 | PowerShell 7+ | Cross-platform runtime required by the Prelude framework |
 | MECM | Task Sequence environment with TSEnvironment COM object |
-| ServiceUI | Included in `bin/` — required for GUI presentation in WinPE / SYSTEM context |
+| ServiceUI | Required for GUI presentation in WinPE / SYSTEM context — must be extracted from MDT and placed in `bin/`. Not included. |
 
 <br>
 

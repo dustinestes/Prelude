@@ -35,7 +35,7 @@ prelude/
 
 ### `prelude.ps1`
 
-The entry point. Call it from your Task Sequence step or directly from a PowerShell session.
+The entry point. Call it from any PowerShell execution context.
 
 ```powershell
 prelude.ps1 [-WorkflowPath <string>] [-Log] [-Verbose]
@@ -126,8 +126,7 @@ One subdirectory per workflow. Each workflow is a self-contained package with it
 | Workflow | Purpose |
 |---|---|
 | `_template/` | Starter template — copy to create a new workflow |
-| `osd/` | OS Deployment — collect device configuration at the start of imaging |
-| `usmt/` | User State Migration — capture context before migration operations |
+| `osd/` | Example workflow |
 
 → See [`workflow-structure.md`](workflow-structure.md) for the full layout of a workflow directory.
 
@@ -150,8 +149,6 @@ Bundled binaries required for deployment. Not workflow-specific — shared acros
 
 | File | Purpose |
 |---|---|
-| `ServiceUI_x64.exe` | MDT ServiceUI — launches Prelude in the interactive session from the SYSTEM context (required for WinPE and Task Sequence GUI) |
-| `ServiceUI_x86.exe` | 32-bit variant of ServiceUI |
 | `Get-ChromiumPortable.ps1` | Downloads a portable Chromium build into `bin/chromium/` for use by the render module |
 
 ---
