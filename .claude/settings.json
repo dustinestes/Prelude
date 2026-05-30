@@ -25,7 +25,12 @@
             "Bash(gh pr list:*)",
             "Bash(gh pr view:*)",
             "Bash(gh pr status:*)",
-            "Bash(gh pr create:*)"
+            "Bash(gh pr create:*)",
+            "Bash(gh repo view:*)",
+            "Bash(git pull:*)",
+            "Bash(git add:*)",
+            "WebFetch",
+            "Bash(gh api:*)"
         ]
     }
 }
