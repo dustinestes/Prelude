@@ -1,0 +1,3 @@
+{
+    "powershell.scriptAnalysis.settingsPath": ".prelude/tools/psscriptanalyzer.psd1"
+}
