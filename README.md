@@ -14,8 +14,8 @@
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Attribution-111111?style=flat-square&labelColor=555555)
 ![Version](https://img.shields.io/badge/version-v1.0.0-111111?style=flat-square&labelColor=555555)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20PowerShell-111111?style=flat-square&labelColor=555555)
-![MECM Required](https://img.shields.io/badge/MECM-required-111111?style=flat-square&labelColor=555555)
-[![PSScriptAnalyzer](https://github.com/dustinestes/Prelude/actions/workflows/psscriptanalyzer.yml/badge.svg)](https://github.com/dustinestes/Prelude/actions/workflows/psscriptanalyzer.yml)
+![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/dustinestes/Prelude/psscriptanalyzer.yml?style=flat-square&label=PSScriptAnalyzer&labelColor=555555)
+
 
 <br/>
 
