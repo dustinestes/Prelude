@@ -29,9 +29,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Pester
+      - name: Install dev dependencies
         shell: pwsh
-        run: Install-Module Pester -Force -Scope CurrentUser -MinimumVersion 5.0.0
+        run: "& .prelude/tools/install.ps1"
 
       - name: Run Pester
         shell: pwsh

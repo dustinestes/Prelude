@@ -42,17 +42,13 @@ To test locally, set `debugging.enabled` to `true` in the workflow's `workflow.j
 
 Three tools are required to run the full local validation suite before pushing.
 
-**PSScriptAnalyzer** — static analysis. Install once; the VS Code PowerShell extension picks up `.prelude/tools/psscriptanalyzer.psd1` automatically via `.vscode/settings.json`:
+**PowerShell modules** — install all at once from the repo root:
 
 ```powershell
-Install-Module PSScriptAnalyzer -Scope CurrentUser
+& .prelude/tools/install.ps1
 ```
 
-**Pester** — test runner. Install once:
-
-```powershell
-Install-Module Pester -Scope CurrentUser -MinimumVersion 5.0.0
-```
+This reads `.prelude/tools/requirements.psd1` and installs PSScriptAnalyzer and Pester into the current user scope. The VS Code PowerShell extension picks up `.prelude/tools/psscriptanalyzer.psd1` automatically via `.vscode/settings.json`.
 
 **uv** — JSON schema validation. Install once via the [uv installer](https://docs.astral.sh/uv/getting-started/installation/). Once installed, `uvx` runs `check-jsonschema` on demand with no further setup.
 
