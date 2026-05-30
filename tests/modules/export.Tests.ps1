@@ -225,8 +225,9 @@ Describe "Export-Prelude_EnvVar" {
 
     Context "Windows elevation requirement" {
 
-        It "writes an error when Machine scope is used without elevation on Windows" -Skip:(!$IsWindows) {
-            Mock -CommandName 'IsInRole' -MockWith { return $false } -ModuleName export
+        # IsInRole is a .NET method and cannot be mocked via Pester. This test runs only on
+        # Windows when the current process is NOT elevated — CI runners are elevated and skip it.
+        It "writes an error when Machine scope is used without elevation on Windows" -Skip:(!$IsWindows -or ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
             { Export-Prelude_EnvVar -Values @{ TestKey = "Val" } -Scope Machine -ErrorAction Stop } | Should -Throw
         }
     }
