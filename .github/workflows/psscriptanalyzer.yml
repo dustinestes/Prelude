@@ -25,9 +25,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install PSScriptAnalyzer
+      - name: Install dev dependencies
         shell: pwsh
-        run: Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+        run: "& .prelude/tools/install.ps1"
 
       - name: Run PSScriptAnalyzer
         shell: pwsh
