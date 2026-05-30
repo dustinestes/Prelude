@@ -16,6 +16,7 @@ Layout and purpose of every file and folder within a workflow directory.
 workflows/<name>/
 ├── workflow.json             # Workflow metadata, renderer settings, logging paths, domain extensions
 ├── forms.json              # Form definition — fields, layout, validation, extension properties
+├── bin/                    # Optional — domain-specific binaries required by this workflow
 ├── modules/                # Optional, name must match if used — workflow-specific PowerShell modules
 │   └── <name>.psm1         # Lifecycle hooks, status indicators, domain helpers
 ├── source/                 # Optional, name must match if used — JSON data files for dropdown field population
@@ -113,7 +114,7 @@ function Invoke-Prelude_PostSubmit {
 
 ### `forms.json`
 
-The form definition. Controls everything the operator sees: steps, field layout, types, labels, validation rules, data sources, field events, and how each value maps to a Task Sequence variable.
+The form definition. Controls everything the operator sees: steps, field layout, types, labels, validation rules, data sources, and field events. Submitted field values are passed to post-submit hooks for export using the built-in export functions or custom logic.
 
 → Full property reference: [`schema/form.schema.json`](schema/form.schema.json)
 
@@ -309,6 +310,14 @@ function Get-SoftwarePackagesByDepartment {
 Any additional properties on a field definition beyond those listed above are allowed and preserved in `$Config_Form` (the globally-accessible loaded form). Workflow modules can read them to implement domain-specific post-submit behavior — binding fields to external systems, driving variable writes, or anything else the workflow requires.
 
 → See the workflow's `README.md` for the extension properties it supports.
+
+---
+
+### `bin/`
+
+Optional folder for domain-specific binaries required by the workflow — executables, tools, or other files that are not part of the Prelude framework and are specific to the workflow's execution context. Place any required third-party binaries here rather than in the root `bin/` folder.
+
+> The root `bin/` is reserved for framework-level binaries shared across all workflows. Workflow-specific binaries belong here.
 
 ---
 
