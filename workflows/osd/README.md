@@ -12,12 +12,27 @@ OS Deployment workflow for Prelude. Presents a configuration form to the operato
 
 ## Contents
 
+- [Requirements](#requirements)
 - [What It Collects](#what-it-collects)
 - [Form Fields](#form-fields)
 - [MECM Task Sequence Variables](#mecm-task-sequence-variables)
 - [Custom Variables](#custom-variables)
 - [Configuration](#configuration)
+- [PowerShell 7 in MECM / WinPE](#powershell-7-in-mecm--winpe)
 - [Using Variables Downstream](#using-variables-downstream)
+
+<br>
+
+---
+
+## Requirements
+
+| Requirement | Notes |
+|---|---|
+| Windows | WinPE or full OS — required for Windows Forms GUI and Task Sequence context |
+| PowerShell 7+ | Cross-platform runtime required by the Prelude framework |
+| MECM | Task Sequence environment with TSEnvironment COM object |
+| ServiceUI | Included in `bin/` — required for GUI presentation in WinPE / SYSTEM context |
 
 <br>
 
@@ -215,6 +230,34 @@ To add domain-specific validation to a field (for example, checking that a compu
    ```
 
 The render module calls the function server-side when the field loses focus and again on submit. Submission is blocked if the function returns `$false`.
+
+<br>
+
+---
+
+## PowerShell 7 in MECM / WinPE
+
+WinPE does not include PowerShell 7 by default. Two common approaches to satisfy the requirement in a task sequence context:
+
+### Option 1 — Download Package Content Step
+
+Add a **Download Package Content** step before the Prelude step in the task sequence to stage PowerShell 7 to a local path, then invoke Prelude using that path.
+
+1. Download the PowerShell 7 ZIP package (e.g., `PowerShell-7.x.x-win-x64.zip`) from the [official PowerShell GitHub Releases page](https://github.com/powershell/powershell/releases) and add it to an MECM package
+2. Add a **Download Package Content** step before the Prelude step and note the download path variable it sets
+3. Use `pwsh.exe` from the downloaded path when invoking `prelude.ps1`
+
+> Reference: [Microsoft Docs — Download Package Content step](https://learn.microsoft.com/en-us/mem/configmgr/osd/understand/task-sequence-steps#BKMK_DownloadPackageContent)
+
+### Option 2 — Inject PowerShell 7 into the WinPE Image
+
+Add PowerShell 7 directly to the WinPE boot image so it is available without a staging step at runtime.
+
+1. Download the PowerShell 7 ZIP package from the [official PowerShell GitHub Releases page](https://github.com/powershell/powershell/releases)
+2. Mount the WinPE `.wim` file and extract the ZIP contents into the mounted image
+3. Update the image in MECM and redistribute to distribution points
+
+> Reference: [Microsoft Docs — Customize boot images](https://learn.microsoft.com/en-us/mem/configmgr/osd/get-started/customize-boot-images)
 
 <br>
 

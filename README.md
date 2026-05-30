@@ -26,7 +26,7 @@
 
 ---
 
-Prelude is a modular PowerShell automation configuration framework for MECM task sequences. It presents a configurable Windows Forms interface during OS deployment or migration, captures operator input, and writes the results directly into Task Sequence environment variables — giving downstream steps exactly the values they need.
+Prelude is a modular PowerShell automation configuration framework. It presents a configurable browser-based form interface, captures operator input, and passes the results to workflow hooks — giving downstream automation exactly the values it needs.
 
 ---
 
@@ -34,9 +34,9 @@ Prelude is a modular PowerShell automation configuration framework for MECM task
 
 ## What It Does
 
-- **Present** a configurable GUI during any MECM Task Sequence — no imaging downtime or manual variable setting
+- **Present** a configurable browser-based form during any automation workflow — no hardcoded values or manual variable setting
 - **Capture** operator input across field types: text, dropdowns, checkboxes, and sourced lists
-- **Write** selected values directly to Task Sequence environment variables for use by downstream steps
+- **Pass** submitted values to workflow hooks for processing and export to any target system
 - **Validate** inputs before submission to enforce consistency and catch errors early
 - **Log** all activity to a structured transcript for auditing and troubleshooting
 
@@ -46,18 +46,11 @@ Prelude is a modular PowerShell automation configuration framework for MECM task
 
 ## Who It's For
 
-Prelude is for MECM administrators and system engineers who need to collect structured configuration input during task sequences without hardcoding values or relying on pre-staged variables.
+Prelude is for automation engineers and system administrators who need to collect structured operator input as part of a PowerShell workflow — without building a custom interface from scratch.
 
-- Engineers running OS deployment task sequences that vary by site, role, or user
-- Administrators managing USMT migrations that need operator-supplied context
-- Teams standardizing the imaging process across multiple sites or build types
-
-### Use Cases
-
-- Collecting computer name, site, OS version, and assigned user at the start of an OSD task sequence
-- Capturing migration context for USMT before user state operations begin
-- Building reusable form layouts that can be swapped across task sequence packages
-- Logging operator choices for audit trails tied to device deployments
+- Engineers building workflows that vary based on operator-supplied configuration
+- Administrators who need auditable, consistent input collection as part of automated processes
+- Teams standardizing operator interaction across multiple automation scenarios
 
 ---
 
@@ -79,10 +72,7 @@ Prelude is for MECM administrators and system engineers who need to collect stru
 
 | Requirement | Notes |
 |---|---|
-| Windows | Task Sequence context (WinPE or full OS) |
-| PowerShell | 5.1+ |
-| MECM | Task Sequence environment with TSEnvironment COM object |
-| ServiceUI | Included in `bin/` — required for GUI in WinPE/SYSTEM context |
+| PowerShell | 7+ |
 
 No internet connection required. No build step. Runs entirely from the package source directory.
 
@@ -111,7 +101,7 @@ No internet connection required. No build step. Runs entirely from the package s
 ```
 prelude/
 ├── .prelude/               # Framework branding and AI tooling — not deployed
-├── bin/                    # Bundled binaries (Chromium, ServiceUI)
+├── bin/                    # Bundled third-party binaries
 ├── docs/                   # Reference documentation
 │   └── schema/             # JSON Schema files for validation
 ├── modules/                # Core PowerShell framework modules — auto-imported at startup
@@ -122,8 +112,7 @@ prelude/
 ├── ui/                     # Web UI assets served by the render module
 ├── workflows/              # Workflow packages — one subdirectory per use case
 │   ├── _template/          # Starter template for new workflows
-│   ├── osd/                # OS Deployment workflow
-│   └── usmt/               # User State Migration workflow
+│   └── osd/                # Example workflow
 └── prelude.ps1             # Entry point
 ```
 
@@ -159,8 +148,7 @@ Each workflow in `workflows/` is a self-contained package for a specific automat
 | Workflow | Purpose |
 |---|---|
 | `_template/` | Starter template — copy and rename to create a new workflow |
-| `osd/` | OS Deployment — collect device configuration at the start of imaging |
-| `usmt/` | User State Migration — capture context before migration operations |
+| `osd/` | Example workflow |
 
 ---
 
@@ -172,7 +160,7 @@ Each workflow in `workflows/` is a self-contained package for a specific automat
 2. **Edit `workflow.json`** to set metadata, logging, renderer settings, and any domain-specific nodes
 3. **Edit `forms.json`** to define form fields, add validation rules, and add any workflow-specific extension properties
 4. **Create or update source files** in `source/` for any dropdown fields
-5. **Deploy** — package the workflow directory and call `prelude.ps1 -WorkflowPath <path> [-Log] [-Verbose]` in your execution context (use `ServiceUI_x64.exe` from `bin/` when a SYSTEM-context GUI is required)
+5. **Deploy** — package the workflow directory and call `prelude.ps1 -WorkflowPath <path> [-Log] [-Verbose]` in your execution context
 
 > Full walkthrough → [`docs/getting-started.md`](docs/getting-started.md)
 
