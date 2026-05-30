@@ -1,2 +1,5 @@
 # Binaries
 bin/chromium/*
+
+# Local build and test artifacts
+.temp/
