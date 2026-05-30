@@ -15,6 +15,7 @@
 ![Version](https://img.shields.io/badge/version-v1.0.0-111111?style=flat-square&labelColor=555555)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20PowerShell-111111?style=flat-square&labelColor=555555)
 ![MECM Required](https://img.shields.io/badge/MECM-required-111111?style=flat-square&labelColor=555555)
+[![PSScriptAnalyzer](https://github.com/dustinestes/Prelude/actions/workflows/psscriptanalyzer.yml/badge.svg)](https://github.com/dustinestes/Prelude/actions/workflows/psscriptanalyzer.yml)
 
 <br/>
 
