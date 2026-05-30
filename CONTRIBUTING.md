@@ -38,6 +38,16 @@ cd prelude
 
 To test locally, set `debugging.enabled` to `true` in the workflow's `workflow.json`. This bypasses environment checks in pre-show hooks and lets the form run in a standard PowerShell session.
 
+### Dev Tools
+
+Install PSScriptAnalyzer once to get inline linting in VS Code and to match what CI runs:
+
+```powershell
+Install-Module PSScriptAnalyzer -Scope CurrentUser
+```
+
+The VS Code PowerShell extension picks up `.prelude/tools/psscriptanalyzer.psd1` automatically via `.vscode/settings.json`. CI runs the same settings on every PR against `modules/` and `prelude.ps1`.
+
 ---
 
 ## Code & Style Guidelines

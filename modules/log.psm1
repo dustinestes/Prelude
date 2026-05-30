@@ -58,7 +58,7 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
         prelude.ps1
         #>
 
-        [CmdletBinding()]
+        [CmdletBinding(SupportsShouldProcess)]
         Param(
             [Parameter(Mandatory=$true)]
             [string] $LogPath,
@@ -77,54 +77,56 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
         }
 
         process {
-            # Create folder
-            try {
-                $LogFolder = Split-Path $LogPath -Parent
-                Write-Verbose "    - Create Log Directory"
-                New-Item -ItemType Directory -Path $LogFolder -Force -ErrorAction Stop | Out-Null
-                Write-Verbose "        Status: Success"
-                Write-Verbose "        Folder: $LogFolder"
-                Write-Verbose "        File:   $(Split-Path $LogPath -Leaf)"
-                Write-Verbose "        Path:   $LogPath"
-            }
-            catch {
-                Write-Error "          Error: Failed to create log directory"
-                Write-Error "          $($PSItem.Exception.Message)"
-                Exit 1101
-            }
+            if ($PSCmdlet.ShouldProcess($LogPath, "Initialize log session")) {
+                # Create folder
+                try {
+                    $LogFolder = Split-Path $LogPath -Parent
+                    Write-Verbose "    - Create Log Directory"
+                    New-Item -ItemType Directory -Path $LogFolder -Force -ErrorAction Stop | Out-Null
+                    Write-Verbose "        Status: Success"
+                    Write-Verbose "        Folder: $LogFolder"
+                    Write-Verbose "        File:   $(Split-Path $LogPath -Leaf)"
+                    Write-Verbose "        Path:   $LogPath"
+                }
+                catch {
+                    Write-Error "          Error: Failed to create log directory"
+                    Write-Error "          $($PSItem.Exception.Message)"
+                    Exit 1101
+                }
 
-            # Activate log routing
-            $Script:LogPath         = $LogPath
-            $Script:TimestampFormat = $Format
-            $Script:EntryFormat     = if ([string]::IsNullOrEmpty($EntryFormat)) { $Script:DefaultEntryFormat } else { $EntryFormat }
+                # Activate log routing
+                $Script:LogPath         = $LogPath
+                $Script:TimestampFormat = $Format
+                $Script:EntryFormat     = if ([string]::IsNullOrEmpty($EntryFormat)) { $Script:DefaultEntryFormat } else { $EntryFormat }
 
-            # Write header
-            try {
-                Write-Prelude_Log "------------------------------------------------------------------------------"
-                Write-Prelude_Log "  Prelude"
-                Write-Prelude_Log "------------------------------------------------------------------------------"
-                Write-Prelude_Log "Started:                   $($Timestamp)"
-                Write-Prelude_Log "Output Path:               $($LogPath)"
-                Write-Prelude_Log "Username:                  $([System.Environment]::UserName)"
-                Write-Prelude_Log "RunAs User:                $(if($IsWindows) {[System.Security.Principal.WindowsIdentity]::GetCurrent().Name} else {[System.Environment]::UserName})"
-                Write-Prelude_Log "Configuration Name:        $($PSSessionConfigurationName)"
-                Write-Prelude_Log "Machine:                   $("$([System.Environment]::MachineName) ($([System.Environment]::OSVersion.VersionString))")"
-                Write-Prelude_Log "Process ID:                $([System.Diagnostics.Process]::GetCurrentProcess().Id)"
-                Write-Prelude_Log "PSVersion:                 $($PSVersionTable.PSVersion -join ".")"
-                Write-Prelude_Log "PSEdition:                 $($PSVersionTable.PSEdition)"
-                Write-Prelude_Log "GitCommitId:               $($PSVersionTable.GitCommitId)"
-                Write-Prelude_Log "OS:                        $($PSVersionTable.OS)"
-                Write-Prelude_Log "Platform:                  $($PSVersionTable.Platform)"
-                Write-Prelude_Log "PSCompatibleVersions:      $($PSVersionTable.PSCompatibleVersions -join ', ')"
-                Write-Prelude_Log "PSRemotingProtocolVersion: $($PSVersionTable.PSRemotingProtocolVersion -join ".")"
-                Write-Prelude_Log "SerializationVersion:      $($PSVersionTable.SerializationVersion -join ".")"
-                Write-Prelude_Log "WSManStackVersion:         $($PSVersionTable.WSManStackVersion -join ".")"
-                Write-Prelude_Log "------------------------------------------------------------------------------"
-            }
-            catch {
-                Write-Error "          Error: Failed to write log header"
-                Write-Error "          $($PSItem.Exception.Message)"
-                Exit 1102
+                # Write header
+                try {
+                    Write-Prelude_Log "------------------------------------------------------------------------------"
+                    Write-Prelude_Log "  Prelude"
+                    Write-Prelude_Log "------------------------------------------------------------------------------"
+                    Write-Prelude_Log "Started:                   $($Timestamp)"
+                    Write-Prelude_Log "Output Path:               $($LogPath)"
+                    Write-Prelude_Log "Username:                  $([System.Environment]::UserName)"
+                    Write-Prelude_Log "RunAs User:                $(if($IsWindows) {[System.Security.Principal.WindowsIdentity]::GetCurrent().Name} else {[System.Environment]::UserName})"
+                    Write-Prelude_Log "Configuration Name:        $($PSSessionConfigurationName)"
+                    Write-Prelude_Log "Machine:                   $("$([System.Environment]::MachineName) ($([System.Environment]::OSVersion.VersionString))")"
+                    Write-Prelude_Log "Process ID:                $([System.Diagnostics.Process]::GetCurrentProcess().Id)"
+                    Write-Prelude_Log "PSVersion:                 $($PSVersionTable.PSVersion -join ".")"
+                    Write-Prelude_Log "PSEdition:                 $($PSVersionTable.PSEdition)"
+                    Write-Prelude_Log "GitCommitId:               $($PSVersionTable.GitCommitId)"
+                    Write-Prelude_Log "OS:                        $($PSVersionTable.OS)"
+                    Write-Prelude_Log "Platform:                  $($PSVersionTable.Platform)"
+                    Write-Prelude_Log "PSCompatibleVersions:      $($PSVersionTable.PSCompatibleVersions -join ', ')"
+                    Write-Prelude_Log "PSRemotingProtocolVersion: $($PSVersionTable.PSRemotingProtocolVersion -join ".")"
+                    Write-Prelude_Log "SerializationVersion:      $($PSVersionTable.SerializationVersion -join ".")"
+                    Write-Prelude_Log "WSManStackVersion:         $($PSVersionTable.WSManStackVersion -join ".")"
+                    Write-Prelude_Log "------------------------------------------------------------------------------"
+                }
+                catch {
+                    Write-Error "          Error: Failed to write log header"
+                    Write-Error "          $($PSItem.Exception.Message)"
+                    Exit 1102
+                }
             }
         }
 
@@ -161,7 +163,7 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
         prelude.ps1
         #>
 
-        [CmdletBinding()]
+        [CmdletBinding(SupportsShouldProcess)]
         Param(
             [Parameter(Mandatory=$true)]
             [datetime] $Start
@@ -178,12 +180,14 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
             $Meta_Stop_Formatted = $Meta_Stop.ToString($Script:TimestampFormat)
             $Meta_Duration       = New-TimeSpan -Start $Start -End $Meta_Stop
 
-            Write-Prelude_Log "------------------------------------------------------------------------------"
-            Write-Prelude_Log "Stopped:          $($Meta_Stop_Formatted)"
-            Write-Prelude_Log "Duration:         $($Meta_Duration.Days)d $($Meta_Duration.Hours)h $($Meta_Duration.Minutes)m $($Meta_Duration.Seconds)s $($Meta_Duration.Milliseconds)ms"
-            Write-Prelude_Log "------------------------------------------------------------------------------"
-            Write-Prelude_Log "  End Prelude"
-            Write-Prelude_Log "------------------------------------------------------------------------------"
+            if ($PSCmdlet.ShouldProcess($Script:LogPath, "Write log footer and close session")) {
+                Write-Prelude_Log "------------------------------------------------------------------------------"
+                Write-Prelude_Log "Stopped:          $($Meta_Stop_Formatted)"
+                Write-Prelude_Log "Duration:         $($Meta_Duration.Days)d $($Meta_Duration.Hours)h $($Meta_Duration.Minutes)m $($Meta_Duration.Seconds)s $($Meta_Duration.Milliseconds)ms"
+                Write-Prelude_Log "------------------------------------------------------------------------------"
+                Write-Prelude_Log "  End Prelude"
+                Write-Prelude_Log "------------------------------------------------------------------------------"
+            }
         }
 
         end {

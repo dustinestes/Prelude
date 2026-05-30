@@ -790,7 +790,7 @@
                     }
                     catch {
                         Write-Warning "          Warning: Error handling request $Method $Path — $($PSItem.Exception.Message)"
-                        try { $Response.StatusCode = 500; $Response.Close() } catch {}
+                        try { $Response.StatusCode = 500; $Response.Close() } catch { Write-Verbose "          Unable to send error response — $($PSItem.Exception.Message)" }
                     }
                 }
 
