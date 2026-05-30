@@ -40,13 +40,21 @@ To test locally, set `debugging.enabled` to `true` in the workflow's `workflow.j
 
 ### Dev Tools
 
-Install PSScriptAnalyzer once to get inline linting in VS Code and to match what CI runs:
+Three tools are required to run the full local validation suite before pushing.
+
+**PSScriptAnalyzer** — static analysis. Install once; the VS Code PowerShell extension picks up `.prelude/tools/psscriptanalyzer.psd1` automatically via `.vscode/settings.json`:
 
 ```powershell
 Install-Module PSScriptAnalyzer -Scope CurrentUser
 ```
 
-The VS Code PowerShell extension picks up `.prelude/tools/psscriptanalyzer.psd1` automatically via `.vscode/settings.json`. CI runs the same settings on every PR against `modules/` and `prelude.ps1`.
+**Pester** — test runner. Install once:
+
+```powershell
+Install-Module Pester -Scope CurrentUser -MinimumVersion 5.0.0
+```
+
+**uv** — JSON schema validation. Install once via the [uv installer](https://docs.astral.sh/uv/getting-started/installation/). Once installed, `uvx` runs `check-jsonschema` on demand with no further setup.
 
 ---
 
