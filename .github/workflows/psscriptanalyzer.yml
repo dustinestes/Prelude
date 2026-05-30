@@ -1,6 +1,6 @@
 name: PSScriptAnalyzer
 
-on:
+"on":
   push:
     branches: [main]
     paths:
@@ -32,8 +32,8 @@ jobs:
       - name: Run PSScriptAnalyzer
         shell: pwsh
         run: |
-          # Scope to framework modules and entrypoint — workflow code under workflows/ is exempt
-          $Paths   = @('modules', 'prelude.ps1')
+          # Scope to framework modules, tests, and entrypoint — workflow code under workflows/ is exempt
+          $Paths   = @('modules', 'tests', 'prelude.ps1')
           $Results = $Paths | ForEach-Object {
             Invoke-ScriptAnalyzer -Path $_ -Recurse -Settings .prelude/tools/psscriptanalyzer.psd1
           }
