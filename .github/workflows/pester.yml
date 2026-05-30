@@ -1,0 +1,40 @@
+name: Pester
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - 'modules/**'
+      - 'tests/**'
+      - '.prelude/tools/pester.config.ps1'
+      - '.github/workflows/pester.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'modules/**'
+      - 'tests/**'
+      - '.prelude/tools/pester.config.ps1'
+      - '.github/workflows/pester.yml'
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+      fail-fast: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Pester
+        shell: pwsh
+        run: Install-Module Pester -Force -Scope CurrentUser -MinimumVersion 5.0.0
+
+      - name: Run Pester
+        shell: pwsh
+        run: |
+          $Config = & .prelude/tools/pester.config.ps1
+          Invoke-Pester -Configuration $Config
