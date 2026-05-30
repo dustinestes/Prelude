@@ -11,6 +11,10 @@ All work must follow this flow without exception:
 1. **Issue first** — every change must have a GitHub issue. If one does not exist, create it before starting.
 2. **Branch per issue** — all commits go to a branch named for the issue. Never commit directly to `main`.
 3. **PR to close** — open a pull request to merge the branch into `main`. The PR is how issues get closed.
+4. **Cleanup** — after the PR merges, switch to `main`, pull, and delete the local branch:
+   ```bash
+   git checkout main && git pull && git branch -d <branch-name>
+   ```
 
 Branch naming uses the commit type as a prefix, followed by the issue number and a short description:
 
