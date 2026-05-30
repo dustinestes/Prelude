@@ -19,6 +19,7 @@ OS Deployment workflow for Prelude. Presents a configuration form to the operato
 - [Custom Variables](#custom-variables)
 - [Configuration](#configuration)
 - [PowerShell 7 in MECM / WinPE](#powershell-7-in-mecm--winpe)
+- [ServiceUI](#serviceui)
 - [Using Variables Downstream](#using-variables-downstream)
 
 <br>
@@ -258,6 +259,48 @@ Add PowerShell 7 directly to the WinPE boot image so it is available without a s
 3. Update the image in MECM and redistribute to distribution points
 
 > Reference: [Microsoft Docs — Customize boot images](https://learn.microsoft.com/en-us/mem/configmgr/osd/get-started/customize-boot-images)
+
+<br>
+
+---
+
+## ServiceUI
+
+ServiceUI is a utility included with the [Microsoft Deployment Toolkit (MDT)](https://www.microsoft.com/en-us/download/details.aspx?id=54259) that launches a process in the interactive user session from a SYSTEM-context or WinPE environment. Prelude requires it when the execution context does not have access to the interactive desktop — typically during a task sequence running as SYSTEM in WinPE or the full OS.
+
+### When You Need It
+
+| Execution Context | ServiceUI Required? |
+|---|---|
+| Full OS, interactive PowerShell session | No |
+| Full OS, task sequence running as SYSTEM | Yes |
+| WinPE, task sequence | Yes |
+
+If you are running Prelude directly from an interactive session (e.g. for development or testing), you do not need ServiceUI.
+
+### How to Get It
+
+ServiceUI cannot be redistributed and is not included in this repository. Extract it from a local MDT installation using the provided script:
+
+```powershell
+# From the repo root — uses the default MDT install path
+pwsh ./workflows/osd/bin/Get-ServiceUI.ps1
+
+# If MDT is installed to a non-default location
+pwsh ./workflows/osd/bin/Get-ServiceUI.ps1 -MdtPath "D:\MDT"
+```
+
+This copies `ServiceUI_x64.exe` and `ServiceUI_x86.exe` from your MDT installation into `workflows/osd/bin/`. If MDT is not installed on your machine, install it first from the link above.
+
+### How to Use It
+
+Wrap the Prelude invocation with `ServiceUI_x64.exe` in your task sequence Run PowerShell Script step:
+
+```
+ServiceUI_x64.exe -process:TSProgressUI.exe pwsh.exe -NonInteractive -ExecutionPolicy Bypass -File prelude.ps1 -WorkflowPath .\workflows\osd
+```
+
+> Use `ServiceUI_x86.exe` on 32-bit WinPE images. Use `ServiceUI_x64.exe` for all modern 64-bit environments.
 
 <br>
 
