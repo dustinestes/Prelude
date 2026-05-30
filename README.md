@@ -52,6 +52,8 @@ Prelude is for automation engineers and system administrators who need to collec
 - Administrators who need auditable, consistent input collection as part of automated processes
 - Teams standardizing operator interaction across multiple automation scenarios
 
+> See [`docs/examples.md`](docs/examples.md) for real-world scenarios showing how the hook model maps to different use cases.
+
 ---
 
 <br/>
