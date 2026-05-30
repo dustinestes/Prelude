@@ -200,6 +200,55 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
         }
     }
 
+    function Format-Prelude_LogEntry {
+        <#
+        .SYNOPSIS
+        Applies a log entry format template by substituting token placeholders with supplied values.
+
+        .DESCRIPTION
+        Replaces each token of the form $($TokenName) in the template string with the corresponding
+        value from the supplied hashtable. Tokens with no matching key are left unchanged.
+
+        Supported tokens when called from Write-Prelude_Log:
+          $($Timestamp)     — entry timestamp
+          $($Severity)      — Info, Warning, or Error
+          $($ProcessId)     — PID of the current process
+          $($CallingModule) — filename of the calling script or module
+          $($Message)       — the log message
+
+        .PARAMETER Template
+        The format string containing $($TokenName) placeholders.
+
+        .PARAMETER Values
+        Hashtable mapping token names to replacement strings.
+
+        .EXAMPLE
+        Format-Prelude_LogEntry -Template '[$($Severity)] $($Message)' -Values @{ Severity = 'Info'; Message = 'Started' }
+
+        .OUTPUTS
+        String
+        #>
+
+        [CmdletBinding()]
+        Param(
+            [Parameter(Mandatory=$true)]
+            [string] $Template,
+            [Parameter(Mandatory=$true)]
+            [hashtable] $Values
+        )
+
+        process {
+            $Result = $Template
+            foreach ($Key in $Values.Keys) {
+                $Result = $Result -replace [regex]::Escape('$($' + $Key + ')'), $Values[$Key]
+            }
+        }
+
+        end {
+            return $Result
+        }
+    }
+
     function Write-Prelude_Log {
         <#
         .SYNOPSIS
@@ -211,14 +260,15 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
             always the raw message with no format applied
           - Logging route: Add-Content to the active log file — written to disk when
             Start-Prelude_Logging has been called (i.e. when -Log is active); the
-            message is formatted using the active format_logentry template
+            message is formatted using the active format_logentry template via
+            Format-Prelude_LogEntry
 
         The following tokens are available in format_logentry templates:
-          $Timestamp     — entry timestamp in format_timestamp format
-          $Severity      — Info, Warning, or Error (from the -Severity parameter)
-          $ProcessId     — PID of the current process
-          $CallingModule — filename of the script or module that called Write-Prelude_Log
-          $Message       — the message string
+          $($Timestamp)     — entry timestamp in format_timestamp format
+          $($Severity)      — Info, Warning, or Error (from the -Severity parameter)
+          $($ProcessId)     — PID of the current process
+          $($CallingModule) — filename of the script or module that called Write-Prelude_Log
+          $($Message)       — the message string
 
         .PARAMETER Message
         The message string to write.
@@ -255,7 +305,7 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
             # Verbose route — raw message, no format applied
             Write-Verbose $Message
 
-            # Logging route — format entry and write to file when -Log is active
+            # Logging route — build token values, format the entry, write to disk
             if ($null -ne $Script:LogPath) {
                 $CallStack   = Get-PSCallStack
                 $EntryValues = @{
@@ -267,10 +317,7 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
                                     } else { '<unknown>' }
                     Message       = $Message
                 }
-                $FormattedEntry = $Script:EntryFormat
-                foreach ($Key in $EntryValues.Keys) {
-                    $FormattedEntry = $FormattedEntry -replace [regex]::Escape('$($' + $Key + ')'), $EntryValues[$Key]
-                }
+                $FormattedEntry = Format-Prelude_LogEntry -Template $Script:EntryFormat -Values $EntryValues
                 Add-Content -Path $Script:LogPath -Value $FormattedEntry -ErrorAction SilentlyContinue
             }
         }
