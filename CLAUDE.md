@@ -90,7 +90,12 @@ Invoke-Pester -Configuration (& .prelude/tools/pester.config.ps1)
    ```powershell
    Invoke-Pester -Configuration (& .prelude/tools/pester.config.ps1)
    ```
-3. **Documentation** — if behavior changed, update the relevant `docs/`, `README.md`, or `CONTRIBUTING.md` before opening the PR.
+3. **JSON schema validation** — all workflow JSON files conform to their schemas (requires [`uv`](https://docs.astral.sh/uv/getting-started/installation/)):
+   ```bash
+   find workflows -name forms.json | xargs uvx check-jsonschema --schemafile docs/schema/form.schema.json
+   find workflows -name workflow.json | xargs uvx check-jsonschema --schemafile docs/schema/workflow.schema.json
+   ```
+4. **Documentation** — if behavior changed, update the relevant `docs/`, `README.md`, or `CONTRIBUTING.md` before opening the PR.
 
 ---
 
