@@ -1,0 +1,568 @@
+#-------------------------------------------------------------------------------------------------------------#
+#    Prelude - Tests - Render Module
+#-------------------------------------------------------------------------------------------------------------#
+
+BeforeAll {
+    $RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+    Import-Module (Join-Path $RepoRoot 'modules' 'render.psm1') -Force
+}
+
+AfterAll {
+    Remove-Variable -Name 'Config_Form' -Scope Global -ErrorAction SilentlyContinue
+}
+
+
+#-------------------------------------------------------------------------------------------------------------#
+# Get-Prelude_FreePort
+#-------------------------------------------------------------------------------------------------------------#
+
+Describe "Get-Prelude_FreePort" {
+
+    It "returns an integer port number" {
+        $Port = Get-Prelude_FreePort
+        $Port | Should -BeOfType [int]
+    }
+
+    It "returns a port in the valid OS-assigned range" {
+        $Port = Get-Prelude_FreePort
+        $Port | Should -BeGreaterThan 1023
+        $Port | Should -BeLessThan 65536
+    }
+
+    It "returns a different port on successive calls" {
+        $Port1 = Get-Prelude_FreePort
+        $Port2 = Get-Prelude_FreePort
+        # Each call requests a fresh ephemeral port; identical values are theoretically
+        # possible but vanishingly unlikely in practice
+        $Port1 -eq $Port2 | Should -Not -Be $true
+    }
+
+}
+
+
+#-------------------------------------------------------------------------------------------------------------#
+# Build-Prelude_FormPayload
+#-------------------------------------------------------------------------------------------------------------#
+
+Describe "Build-Prelude_FormPayload" {
+
+    Context "field payload structure" {
+
+        It "includes mandatory field properties in the payload" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @(
+                            [PSCustomObject]@{
+                                id    = 'Name'
+                                type  = 'text'
+                                label = 'Name'
+                            }
+                        )
+                    }
+                )
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef
+
+            $Field = $Result.form.steps[0].fields[0]
+            $Field.id    | Should -Be 'Name'
+            $Field.type  | Should -Be 'text'
+            $Field.label | Should -Be 'Name'
+        }
+
+        It "defaults width to 'full' when omitted" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @(
+                            [PSCustomObject]@{
+                                id    = 'Name'
+                                type  = 'text'
+                                label = 'Name'
+                            }
+                        )
+                    }
+                )
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef
+
+            $Result.form.steps[0].fields[0].width | Should -Be 'full'
+        }
+
+        It "defaults enabled to true when omitted" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @(
+                            [PSCustomObject]@{
+                                id    = 'Name'
+                                type  = 'text'
+                                label = 'Name'
+                            }
+                        )
+                    }
+                )
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef
+
+            $Result.form.steps[0].fields[0].enabled | Should -Be $true
+        }
+
+        It "propagates the explicit enabled=false when set on a field" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @(
+                            [PSCustomObject]@{
+                                id      = 'Name'
+                                type    = 'text'
+                                label   = 'Name'
+                                enabled = $false
+                            }
+                        )
+                    }
+                )
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef
+
+            $Result.form.steps[0].fields[0].enabled | Should -Be $false
+        }
+
+        It "includes optional hint and placeholder when present" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @(
+                            [PSCustomObject]@{
+                                id          = 'Name'
+                                type        = 'text'
+                                label       = 'Name'
+                                placeholder = 'Enter a name'
+                                hint        = 'Letters only'
+                            }
+                        )
+                    }
+                )
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef
+
+            $Field = $Result.form.steps[0].fields[0]
+            $Field.placeholder | Should -Be 'Enter a name'
+            $Field.hint        | Should -Be 'Letters only'
+        }
+
+    }
+
+    Context "step payload structure" {
+
+        It "defaults step to enabled and visible when no condition is defined" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @()
+                    }
+                )
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef
+
+            $Step = $Result.form.steps[0]
+            $Step.enabled | Should -Be $true
+            $Step.visible | Should -Be $true
+        }
+
+        It "includes form title and description in the payload" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'My Form'
+                description = 'My Description'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @()
+                    }
+                )
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef
+
+            $Result.form.title       | Should -Be 'My Form'
+            $Result.form.description | Should -Be 'My Description'
+        }
+
+    }
+
+    Context "select field options" {
+
+        It "includes static options for a select field" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @(
+                            [PSCustomObject]@{
+                                id      = 'Color'
+                                type    = 'select'
+                                label   = 'Color'
+                                options = @('Red', 'Green', 'Blue')
+                            }
+                        )
+                    }
+                )
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef
+
+            $Field = $Result.form.steps[0].fields[0]
+            $Field.options | Should -HaveCount 3
+            $Field.options[0] | Should -Be 'Red'
+            $Field.options[1] | Should -Be 'Green'
+            $Field.options[2] | Should -Be 'Blue'
+        }
+
+        It "omits the options key for a select field with no source or static options" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @(
+                            [PSCustomObject]@{
+                                id    = 'Color'
+                                type  = 'select'
+                                label = 'Color'
+                            }
+                        )
+                    }
+                )
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef
+
+            $Field = $Result.form.steps[0].fields[0]
+            $Field.ContainsKey('options') | Should -Be $false
+        }
+
+    }
+
+    Context "status hooks" {
+
+        It "returns an empty status array when no hooks are provided" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @()
+                    }
+                )
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef -StatusHooks @()
+
+            $Result.status | Should -HaveCount 0
+        }
+
+        It "calls the named status hook and includes its result" {
+            function global:Test_StatusHook { return @{ label = 'OK'; state = 'status-ok' } }
+
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @()
+                    }
+                )
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef -StatusHooks @('Test_StatusHook')
+
+            $Result.status | Should -HaveCount 1
+            $Result.status[0].label | Should -Be 'OK'
+            $Result.status[0].state | Should -Be 'status-ok'
+
+            Remove-Item -Path Function:\Test_StatusHook -ErrorAction SilentlyContinue
+        }
+
+        It "silently skips a status hook that is not a loaded function" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @()
+                    }
+                )
+            }
+
+            { Build-Prelude_FormPayload -FormDef $FormDef -StatusHooks @('NoSuchHook') } | Should -Not -Throw
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef -StatusHooks @('NoSuchHook')
+            $Result.status | Should -HaveCount 0
+        }
+
+    }
+
+}
+
+
+#-------------------------------------------------------------------------------------------------------------#
+# Get-Prelude_FieldOptions
+#-------------------------------------------------------------------------------------------------------------#
+
+Describe "Get-Prelude_FieldOptions" {
+
+    Context "file source type" {
+
+        It "returns the array elements from a JSON array source file" {
+            @'
+["Option A", "Option B", "Option C"]
+'@ | Set-Content -Path (Join-Path $TestDrive 'options.json')
+
+            $FieldDef = [PSCustomObject]@{
+                source = [PSCustomObject]@{
+                    type = 'file'
+                    path = (Join-Path $TestDrive 'options.json')
+                }
+            }
+
+            $Result = Get-Prelude_FieldOptions -FieldDef $FieldDef
+
+            $Result | Should -HaveCount 3
+            $Result | Should -Contain 'Option A'
+            $Result | Should -Contain 'Option B'
+            $Result | Should -Contain 'Option C'
+        }
+
+    }
+
+    Context "property source type" {
+
+        It "returns the property values from each top-level key in the source file" {
+            @'
+{
+  "Austin": {
+    "activedirectoryou": {
+      "0": "OU=Computers,OU=Austin,DC=corp,DC=com"
+    }
+  },
+  "Denver": {
+    "activedirectoryou": {
+      "0": "OU=Computers,OU=Denver,DC=corp,DC=com"
+    }
+  }
+}
+'@ | Set-Content -Path (Join-Path $TestDrive 'sites.json')
+
+            $FieldDef = [PSCustomObject]@{
+                source = [PSCustomObject]@{
+                    type     = 'property'
+                    path     = (Join-Path $TestDrive 'sites.json')
+                    property = 'activedirectoryou'
+                }
+            }
+
+            $Result = Get-Prelude_FieldOptions -FieldDef $FieldDef
+
+            $Result | Should -HaveCount 2
+            $Result | Should -Contain 'OU=Computers,OU=Austin,DC=corp,DC=com'
+            $Result | Should -Contain 'OU=Computers,OU=Denver,DC=corp,DC=com'
+        }
+
+    }
+
+    Context "error handling" {
+
+        It "returns an empty array when the source file does not exist" {
+            $FieldDef = [PSCustomObject]@{
+                source = [PSCustomObject]@{
+                    type = 'file'
+                    path = (Join-Path $TestDrive 'nonexistent.json')
+                }
+            }
+
+            $Result = Get-Prelude_FieldOptions -FieldDef $FieldDef
+
+            $Result | Should -HaveCount 0
+        }
+
+    }
+
+}
+
+
+#-------------------------------------------------------------------------------------------------------------#
+# Invoke-Prelude_FieldEvent
+#-------------------------------------------------------------------------------------------------------------#
+
+Describe "Invoke-Prelude_FieldEvent" {
+
+    Context "handler found" {
+
+        It "calls the named handler and returns its patch" {
+            function global:Test_ChangeHandler {
+                return @{ DependentField = @{ enabled = $true; options = @('A', 'B') } }
+            }
+
+            $Result = Invoke-Prelude_FieldEvent -EventName 'Test_ChangeHandler' -FieldName 'Site' -Value 'Austin'
+
+            $Result['DependentField'].enabled       | Should -Be $true
+            $Result['DependentField'].options        | Should -HaveCount 2
+
+            Remove-Item -Path Function:\Test_ChangeHandler -ErrorAction SilentlyContinue
+        }
+
+    }
+
+    Context "handler not found" {
+
+        It "returns an empty hashtable when no function with the given name is loaded" {
+            $Result = Invoke-Prelude_FieldEvent -EventName 'NoSuchHandler' -FieldName 'Site' -Value 'Austin'
+
+            $Result             | Should -BeOfType [hashtable]
+            $Result.Count       | Should -Be 0
+        }
+
+    }
+
+}
+
+
+#-------------------------------------------------------------------------------------------------------------#
+# Invoke-Prelude_FieldValidation
+#-------------------------------------------------------------------------------------------------------------#
+
+Describe "Invoke-Prelude_FieldValidation" {
+
+    BeforeEach {
+        $Global:Config_Form = $null
+    }
+
+    AfterEach {
+        $Global:Config_Form = $null
+    }
+
+    Context "validation passes" {
+
+        It "returns valid=true when all validation functions return true" {
+            function global:Test_ValidatePass { return $true }
+
+            $Global:Config_Form = [PSCustomObject]@{
+                steps = @(
+                    [PSCustomObject]@{
+                        fields = @(
+                            [PSCustomObject]@{
+                                id         = 'Name'
+                                type       = 'text'
+                                label      = 'Name'
+                                validation = [PSCustomObject]@{
+                                    functions = @('Test_ValidatePass')
+                                }
+                            }
+                        )
+                    }
+                )
+            }
+
+            $Result = Invoke-Prelude_FieldValidation -FieldName 'Name' -Value 'ValidValue'
+
+            $Result.valid | Should -Be $true
+
+            Remove-Item -Path Function:\Test_ValidatePass -ErrorAction SilentlyContinue
+        }
+
+    }
+
+    Context "validation fails" {
+
+        It "returns valid=false when a validation function returns false" {
+            function global:Test_ValidateFail { return $false }
+
+            $Global:Config_Form = [PSCustomObject]@{
+                steps = @(
+                    [PSCustomObject]@{
+                        fields = @(
+                            [PSCustomObject]@{
+                                id         = 'Name'
+                                type       = 'text'
+                                label      = 'Name'
+                                validation = [PSCustomObject]@{
+                                    functions = @('Test_ValidateFail')
+                                }
+                            }
+                        )
+                    }
+                )
+            }
+
+            $Result = Invoke-Prelude_FieldValidation -FieldName 'Name' -Value 'BadValue'
+
+            $Result.valid | Should -Be $false
+
+            Remove-Item -Path Function:\Test_ValidateFail -ErrorAction SilentlyContinue
+        }
+
+    }
+
+    Context "field not found or no validation defined" {
+
+        It "returns valid=true when the field is not in Config_Form" {
+            $Global:Config_Form = [PSCustomObject]@{
+                steps = @(
+                    [PSCustomObject]@{
+                        fields = @(
+                            [PSCustomObject]@{ id = 'Other'; type = 'text'; label = 'Other' }
+                        )
+                    }
+                )
+            }
+
+            $Result = Invoke-Prelude_FieldValidation -FieldName 'NonExistent' -Value 'SomeValue'
+
+            $Result.valid | Should -Be $true
+        }
+
+    }
+
+}
