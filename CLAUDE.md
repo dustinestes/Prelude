@@ -86,10 +86,11 @@ Invoke-Pester -Configuration (& .prelude/tools/pester.config.ps1)
    ```powershell
    Invoke-ScriptAnalyzer -Path modules, tests, prelude.ps1 -Recurse -Settings .prelude/tools/psscriptanalyzer.psd1
    ```
-2. **Pester** — all tests passing, zero failures:
+2. **Pester** — all tests passing, zero failures, and line coverage ≥ 60% across `modules/`:
    ```powershell
    Invoke-Pester -Configuration (& .prelude/tools/pester.config.ps1)
    ```
+   Coverage is collected automatically and printed at the end of the run. A JaCoCo report is written to `.temp/coverage.xml`.
 3. **JSON schema validation** — all workflow JSON files conform to their schemas (requires [`uv`](https://docs.astral.sh/uv/getting-started/installation/)):
    ```bash
    find workflows -name forms.json | xargs uvx check-jsonschema --schemafile docs/schema/form.schema.json

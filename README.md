@@ -16,6 +16,7 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20PowerShell-111111?style=flat-square&labelColor=555555)
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/dustinestes/Prelude/psscriptanalyzer.yml?style=flat-square&label=PSScriptAnalyzer&labelColor=555555)
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/dustinestes/Prelude/pester.yml?style=flat-square&label=Pester&labelColor=555555)
+![Coverage](https://img.shields.io/badge/coverage-%E2%89%A560%25-111111?style=flat-square&labelColor=555555)
 
 
 <br/>
