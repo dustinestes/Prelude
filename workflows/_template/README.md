@@ -46,6 +46,7 @@ Defined in [`forms.json`](forms.json). Each field demonstrates a supported type.
 | ExampleSelect | Select | Static option list defined inline |
 | ExampleSelectFromFile | Select | Option list loaded from a JSON source file |
 | ExampleDependentSelect | Select | Dependent select populated by a parent field's `change` event |
+| ExampleMultiSelect | Multiselect | Static option list; submitted as a comma-delimited string |
 | ExampleCheckbox | Checkbox | Boolean toggle with a `default` value |
 
 ### Source Files

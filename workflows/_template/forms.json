@@ -64,6 +64,24 @@
                         "path": "source/example-parent.json",
                         "property": "subproperty"
                     }
+                },
+
+                {
+                    "id": "ExampleMultiSelect",
+                    "type": "multiselect",
+                    "label": "Example Multi-Select",
+                    "width": "1/2",
+                    "hint": "Hold Ctrl / Cmd to select multiple options.",
+                    "options": [
+                        "Option A",
+                        "Option B",
+                        "Option C",
+                        "Option D",
+                        "Option E"
+                    ],
+                    "validation": {
+                        "required": true
+                    }
                 }
 
             ]

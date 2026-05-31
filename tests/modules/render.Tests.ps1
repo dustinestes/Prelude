@@ -279,6 +279,89 @@ Describe "Build-Prelude_FormPayload" {
 
     }
 
+    Context "multiselect field options" {
+
+        It "includes static options for a multiselect field" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @(
+                            [PSCustomObject]@{
+                                id      = 'Roles'
+                                type    = 'multiselect'
+                                label   = 'Roles'
+                                options = @('Admin', 'Developer', 'Manager')
+                            }
+                        )
+                    }
+                )
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef
+
+            $Field = $Result.form.steps[0].fields[0]
+            $Field.options | Should -HaveCount 3
+            $Field.options[0] | Should -Be 'Admin'
+            $Field.options[1] | Should -Be 'Developer'
+            $Field.options[2] | Should -Be 'Manager'
+        }
+
+        It "omits the options key for a multiselect field with no source or static options" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @(
+                            [PSCustomObject]@{
+                                id    = 'Roles'
+                                type  = 'multiselect'
+                                label = 'Roles'
+                            }
+                        )
+                    }
+                )
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef
+
+            $Field = $Result.form.steps[0].fields[0]
+            $Field.ContainsKey('options') | Should -Be $false
+        }
+
+        It "preserves the multiselect type in the field payload" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @(
+                    [PSCustomObject]@{
+                        id     = 'step-one'
+                        title  = 'Step One'
+                        fields = @(
+                            [PSCustomObject]@{
+                                id      = 'Roles'
+                                type    = 'multiselect'
+                                label   = 'Roles'
+                                options = @('Admin', 'Developer')
+                            }
+                        )
+                    }
+                )
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef
+
+            $Result.form.steps[0].fields[0].type | Should -Be 'multiselect'
+        }
+
+    }
+
     Context "status hooks" {
 
         It "returns an empty status array when no hooks are provided" {
