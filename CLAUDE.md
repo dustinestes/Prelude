@@ -16,6 +16,8 @@ All work must follow this flow without exception:
    git checkout main && git pull && git branch -d <branch-name>
    ```
 
+Before committing, always pause and ask: "Anything to add before I commit?" Wait for a response before proceeding to the commit, push, and PR steps.
+
 Branch naming uses the commit type as a prefix, followed by the issue number and a short description:
 
 ```
