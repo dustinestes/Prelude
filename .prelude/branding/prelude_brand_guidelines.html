@@ -1,7 +1,20 @@
 
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400&family=Inter:wght@400;500&display=swap');
+
+  :root {
+    --font-mono: 'Space Mono', 'Courier New', monospace;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --color-text-primary:         #111111;
+    --color-text-secondary:       #444444;
+    --color-text-tertiary:        #888888;
+    --color-background-secondary: #f5f5f5;
+    --color-border-secondary:     #e0e0e0;
+    --color-border-tertiary:      #e8e8e8;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  .page { font-family: var(--font-sans); padding: 2rem; display: flex; flex-direction: column; gap: 2.5rem; }
+  .page { font-family: var(--font-sans); background: #ffffff; padding: 2rem; display: flex; flex-direction: column; gap: 2.5rem; }
   .section-label { font-family: var(--font-sans); font-size: 10px; letter-spacing: 3px; color: var(--color-text-tertiary); margin-bottom: 1.25rem; }
   .divider { border: none; border-top: 0.5px solid var(--color-border-secondary); }
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -22,7 +35,7 @@
 
   /* light treatment */
   .light-bg { background: #f5f5f5; }
-  .light-bg .mark-accent { background: #111111; width: 48px; }
+  .light-bg .mark-accent { background: #111111; }
   .light-bg .mark-top-rule { background: #cccccc; }
   .light-bg .mark-name { color: #111111; }
   .light-bg .mark-short-rule { background: #cccccc; }
@@ -30,7 +43,7 @@
 
   /* dark treatment */
   .dark-bg { background: #111111; border-color: #2a2a2a; }
-  .dark-bg .mark-accent { background: #f0f0f0; width: 48px; }
+  .dark-bg .mark-accent { background: #f0f0f0; }
   .dark-bg .mark-top-rule { background: #333333; }
   .dark-bg .mark-name { color: #f0f0f0; }
   .dark-bg .mark-short-rule { background: #333333; }
@@ -38,39 +51,26 @@
 
   /* mid/surface treatment */
   .mid-bg { background: #1e1e1e; border-color: #2e2e2e; }
-  .mid-bg .mark-accent { background: #e0e0e0; width: 48px; }
+  .mid-bg .mark-accent { background: #e0e0e0; }
   .mid-bg .mark-top-rule { background: #3a3a3a; }
   .mid-bg .mark-name { color: #e0e0e0; }
   .mid-bg .mark-short-rule { background: #3a3a3a; }
   .mid-bg .mark-sub { color: #777777; }
 
-  /* sizing helpers */
-  .sz-lg .mark-accent { width: 52px; }
-  .sz-lg .mark-name { font-size: 30px; }
+  /* sizing — font-size on the container so em resolves correctly in .mark-accent */
+  /* accent width formula: P advance + R advance + half E glyph */
+  /* = (0.6em + ls) + (0.6em + ls) + 0.3em = 1.5em + 2×ls */
+  /* standard ls = 3px → calc(1.5em + 6px); small ls = 2px → calc(1.5em + 4px) */
+  .mark-accent { width: calc(1.5em + 6px); }
+  .sz-lg { font-size: 30px; }
   .sz-lg .mark-sub { font-size: 11px; }
-  .sz-md .mark-name { font-size: 22px; }
+  .sz-md { font-size: 22px; }
   .sz-md .mark-sub { font-size: 10px; }
-  .sz-sm .mark-name { font-size: 15px; }
+  .sz-sm { font-size: 15px; }
+  .sz-sm .mark-name { letter-spacing: 2px; }
   .sz-sm .mark-sub { font-size: 9px; letter-spacing: 2px; }
-  .sz-sm .mark-accent { width: 28px; height: 3px; }
+  .sz-sm .mark-accent { width: calc(1.5em + 4px); height: 3px; }
   .sz-sm .mark-short-rule { width: 36px; }
-
-  /* icon mark */
-  .icon-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
-  .icon-mark { display: flex; flex-direction: column; }
-  .icon-line { border-radius: 2px; }
-
-  .icon-lg { gap: 5px; width: 52px; }
-  .icon-lg .icon-line { height: 4px; width: 52px; }
-  .icon-md { gap: 4px; width: 36px; }
-  .icon-md .icon-line { height: 3px; width: 36px; }
-  .icon-sm { gap: 3px; width: 24px; }
-  .icon-sm .icon-line { height: 2px; width: 24px; }
-
-  .on-light .icon-line-dim { background: #cccccc; }
-  .on-light .icon-line-bold { background: #111111; }
-  .on-dark .icon-line-dim { background: #333333; }
-  .on-dark .icon-line-bold { background: #f0f0f0; }
 
   /* typography */
   .type-row { display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
@@ -83,12 +83,40 @@
   .swatch-label { font-size: 10px; letter-spacing: 1px; color: var(--color-text-secondary); }
   .swatch-hex { font-family: var(--font-mono); font-size: 10px; color: var(--color-text-tertiary); }
 
-  /* usage donts */
+  /* usage */
   .usage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
   .usage-card { border-radius: 10px; padding: 1.25rem; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); }
   .usage-title { font-size: 10px; letter-spacing: 2px; margin-bottom: 1rem; }
   .do { color: #0d9488; }
   .dont { color: #dc2626; }
+
+  /* export previews */
+  .export-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem; }
+  .export-card { border-radius: 10px; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+  .export-card svg { display: block; }
+  .export-meta { font-size: 9px; letter-spacing: 1px; text-align: center; }
+  .export-filename { font-family: var(--font-mono); font-size: 9px; color: var(--color-text-tertiary); }
+  .checker-light {
+    background-color: #f0f0f0;
+    background-image: linear-gradient(45deg, #e0e0e0 25%, transparent 25%),
+                      linear-gradient(-45deg, #e0e0e0 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, #e0e0e0 75%),
+                      linear-gradient(-45deg, transparent 75%, #e0e0e0 75%);
+    background-size: 10px 10px;
+    background-position: 0 0, 0 5px, 5px -5px, -5px 0px;
+  }
+  .checker-dark {
+    background-color: #1e1e1e;
+    background-image: linear-gradient(45deg, #2a2a2a 25%, transparent 25%),
+                      linear-gradient(-45deg, #2a2a2a 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, #2a2a2a 75%),
+                      linear-gradient(-45deg, transparent 75%, #2a2a2a 75%);
+    background-size: 10px 10px;
+    background-position: 0 0, 0 5px, 5px -5px, -5px 0px;
+    border-color: #2a2a2a;
+  }
+  .checker-dark .export-filename { color: #555; }
+  .checker-dark .export-meta { color: #555; }
 </style>
 
 <div class="page">
@@ -106,10 +134,6 @@
           <div class="mark-top-rule"></div>
         </div>
         <div class="mark-name">PRELUDE</div>
-        <div class="mark-bottom">
-          <div class="mark-short-rule"></div>
-          <div class="mark-sub">automation config</div>
-        </div>
       </div>
     </div>
   </div>
@@ -123,10 +147,6 @@
           <div class="mark-top-rule"></div>
         </div>
         <div class="mark-name">PRELUDE</div>
-        <div class="mark-bottom">
-          <div class="mark-short-rule"></div>
-          <div class="mark-sub">automation config</div>
-        </div>
       </div>
     </div>
   </div>
@@ -138,7 +158,6 @@
         <div class="mark">
           <div class="mark-top"><div class="mark-accent"></div><div class="mark-top-rule"></div></div>
           <div class="mark-name">PRELUDE</div>
-          <div class="mark-bottom"><div class="mark-short-rule"></div><div class="mark-sub">automation config</div></div>
         </div>
         <div class="card-label" style="color:#999;">large — splash / header</div>
       </div>
@@ -146,7 +165,6 @@
         <div class="mark">
           <div class="mark-top"><div class="mark-accent"></div><div class="mark-top-rule"></div></div>
           <div class="mark-name">PRELUDE</div>
-          <div class="mark-bottom"><div class="mark-short-rule"></div><div class="mark-sub">automation config</div></div>
         </div>
         <div class="card-label" style="color:#999;">medium — toolbar / nav</div>
       </div>
@@ -154,7 +172,6 @@
         <div class="mark">
           <div class="mark-top"><div class="mark-accent"></div><div class="mark-top-rule"></div></div>
           <div class="mark-name">PRELUDE</div>
-          <div class="mark-bottom"><div class="mark-short-rule"></div><div class="mark-sub">automation config</div></div>
         </div>
         <div class="card-label" style="color:#999;">small — footer / badge</div>
       </div>
@@ -162,55 +179,66 @@
   </div>
 
   <div>
+    <div class="section-label">DOMAIN-SPECIFIC LOGO — OPTIONAL SUBTEXT</div>
+    <div class="two-col">
+      <div class="card light-bg sz-lg" style="padding: 2.5rem;">
+        <div class="mark">
+          <div class="mark-top"><div class="mark-accent"></div><div class="mark-top-rule"></div></div>
+          <div class="mark-name">PRELUDE</div>
+          <div class="mark-bottom"><div class="mark-short-rule"></div><div class="mark-sub">automation config</div></div>
+        </div>
+      </div>
+      <div class="card dark-bg sz-lg" style="padding: 2.5rem;">
+        <div class="mark">
+          <div class="mark-top"><div class="mark-accent"></div><div class="mark-top-rule"></div></div>
+          <div class="mark-name">PRELUDE</div>
+          <div class="mark-bottom"><div class="mark-short-rule"></div><div class="mark-sub">automation config</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:11px; font-family:var(--font-sans); color:var(--color-text-tertiary); margin-top:0.75rem; line-height:1.7;">
+      The subtext line is optional and domain-specific. It describes the scope or context in which Prelude is deployed. Use it only on product-specific variants — not on the primary mark. Keep it lowercase, Space Mono tracked, and update it to match the deployment context.
+    </div>
+  </div>
+
+  <div>
     <div class="section-label">STANDALONE ICON MARK</div>
     <div class="four-col">
       <div class="card light-bg" style="padding:1.5rem; display:flex; flex-direction:column; align-items:center; gap:1rem;">
-        <div class="icon-wrap on-light">
-          <div class="icon-mark icon-lg">
-            <div class="icon-line icon-line-dim"></div>
-            <div class="icon-line icon-line-bold"></div>
-            <div class="icon-line icon-line-dim"></div>
-            <div class="icon-line icon-line-dim"></div>
-            <div class="icon-line icon-line-dim"></div>
-          </div>
-        </div>
-        <div class="card-label" style="color:#999;">48px</div>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="48" height="48">
+          <rect width="32" height="32" fill="#111111"/>
+          <line x1="6" y1="10" x2="26" y2="10" stroke="#333333" stroke-width="1"/>
+          <line x1="6" y1="10" x2="14" y2="10" stroke="#e0e0e0" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="6" y="25" font-family="'Space Mono','Courier New',monospace" font-size="16" font-weight="400" fill="#e0e0e0">P</text>
+        </svg>
+        <div class="card-label" style="color:#999;">48px on light</div>
       </div>
       <div class="card dark-bg" style="padding:1.5rem; display:flex; flex-direction:column; align-items:center; gap:1rem;">
-        <div class="icon-wrap on-dark">
-          <div class="icon-mark icon-lg">
-            <div class="icon-line icon-line-dim"></div>
-            <div class="icon-line icon-line-bold"></div>
-            <div class="icon-line icon-line-dim"></div>
-            <div class="icon-line icon-line-dim"></div>
-            <div class="icon-line icon-line-dim"></div>
-          </div>
-        </div>
-        <div class="card-label" style="color:#666;">48px dark</div>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="48" height="48">
+          <rect width="32" height="32" fill="#f5f5f5"/>
+          <line x1="6" y1="10" x2="26" y2="10" stroke="#cccccc" stroke-width="1"/>
+          <line x1="6" y1="10" x2="14" y2="10" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="6" y="25" font-family="'Space Mono','Courier New',monospace" font-size="16" font-weight="400" fill="#111111">P</text>
+        </svg>
+        <div class="card-label" style="color:#666;">48px on dark</div>
       </div>
       <div class="card light-bg" style="padding:1.5rem; display:flex; flex-direction:column; align-items:center; gap:1rem;">
-        <div class="icon-wrap on-light">
-          <div class="icon-mark icon-md">
-            <div class="icon-line icon-line-dim"></div>
-            <div class="icon-line icon-line-bold"></div>
-            <div class="icon-line icon-line-dim"></div>
-            <div class="icon-line icon-line-dim"></div>
-            <div class="icon-line icon-line-dim"></div>
-          </div>
-        </div>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+          <rect width="32" height="32" fill="#111111"/>
+          <line x1="6" y1="10" x2="26" y2="10" stroke="#333333" stroke-width="1"/>
+          <line x1="6" y1="10" x2="14" y2="10" stroke="#e0e0e0" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="6" y="25" font-family="'Space Mono','Courier New',monospace" font-size="16" font-weight="400" fill="#e0e0e0">P</text>
+        </svg>
         <div class="card-label" style="color:#999;">32px</div>
       </div>
-      <div class="card light-bg" style="padding:1.5rem; display:flex; flex-direction:column; align-items:center; gap:1rem;">
-        <div class="icon-wrap on-light">
-          <div class="icon-mark icon-sm">
-            <div class="icon-line icon-line-dim"></div>
-            <div class="icon-line icon-line-bold"></div>
-            <div class="icon-line icon-line-dim"></div>
-            <div class="icon-line icon-line-dim"></div>
-            <div class="icon-line icon-line-dim"></div>
-          </div>
-        </div>
-        <div class="card-label" style="color:#999;">16px favicon</div>
+      <div class="card dark-bg" style="padding:1.5rem; display:flex; flex-direction:column; align-items:center; gap:1rem;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16">
+          <rect width="32" height="32" fill="#f5f5f5"/>
+          <line x1="6" y1="10" x2="26" y2="10" stroke="#cccccc" stroke-width="1"/>
+          <line x1="6" y1="10" x2="14" y2="10" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="6" y="25" font-family="'Space Mono','Courier New',monospace" font-size="16" font-weight="400" fill="#111111">P</text>
+        </svg>
+        <div class="card-label" style="color:#666;">16px favicon</div>
       </div>
     </div>
   </div>
@@ -249,24 +277,24 @@
     <div class="section-label">TYPOGRAPHY</div>
     <div class="card" style="background:var(--color-background-secondary);">
       <div class="type-row">
-        <div class="type-meta">PRIMARY — MONOSPACE / WORDMARK</div>
+        <div class="type-meta">PRIMARY — SPACE MONO / WORDMARK</div>
         <div style="font-family:var(--font-mono); font-size:28px; font-weight:400; color:var(--color-text-primary); letter-spacing:3px;">PRELUDE</div>
-        <div style="font-family:var(--font-sans); font-size:10px; color:var(--color-text-tertiary); margin-top:4px;">Monospace — all caps, tracking +3px — wordmark and UI labels only</div>
+        <div style="font-family:var(--font-sans); font-size:10px; color:var(--color-text-tertiary); margin-top:4px;">Space Mono — all caps, tracking +3px — wordmark and UI labels only</div>
       </div>
       <div class="type-row">
-        <div class="type-meta">SECONDARY — MONOSPACE / SUBTITLE</div>
+        <div class="type-meta">SECONDARY — SPACE MONO / SUBTEXT</div>
         <div style="font-family:var(--font-mono); font-size:13px; font-weight:400; color:var(--color-text-secondary); letter-spacing:3px;">automation config</div>
-        <div style="font-family:var(--font-sans); font-size:10px; color:var(--color-text-tertiary); margin-top:4px;">Monospace — lowercase only, tracking +3px — scope descriptor</div>
+        <div style="font-family:var(--font-sans); font-size:10px; color:var(--color-text-tertiary); margin-top:4px;">Space Mono — lowercase only, tracking +3px — domain-specific scope descriptor</div>
       </div>
       <div class="type-row">
-        <div class="type-meta">UI BODY — SANS-SERIF</div>
+        <div class="type-meta">UI BODY — INTER</div>
         <div style="font-family:var(--font-sans); font-size:14px; font-weight:400; color:var(--color-text-primary); line-height:1.6;">Interface text, labels, descriptions, and supporting copy.</div>
-        <div style="font-family:var(--font-sans); font-size:10px; color:var(--color-text-tertiary); margin-top:4px;">System sans-serif — 14px / 400 — all UI prose</div>
+        <div style="font-family:var(--font-sans); font-size:10px; color:var(--color-text-tertiary); margin-top:4px;">Inter — 14px / 400 — all UI prose</div>
       </div>
       <div class="type-row">
-        <div class="type-meta">UI LABELS — SPACED CAPS</div>
+        <div class="type-meta">UI LABELS — INTER / SPACED CAPS</div>
         <div style="font-family:var(--font-sans); font-size:10px; font-weight:400; color:var(--color-text-tertiary); letter-spacing:3px;">SECTION LABEL</div>
-        <div style="font-family:var(--font-sans); font-size:10px; color:var(--color-text-tertiary); margin-top:4px;">System sans-serif — 10px / 400 / tracking +3px — section headers</div>
+        <div style="font-family:var(--font-sans); font-size:10px; color:var(--color-text-tertiary); margin-top:4px;">Inter — 10px / 400 / tracking +3px — section headers</div>
       </div>
     </div>
   </div>
@@ -278,22 +306,74 @@
         <div class="usage-title do">✓ DO</div>
         <div style="font-size:12px; color:var(--color-text-secondary); line-height:1.8;">
           Use on clean light or dark backgrounds only<br>
-          Keep subtitle lowercase always<br>
+          Keep subtext lowercase and domain-specific<br>
           Maintain accent line flush left<br>
           Use icon mark at 16px and above<br>
-          Update subtitle to reflect current scope
+          Omit subtext on the primary mark
         </div>
       </div>
       <div class="usage-card">
         <div class="usage-title dont">✗ DON'T</div>
         <div style="font-size:12px; color:var(--color-text-secondary); line-height:1.8;">
           Don't use on busy or photographic backgrounds<br>
-          Don't uppercase the subtitle<br>
+          Don't uppercase the subtext<br>
           Don't add color to the wordmark<br>
           Don't stretch or skew the mark<br>
-          Don't omit the accent line
+          Don't add subtext to the primary mark
         </div>
       </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">EXPORT ASSETS — TRANSPARENT BACKGROUND</div>
+    <div style="font-size:11px; font-family:var(--font-sans); color:var(--color-text-tertiary); margin-bottom:1.25rem; line-height:1.7;">
+      Light variant = dark ink on transparent, for use on light backgrounds.<br>
+      Dark variant = light ink on transparent, for use on dark backgrounds.<br>
+      GitHub <code style="font-family:var(--font-mono); font-size:9px;">&lt;picture&gt;</code> tag: use <code style="font-family:var(--font-mono); font-size:9px;">prefers-color-scheme: dark</code> to swap to the dark variant.
+    </div>
+    <div class="export-grid">
+
+      <div class="export-card checker-light" style="border: 0.5px solid #ddd;">
+        <svg id="export-mark-light" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 44" width="160" height="35">
+          <line x1="0" y1="8" x2="200" y2="8" stroke="#cccccc" stroke-width="1"/>
+          <line x1="0" y1="8" x2="48" y2="8" stroke="#111111" stroke-width="4" stroke-linecap="round"/>
+          <text x="0" y="38" font-family="'Space Mono','Courier New',monospace" font-size="28" font-weight="400" fill="#111111" letter-spacing="3">PRELUDE</text>
+        </svg>
+        <div class="export-meta" style="color:#888;">light variant</div>
+        <div class="export-filename">prelude-mark-light.svg</div>
+      </div>
+
+      <div class="export-card checker-dark" style="border: 0.5px solid #2a2a2a;">
+        <svg id="export-mark-dark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 44" width="160" height="35">
+          <line x1="0" y1="8" x2="200" y2="8" stroke="#333333" stroke-width="1"/>
+          <line x1="0" y1="8" x2="48" y2="8" stroke="#f0f0f0" stroke-width="4" stroke-linecap="round"/>
+          <text x="0" y="38" font-family="'Space Mono','Courier New',monospace" font-size="28" font-weight="400" fill="#f0f0f0" letter-spacing="3">PRELUDE</text>
+        </svg>
+        <div class="export-meta">dark variant</div>
+        <div class="export-filename">prelude-mark-dark.svg</div>
+      </div>
+
+      <div class="export-card checker-light" style="border: 0.5px solid #ddd;">
+        <svg id="export-icon-light" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="48" height="48">
+          <line x1="6" y1="10" x2="26" y2="10" stroke="#cccccc" stroke-width="1"/>
+          <line x1="6" y1="10" x2="14" y2="10" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="6" y="25" font-family="'Space Mono','Courier New',monospace" font-size="16" font-weight="400" fill="#111111">P</text>
+        </svg>
+        <div class="export-meta" style="color:#888;">light variant</div>
+        <div class="export-filename">prelude-icon-light.svg</div>
+      </div>
+
+      <div class="export-card checker-dark" style="border: 0.5px solid #2a2a2a;">
+        <svg id="export-icon-dark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="48" height="48">
+          <line x1="6" y1="10" x2="26" y2="10" stroke="#333333" stroke-width="1"/>
+          <line x1="6" y1="10" x2="14" y2="10" stroke="#e0e0e0" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="6" y="25" font-family="'Space Mono','Courier New',monospace" font-size="16" font-weight="400" fill="#e0e0e0">P</text>
+        </svg>
+        <div class="export-meta">dark variant</div>
+        <div class="export-filename">prelude-icon-dark.svg</div>
+      </div>
+
     </div>
   </div>
 

@@ -1,7 +1,7 @@
 <br><br>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../.prelude/branding/icons/prelude-icon-dark.svg">
-  <img align="right" src="../.prelude/branding/icons/prelude-icon-light.svg" height="30" alt="prelude">
+  <img align="right" src="../.prelude/branding/icons/prelude-icon-light.svg" height="40" alt="Prelude">
 </picture>
 <h1>Workflow Structure</h1>
 <br clear="both">
@@ -353,7 +353,7 @@ The entrypoint for all documentation about the workflow — what it does, how it
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../.prelude/branding/logos/prelude-mark-dark.svg">
-  <img align="left" src="../.prelude/branding/logos/prelude-wordmark-transparent.svg" height="32" alt="prelude">
+  <img align="left" src="../.prelude/branding/logos/prelude-mark-light.svg" height="32" alt="prelude">
 </picture>
 <div align="right">v1.0.0</div>
 <br clear="both">

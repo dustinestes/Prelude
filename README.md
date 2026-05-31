@@ -6,7 +6,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".prelude/branding/logos/prelude-mark-dark.svg">
-  <img alt="prelude" src=".prelude/branding/logos/prelude-mark-transparent.svg" height="120">
+  <img alt="prelude" src=".prelude/branding/logos/prelude-mark-light.svg" height="60">
 </picture>
 
 <br/><br/>
@@ -207,7 +207,7 @@ MIT License with an Attribution Condition — free to use, fork, and modify. The
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".prelude/branding/logos/prelude-mark-dark.svg">
-  <img align="left" src=".prelude/branding/logos/prelude-wordmark-transparent.svg" height="32" alt="prelude">
+  <img align="left" src=".prelude/branding/logos/prelude-mark-light.svg" height="32" alt="prelude">
 </picture>
 <div align="right">v1.0.0</div>
 <br clear="both">
