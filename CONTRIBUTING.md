@@ -38,6 +38,33 @@ cd prelude
 
 To test locally, set `debugging.enabled` to `true` in the workflow's `workflow.json`. This bypasses environment checks in pre-show hooks and lets the form run in a standard PowerShell session.
 
+### Dev Container
+
+The repo ships two dev container configurations. Open the repo in VS Code and choose which one fits your task — VS Code will prompt you when both are present.
+
+**Requirements:**
+- [VS Code](https://code.visualstudio.com/) with the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine on Linux)
+
+**Usage:** Open the repository in VS Code, then run **Dev Containers: Reopen in Container** from the command palette and select the configuration you need.
+
+#### Linux container
+
+`Prelude – Linux` is the default for day-to-day framework work. All required tools — PowerShell 7+, Pester, PSScriptAnalyzer, and uv — are installed automatically on first launch. It covers:
+
+- Framework module development (`modules/`)
+- Pester test suite (`tests/`)
+- PSScriptAnalyzer
+- JSON schema validation
+
+Works with [GitHub Codespaces](https://github.com/features/codespaces) — open the repo on GitHub and choose **Code → Codespaces → Create codespace**.
+
+#### Windows container
+
+`Prelude – Windows` targets Windows-specific workflow development and iterative testing of scripts that depend on Windows tooling (e.g. `msiexec`, Windows-only commands). PowerShell 7+, Pester, and PSScriptAnalyzer are installed automatically.
+
+**Requirements:** Docker Desktop must be switched to **Windows containers mode** (right-click the system tray icon → Switch to Windows containers). GitHub Codespaces does not support Windows containers.
+
 ### Dev Tools
 
 Three tools are required to run the full local validation suite before pushing.
