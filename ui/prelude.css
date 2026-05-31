@@ -224,6 +224,23 @@ html, body {
   cursor: pointer;
 }
 
+.field-multiselect {
+  height: auto;
+  min-height: 34px;
+  max-height: 170px;
+  padding: 0;
+  background-image: none;
+  cursor: default;
+}
+
+.field-multiselect option {
+  padding: 6px 11px;
+}
+
+.field-multiselect option:checked {
+  background: var(--border-input-focus);
+}
+
 .field-checkbox {
   display: flex;
   align-items: center;

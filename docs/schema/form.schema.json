@@ -76,8 +76,8 @@
 
                 "type": {
                     "type": "string",
-                    "enum": ["text", "select", "checkbox"],
-                    "description": "Renders as <input type=\"text\">, <select>, or <input type=\"checkbox\"> respectively."
+                    "enum": ["text", "select", "multiselect", "checkbox"],
+                    "description": "Renders as <input type=\"text\">, <select>, <select multiple>, or <input type=\"checkbox\"> respectively. Multiselect values are submitted as a comma-delimited string."
                 },
 
                 "label": {

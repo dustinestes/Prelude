@@ -300,6 +300,42 @@
                 }
                 break;
 
+            case 'multiselect':
+                el = document.createElement('select');
+                el.className = 'field-select field-multiselect';
+                el.id        = name;
+                el.name      = name;
+                el.multiple  = true;
+                if (def.enabled === false) el.disabled = true;
+
+                var msOpts = Array.isArray(def.options) ? def.options : [];
+                msOpts.forEach(function (opt) {
+                    var option = document.createElement('option');
+                    option.value       = opt;
+                    option.textContent = opt;
+                    el.appendChild(option);
+                });
+
+                if (storedValues[name] !== undefined) {
+                    var msStored = storedValues[name].split(',').filter(Boolean);
+                    for (var msIdx = 0; msIdx < el.options.length; msIdx++) {
+                        el.options[msIdx].selected = msStored.indexOf(el.options[msIdx].value) !== -1;
+                    }
+                }
+
+                if (def.events && def.events.change) {
+                    el.addEventListener('change', function () {
+                        handleFieldEvent(def.events.change, name, getMultiselectValue(el));
+                    });
+                }
+
+                if (def.validation) {
+                    el.addEventListener('change', function () {
+                        setFieldError(name, validateFieldSync(def, getMultiselectValue(el)));
+                    });
+                }
+                break;
+
             case 'checkbox':
                 var wrapper = document.createElement('label');
                 wrapper.className = 'field-checkbox' + (def.enabled === false ? ' disabled' : '');
@@ -419,7 +455,7 @@
         fields.forEach(function (def) {
             if (!def.validation) return;
             var el    = document.getElementById(def.id);
-            var value = el ? (el.type === 'checkbox' ? (el.checked ? 'true' : 'false') : el.value) : '';
+            var value = el ? (el.type === 'checkbox' ? (el.checked ? 'true' : 'false') : (el.multiple ? getMultiselectValue(el) : el.value)) : '';
             var errors = validateFieldSync(def, value);
             setFieldError(def.id, errors);
             if (errors.length > 0) hasErrors = true;
@@ -497,7 +533,9 @@
         var inputs = document.querySelectorAll('input[name], select[name]');
         for (var i = 0; i < inputs.length; i++) {
             var el = inputs[i];
-            storedValues[el.name] = el.type === 'checkbox' ? (el.checked ? 'true' : 'false') : el.value;
+            if (el.type === 'checkbox') storedValues[el.name] = el.checked ? 'true' : 'false';
+            else if (el.multiple)      storedValues[el.name] = getMultiselectValue(el);
+            else                       storedValues[el.name] = el.value;
         }
     }
 
@@ -508,7 +546,9 @@
         var inputs = document.querySelectorAll('input[name], select[name]');
         for (var i = 0; i < inputs.length; i++) {
             var el = inputs[i];
-            data[el.name] = el.type === 'checkbox' ? (el.checked ? 'true' : 'false') : el.value;
+            if (el.type === 'checkbox') data[el.name] = el.checked ? 'true' : 'false';
+            else if (el.multiple)      data[el.name] = getMultiselectValue(el);
+            else                       data[el.name] = el.value;
         }
         return data;
     }
@@ -597,6 +637,14 @@
     // -------------------------------------------------------------------------
     // Utilities
     // -------------------------------------------------------------------------
+
+    function getMultiselectValue(el) {
+        var selected = [];
+        for (var i = 0; i < el.options.length; i++) {
+            if (el.options[i].selected) selected.push(el.options[i].value);
+        }
+        return selected.join(',');
+    }
 
     function pad(n) {
         return n < 10 ? '0' + n : '' + n;

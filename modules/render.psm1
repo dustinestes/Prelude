@@ -151,8 +151,8 @@
                     if ($Src.events)                { $Field.events      = $Src.events      }
                     if ($Src.validation)            { $Field.validation  = $Src.validation  }
 
-                    # Load options for select fields — from source file or inline static array
-                    if ($Src.type -eq 'select') {
+                    # Load options for select and multiselect fields — from source file or inline static array
+                    if ($Src.type -eq 'select' -or $Src.type -eq 'multiselect') {
                         if ($Src.source) {
                             $Field.options = Get-Prelude_FieldOptions -FieldDef $Src -WorkflowPath $WorkflowPath
                         } elseif ($null -ne $Src.PSObject.Properties['options']) {
