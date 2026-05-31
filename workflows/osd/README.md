@@ -1,7 +1,7 @@
 <br><br>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../.prelude/branding/icons/prelude-icon-dark.svg">
-  <img align="right" src="../../.prelude/branding/icons/prelude-icon-light.svg" height="30" alt="prelude">
+  <img align="right" src="../../.prelude/branding/icons/prelude-icon-light.svg" height="40" alt="Prelude">
 </picture>
 <h1>OSD Workflow</h1>
 <br clear="both">
@@ -335,7 +335,7 @@ Set Time Zone step        →  %Prelude_TimeZone%
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../.prelude/branding/logos/prelude-mark-dark.svg">
-  <img align="left" src="../../.prelude/branding/logos/prelude-wordmark-transparent.svg" height="32" alt="prelude">
+  <img align="left" src="../../.prelude/branding/logos/prelude-mark-light.svg" height="32" alt="prelude">
 </picture>
 <div align="right">v1.0.0</div>
 <br clear="both">
