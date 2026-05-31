@@ -158,6 +158,7 @@ Each field requires an `id` (PascalCase, unique within the form — becomes the 
 |---|---|---|
 | `text` | `<input type="text">` | Supports `placeholder`, `hint`, `validation` |
 | `select` | `<select>` | Supports static `options`, data-driven `source`, and `events.change` |
+| `multiselect` | `<select multiple>` | Supports static `options` and data-driven `source`. Submitted value is a comma-delimited string of all selected options (e.g. `"Option A,Option C"`). Hold Ctrl / Cmd to select multiple. |
 | `checkbox` | `<input type="checkbox">` | Supports `default` boolean |
 
 <br>

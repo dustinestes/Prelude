@@ -109,7 +109,7 @@
                 },
 
                 "default": {
-                    "description": "Initial value. For checkbox: boolean. For text/select: string.",
+                    "description": "Initial value. For checkbox: boolean. For text/select/multiselect: string.",
                     "oneOf": [
                         { "type": "boolean" },
                         { "type": "string" }
@@ -119,12 +119,12 @@
                 "options": {
                     "type": "array",
                     "items": { "type": "string" },
-                    "description": "Static list of option strings for a select field. Use source{} instead for data-driven lists."
+                    "description": "Static list of option strings for a select or multiselect field. Use source{} instead for data-driven lists."
                 },
 
                 "source": {
                     "$ref": "#/definitions/source",
-                    "description": "Data source for populating a select field's options at load time. Mutually exclusive with options[]."
+                    "description": "Data source for populating a select or multiselect field's options at load time. Mutually exclusive with options[]."
                 },
 
                 "events": {
