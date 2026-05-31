@@ -39,7 +39,7 @@ jobs:
           $CoverageTarget = 60  # keep in sync with .prelude/tools/pester.config.ps1
 
           $Config = & .prelude/tools/pester.config.ps1
-          $Result = Invoke-Pester -Configuration $Config -PassThru
+          $Result = Invoke-Pester -Configuration $Config
 
           $Pct      = [math]::Round($Result.CodeCoverage.CoveragePercent, 1)
           $CovIcon  = if ($Pct -ge $CoverageTarget) { "✅" } else { "❌" }
