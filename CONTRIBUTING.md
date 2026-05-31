@@ -67,7 +67,7 @@ Works with [GitHub Codespaces](https://github.com/features/codespaces) — open 
 
 ### Dev Tools
 
-Three tools are required to run the full local validation suite before pushing.
+Three tools are required to run the full local validation suite before pushing. The Pester suite also enforces a minimum of 60% line coverage across `modules/` — coverage is collected automatically and printed at the end of every run, with a JaCoCo report written to `.temp/coverage.xml`.
 
 **PowerShell modules** — install all at once from the repo root:
 
