@@ -15,11 +15,104 @@
     // -------------------------------------------------------------------------
 
     document.addEventListener('DOMContentLoaded', function () {
+        loadBranding();
         loadForm();
         loadMenu();
         initMenu();
         initPanel();
     });
+
+    // -------------------------------------------------------------------------
+    // Branding
+    // -------------------------------------------------------------------------
+
+    function loadBranding() {
+        fetch('/api/branding')
+            .then(function (r) { return r.json(); })
+            .then(function (data) { applyBranding(data); })
+            .catch(function (err) { console.error('Branding load error:', err); });
+    }
+
+    function applyBranding(data) {
+        applyTheme(data.theme);
+        applyColorOverrides(data);
+        var logos = data.logo || {};
+        if (logos.dark || logos.light) { applyLogo(data); }
+    }
+
+    function applyTheme(theme) {
+        if (theme === 'dark')  { document.documentElement.classList.add('theme-dark');  }
+        if (theme === 'light') { document.documentElement.classList.add('theme-light'); }
+    }
+
+    function applyColorOverrides(data) {
+        var css = '';
+        var theme = data.theme || 'system';
+
+        if (theme === 'dark') {
+            var darkVars = buildVarBlock(data.colors && data.colors.dark);
+            if (darkVars) { css += ':root { ' + darkVars.replace(/;(\s*)(?=\S)/g, ' !important;$1') + ' !important; } '; }
+        } else if (theme === 'light') {
+            var lightVarsF = buildVarBlock(data.colors && data.colors.light);
+            if (lightVarsF) { css += ':root { ' + lightVarsF.replace(/;(\s*)(?=\S)/g, ' !important;$1') + ' !important; } '; }
+        } else {
+            var darkVarsS  = buildVarBlock(data.colors && data.colors.dark);
+            var lightVarsS = buildVarBlock(data.colors && data.colors.light);
+            if (darkVarsS)  { css += ':root { '                                                          + darkVarsS  + ' } '; }
+            if (lightVarsS) { css += '@media (prefers-color-scheme: light) { :root:not(.theme-dark) { ' + lightVarsS + ' } } '; }
+        }
+
+        if (css) {
+            var style = document.createElement('style');
+            style.textContent = css;
+            document.head.appendChild(style);
+        }
+    }
+
+    function buildVarBlock(colors) {
+        if (!colors) { return ''; }
+        var vars = [];
+        if (colors.primary)    {
+            vars.push('--btn-bg: '            + colors.primary);
+            vars.push('--btn-hover: '         + colors.primary);
+            vars.push('--step-active-border: '+ colors.primary);
+        }
+        if (colors.accent) {
+            vars.push('--accent-line: '       + colors.accent);
+            vars.push('--border-input-focus: '+ colors.accent);
+        }
+        if (colors.background) {
+            vars.push('--bg-app: '            + colors.background);
+            vars.push('--bg-sidebar: '        + colors.background);
+        }
+        if (colors.text) {
+            vars.push('--text-primary: '      + colors.text);
+        }
+        return vars.length ? vars.join('; ') + ';' : '';
+    }
+
+    function applyLogo(data) {
+        var logos  = data.logo  || {};
+        var theme  = data.theme || 'system';
+        var effective = theme === 'dark' ? 'dark'
+                      : theme === 'light' ? 'light'
+                      : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+        var logoUrl = logos[effective]       ? '/branding/logo/' + effective
+                    : logos.dark             ? '/branding/logo/dark'
+                    : '/branding/logo/light';
+
+        var marks = document.querySelectorAll('.brand-mark');
+        for (var i = 0; i < marks.length; i++) {
+            var img = document.createElement('img');
+            img.src       = logoUrl;
+            img.alt       = 'Logo';
+            img.className = 'brand-logo';
+            marks[i].innerHTML = '';
+            marks[i].appendChild(img);
+        }
+    }
+
 
     // -------------------------------------------------------------------------
     // Menu

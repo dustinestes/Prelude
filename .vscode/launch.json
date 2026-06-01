@@ -40,6 +40,16 @@
             "args": [
                 "-WorkflowPath", "./workflows/osd"
             ]
+        },
+        {
+            "name": "Prelude: Test — Branding",
+            "type": "PowerShell",
+            "request": "launch",
+            "script": "./prelude.ps1",
+            "cwd": "${cwd}",
+            "args": [
+                "-WorkflowPath", "./workflows/_test-branding"
+            ]
         }
     ]
 }

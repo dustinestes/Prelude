@@ -10,6 +10,115 @@
 #-------------------------------------------------------------------------------------------------------------#
 #Region
 
+    function Get-Prelude_BrandingConfig {
+        <#
+        .SYNOPSIS
+        Extracts the branding configuration from the loaded workflow config.
+
+        .DESCRIPTION
+        Reads the optional branding node from a parsed workflow.json config object and returns a
+        normalized hashtable suitable for serializing to /api/branding. All fields default to safe
+        fallback values so the caller never needs to guard against null.
+
+        .PARAMETER Config
+        The parsed workflow config object (from workflow.json).
+
+        .PARAMETER WorkflowPath
+        Absolute path to the workflow directory. Used to resolve the logo path when set.
+
+        .EXAMPLE
+        Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $WorkflowPath
+
+        .INPUTS
+        None
+
+        .OUTPUTS
+        Hashtable
+
+        .NOTES
+        None
+
+        .LINK
+        None
+        #>
+
+        [CmdletBinding()]
+        Param(
+            [Parameter(Mandatory=$true)]
+            [PSCustomObject] $Config,
+            [Parameter(Mandatory=$true)]
+            [string] $WorkflowPath
+        )
+
+        begin {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+        }
+
+        process {
+            $Return = @{
+                logo      = @{ dark = $false; light = $false }
+                logo_path = @{ dark = $null;  light = $null  }
+                theme     = 'system'
+                colors    = @{
+                    dark  = @{}
+                    light = @{}
+                }
+            }
+
+            if (-not $Config.PSObject.Properties['branding'] -or $null -eq $Config.branding) {
+                return
+            }
+
+            $Branding = $Config.branding
+
+            if ($Branding.PSObject.Properties['theme'] -and $Branding.theme) {
+                $Return.theme = $Branding.theme
+            }
+
+            if ($Branding.PSObject.Properties['logo'] -and $null -ne $Branding.logo) {
+                foreach ($ThemeKey in @('dark', 'light')) {
+                    if ($Branding.logo.PSObject.Properties[$ThemeKey] -and
+                        -not [string]::IsNullOrWhiteSpace($Branding.logo.$ThemeKey)) {
+                        $ResolvedPath = Join-Path $WorkflowPath $Branding.logo.$ThemeKey
+                        if (Test-Path $ResolvedPath) {
+                            $Return.logo[$ThemeKey]      = $true
+                            $Return.logo_path[$ThemeKey] = $ResolvedPath
+                        }
+                        else {
+                            Write-Warning "          Warning: Branding logo ($ThemeKey) not found at '$ResolvedPath' — falling back to default mark"
+                        }
+                    }
+                }
+            }
+
+            if ($Branding.PSObject.Properties['colors'] -and $null -ne $Branding.colors) {
+                foreach ($ThemeKey in @('dark', 'light')) {
+                    if ($Branding.colors.PSObject.Properties[$ThemeKey] -and $null -ne $Branding.colors.$ThemeKey) {
+                        $Slots = @{}
+                        foreach ($Slot in @('primary', 'accent', 'background', 'text')) {
+                            if ($Branding.colors.$ThemeKey.PSObject.Properties[$Slot] -and
+                                -not [string]::IsNullOrWhiteSpace($Branding.colors.$ThemeKey.$Slot)) {
+                                $Slots[$Slot] = $Branding.colors.$ThemeKey.$Slot
+                            }
+                        }
+                        $Return.colors[$ThemeKey] = $Slots
+                    }
+                }
+            }
+        }
+
+        end {
+            Write-Verbose ""
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+
+            Return $Return
+        }
+    }
+
     function Get-Prelude_FreePort {
         <#
         .SYNOPSIS
@@ -828,6 +937,15 @@
                 $MenuConfig     = Build-Prelude_MenuPayload -Config $Config -PreludeVersion $PreludeVersion -WorkflowPath $WorkflowPath
                 $MenuConfigJson = $MenuConfig | ConvertTo-Json -Depth 5 -Compress
 
+                # Build branding config (logo, theme, color overrides)
+                Write-Verbose "      - Build Branding Config"
+                $BrandingConfig     = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $WorkflowPath
+                $BrandingConfigJson = @{
+                    logo   = $BrandingConfig.logo
+                    theme  = $BrandingConfig.theme
+                    colors = $BrandingConfig.colors
+                } | ConvertTo-Json -Depth 5 -Compress
+
                 # Find free port and start listener
                 $Port = Get-Prelude_FreePort
                 Write-Verbose "      - Start Listener: http://localhost:$Port/"
@@ -846,6 +964,23 @@
 
                 # UI assets live at the framework root — always <modules_dir>/../ui/
                 $UI_Path = Join-Path (Split-Path $PSScriptRoot -Parent) "ui"
+
+                # Pre-inject theme class into index.html for forced themes so the correct
+                # CSS variables apply before the first pixel is painted (eliminates FOUC).
+                $IndexHtml = Get-Content -Path (Join-Path $UI_Path "index.html") -Raw
+                if ($BrandingConfig.theme -eq 'dark' -or $BrandingConfig.theme -eq 'light') {
+                    $IndexHtml = $IndexHtml -replace '<html ', "<html class=`"theme-$($BrandingConfig.theme)`" "
+                }
+
+                # Inject preload hints for configured logo images so the browser fetches them
+                # in parallel with the initial page resources rather than waiting for the
+                # /api/branding round trip (eliminates the sequential fetch delay).
+                $LogoPreloads = ''
+                if ($BrandingConfig.logo['dark'])  { $LogoPreloads += "`n<link rel=`"preload`" as=`"image`" href=`"/branding/logo/dark`">" }
+                if ($BrandingConfig.logo['light']) { $LogoPreloads += "`n<link rel=`"preload`" as=`"image`" href=`"/branding/logo/light`">" }
+                if ($LogoPreloads) {
+                    $IndexHtml = $IndexHtml -replace '</head>', "$LogoPreloads`n</head>"
+                }
 
                 # Launch browser
                 $BrowserProcess = $null
@@ -920,7 +1055,7 @@
                         switch -Regex ($Path) {
 
                             "^/$" {
-                                Send-Prelude_FileResponse -Response $Response -FilePath (Join-Path $UI_Path "index.html") -ContentType "text/html; charset=utf-8"
+                                Send-Prelude_HttpResponse -Response $Response -Body $IndexHtml -ContentType "text/html; charset=utf-8"
                             }
 
                             "^/favicon\.svg$" {
@@ -995,6 +1130,27 @@
                                 }
                                 else {
                                     $Response.StatusCode = 405
+                                    $Response.Close()
+                                }
+                            }
+
+                            "^/api/branding$" {
+                                if ($Method -eq "GET") {
+                                    Send-Prelude_HttpResponse -Response $Response -Body $BrandingConfigJson
+                                }
+                                else {
+                                    $Response.StatusCode = 405
+                                    $Response.Close()
+                                }
+                            }
+
+                            "^/branding/logo/(dark|light)$" {
+                                $LogoTheme = $Path -replace '^/branding/logo/', ''
+                                if ($BrandingConfig.logo[$LogoTheme] -and $null -ne $BrandingConfig.logo_path[$LogoTheme]) {
+                                    Send-Prelude_FileResponse -Response $Response -FilePath $BrandingConfig.logo_path[$LogoTheme] -ContentType "image/png"
+                                }
+                                else {
+                                    $Response.StatusCode = 404
                                     $Response.Close()
                                 }
                             }

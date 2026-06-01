@@ -1,0 +1,58 @@
+{
+    "metadata": {
+        "publisher": "Prelude",
+        "name": "Prelude Test — Branding",
+        "version": "1.0.0"
+    },
+    "branding": {
+        "logo": {
+            "dark":  "assets/logo-dark.png",
+            "light": "assets/logo-light.png"
+        },
+        "theme":  "system",
+        "colors": {
+            "dark": {
+                "primary":    "#d4af37",
+                "accent":     "#f5d97a",
+                "background": "#111111",
+                "text":       "#d4af37"
+            },
+            "light": {
+                "primary":    "#f5d97a",
+                "accent":     "#d4af37",
+                "background": "#f5f5f5",
+                "text":       "#d4af37"
+            }
+        }
+    },
+    "menu": [
+
+    ],
+    "renderer": {
+        "chromium": "bin/chromium/chrome.exe",
+        "layout":   "full",
+        "window": {
+            "width":  800,
+            "height": 600
+        }
+    },
+    "hooks": {
+        "pre":    [],
+        "status": [
+            "Get-Prelude_StatusCheck_Network",
+            "Get-Prelude_StatusCheck_Power"
+        ],
+        "post":   []
+    },
+    "logging": {
+        "enabled":          false,
+        "verbose":          false,
+        "path":             "$([IO.Path]::GetTempPath())prelude",
+        "filename":         "$($Meta_Start_Formatted)_prelude_test-branding.log",
+        "format_timestamp": "yyyy-MM-dd_HHmmssZ",
+        "format_logentry":  "[$($Timestamp)] [$($Severity)] [$($CallingModule)] $($Message)"
+    },
+    "debugging": {
+        "enabled": false
+    }
+}

@@ -4,32 +4,13 @@
         "name": "Prelude Template — Minimal Layout",
         "version": "1.0.0"
     },
-    "renderer": {
-        "chromium": "bin/chromium/chrome.exe",
-        "layout":   "minimal",
-        "window": {
-            "width":  700,
-            "height": 480
+    "branding": {
+        "logo":   { "dark": "", "light": "" },
+        "theme":  "system",
+        "colors": {
+            "dark":  {},
+            "light": {}
         }
-    },
-    "logging": {
-        "enabled":          true,
-        "verbose":          true,
-        "path":             "$([IO.Path]::GetTempPath())prelude",
-        "filename":         "$($Meta_Start_Formatted)_prelude_template-minimal.log",
-        "format_timestamp": "yyyy-MM-dd_HHmmssZ",
-        "format_logentry":  "[$($Timestamp)] [$($Severity)] [$($CallingModule)] $($Message)"
-    },
-    "debugging": {
-        "enabled": false
-    },
-    "hooks": {
-        "pre":    ["Invoke-Prelude_PreShow"],
-        "status": [
-            "Get-Prelude_StatusCheck_Network",
-            "Get-Prelude_StatusCheck_Power"
-        ],
-        "post":   ["Invoke-Prelude_PostSubmit"]
     },
     "menu": [
         {
@@ -44,5 +25,32 @@
             "title": "System Diagnostics",
             "path":  "scripts/diagnostics.ps1"
         }
-    ]
+    ],
+    "renderer": {
+        "chromium": "bin/chromium/chrome.exe",
+        "layout":   "minimal",
+        "window": {
+            "width":  700,
+            "height": 480
+        }
+    },
+    "hooks": {
+        "pre":    ["Invoke-Prelude_PreShow"],
+        "status": [
+            "Get-Prelude_StatusCheck_Network",
+            "Get-Prelude_StatusCheck_Power"
+        ],
+        "post":   ["Invoke-Prelude_PostSubmit"]
+    },
+    "logging": {
+        "enabled":          true,
+        "verbose":          true,
+        "path":             "$([IO.Path]::GetTempPath())prelude",
+        "filename":         "$($Meta_Start_Formatted)_prelude_template-minimal.log",
+        "format_timestamp": "yyyy-MM-dd_HHmmssZ",
+        "format_logentry":  "[$($Timestamp)] [$($Severity)] [$($CallingModule)] $($Message)"
+    },
+    "debugging": {
+        "enabled": false
+    }
 }

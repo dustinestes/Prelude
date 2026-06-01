@@ -173,7 +173,74 @@
                     }
                 }
             }
+        },
+
+        "branding": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Optional visual branding overrides for this workflow deployment. When omitted, all framework defaults apply.",
+            "properties": {
+
+                "logo": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "description": "Per-theme PNG logo files. When set, the matching image replaces the default Prelude text mark. Recommended size: 120 × 32 px (1x), 240 × 64 px (2x for high-DPI). Provide both keys for full theme support; if only one is provided the other falls back to the Prelude CSS mark.",
+                    "properties": {
+                        "dark":  { "type": "string", "description": "Workflow-relative path to the logo shown when the dark theme is active. Example: \"assets/logo-dark.png\"" },
+                        "light": { "type": "string", "description": "Workflow-relative path to the logo shown when the light theme is active. Example: \"assets/logo-light.png\"" }
+                    }
+                },
+
+                "theme": {
+                    "type": "string",
+                    "enum": ["system", "dark", "light"],
+                    "default": "system",
+                    "description": "Controls the active color theme. \"system\" (default) follows the OS preference. \"dark\" or \"light\" forces the theme regardless of OS setting."
+                },
+
+                "colors": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "description": "Per-theme color overrides. Each slot is optional — any unset slot falls back to the framework default for that theme.",
+                    "properties": {
+                        "dark":  { "$ref": "#/definitions/colorSlots", "description": "Color overrides applied when the dark theme is active." },
+                        "light": { "$ref": "#/definitions/colorSlots", "description": "Color overrides applied when the light theme is active." }
+                    }
+                }
+
+            }
         }
 
+    },
+
+    "definitions": {
+        "colorSlots": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The four overridable color slots for a single theme. All slots are optional.",
+            "properties": {
+                "primary": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$",
+                    "description": "Primary action color. Drives the submit button background, active step border, and brand accent line. Example: \"#0052cc\""
+                },
+                "accent": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$",
+                    "description": "Secondary accent color. Drives input focus borders and hover highlights. Example: \"#0073e6\""
+                },
+                "background": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$",
+                    "description": "App background color. Drives the main app and sidebar background. Example: \"#0a0a1a\""
+                },
+                "text": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$",
+                    "description": "Primary text color. Drives field labels, step titles, and form text. Example: \"#f0f0f0\""
+                }
+            }
+        }
     }
+
 }

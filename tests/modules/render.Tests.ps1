@@ -13,6 +13,173 @@ AfterAll {
 
 
 #-------------------------------------------------------------------------------------------------------------#
+# Get-Prelude_BrandingConfig
+#-------------------------------------------------------------------------------------------------------------#
+
+Describe "Get-Prelude_BrandingConfig" {
+
+    Context "no branding node" {
+
+        It "returns system theme when branding node is absent" {
+            $Config = [PSCustomObject]@{ metadata = [PSCustomObject]@{ name = 'Test' } }
+            $Result = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $TestDrive
+            $Result.theme | Should -Be 'system'
+        }
+
+        It "returns false for both logo keys when branding node is absent" {
+            $Config = [PSCustomObject]@{ metadata = [PSCustomObject]@{ name = 'Test' } }
+            $Result = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $TestDrive
+            $Result.logo['dark']  | Should -Be $false
+            $Result.logo['light'] | Should -Be $false
+        }
+
+        It "returns empty color maps when branding node is absent" {
+            $Config = [PSCustomObject]@{ metadata = [PSCustomObject]@{ name = 'Test' } }
+            $Result = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $TestDrive
+            $Result.colors.dark.Count  | Should -Be 0
+            $Result.colors.light.Count | Should -Be 0
+        }
+
+    }
+
+    Context "theme" {
+
+        It "returns the configured theme when set" {
+            $Config = [PSCustomObject]@{
+                branding = [PSCustomObject]@{ theme = 'dark' }
+            }
+            $Result = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $TestDrive
+            $Result.theme | Should -Be 'dark'
+        }
+
+        It "defaults to system when theme is absent from branding node" {
+            $Config = [PSCustomObject]@{
+                branding = [PSCustomObject]@{}
+            }
+            $Result = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $TestDrive
+            $Result.theme | Should -Be 'system'
+        }
+
+    }
+
+    Context "logo" {
+
+        It "returns true for dark logo and resolves its path when the file exists" {
+            'PNG' | Set-Content -Path (Join-Path $TestDrive 'logo-dark.png')
+            $Config = [PSCustomObject]@{
+                branding = [PSCustomObject]@{
+                    logo = [PSCustomObject]@{ dark = 'logo-dark.png' }
+                }
+            }
+            $Result = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $TestDrive
+            $Result.logo['dark']      | Should -Be $true
+            $Result.logo_path['dark'] | Should -Not -BeNullOrEmpty
+        }
+
+        It "returns true for light logo and resolves its path when the file exists" {
+            'PNG' | Set-Content -Path (Join-Path $TestDrive 'logo-light.png')
+            $Config = [PSCustomObject]@{
+                branding = [PSCustomObject]@{
+                    logo = [PSCustomObject]@{ light = 'logo-light.png' }
+                }
+            }
+            $Result = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $TestDrive
+            $Result.logo['light']      | Should -Be $true
+            $Result.logo_path['light'] | Should -Not -BeNullOrEmpty
+        }
+
+        It "returns false for a logo key when the configured file does not exist" {
+            $Config = [PSCustomObject]@{
+                branding = [PSCustomObject]@{
+                    logo = [PSCustomObject]@{ dark = 'missing.png' }
+                }
+            }
+            $Result = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $TestDrive
+            $Result.logo['dark'] | Should -Be $false
+        }
+
+        It "returns false for both keys when logo values are empty strings" {
+            $Config = [PSCustomObject]@{
+                branding = [PSCustomObject]@{
+                    logo = [PSCustomObject]@{ dark = ''; light = '' }
+                }
+            }
+            $Result = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $TestDrive
+            $Result.logo['dark']  | Should -Be $false
+            $Result.logo['light'] | Should -Be $false
+        }
+
+        It "resolves both dark and light logos when both files exist" {
+            'PNG' | Set-Content -Path (Join-Path $TestDrive 'logo-dark.png')
+            'PNG' | Set-Content -Path (Join-Path $TestDrive 'logo-light.png')
+            $Config = [PSCustomObject]@{
+                branding = [PSCustomObject]@{
+                    logo = [PSCustomObject]@{ dark = 'logo-dark.png'; light = 'logo-light.png' }
+                }
+            }
+            $Result = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $TestDrive
+            $Result.logo['dark']  | Should -Be $true
+            $Result.logo['light'] | Should -Be $true
+        }
+
+    }
+
+    Context "colors" {
+
+        It "returns configured color slots for the dark theme" {
+            $Config = [PSCustomObject]@{
+                branding = [PSCustomObject]@{
+                    colors = [PSCustomObject]@{
+                        dark = [PSCustomObject]@{ primary = '#0052cc'; accent = '#0073e6' }
+                    }
+                }
+            }
+            $Result = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $TestDrive
+            $Result.colors.dark['primary'] | Should -Be '#0052cc'
+            $Result.colors.dark['accent']  | Should -Be '#0073e6'
+        }
+
+        It "returns configured color slots for the light theme" {
+            $Config = [PSCustomObject]@{
+                branding = [PSCustomObject]@{
+                    colors = [PSCustomObject]@{
+                        light = [PSCustomObject]@{ background = '#f0f4ff'; text = '#1a1a2e' }
+                    }
+                }
+            }
+            $Result = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $TestDrive
+            $Result.colors.light['background'] | Should -Be '#f0f4ff'
+            $Result.colors.light['text']       | Should -Be '#1a1a2e'
+        }
+
+        It "omits a color slot when its value is an empty string" {
+            $Config = [PSCustomObject]@{
+                branding = [PSCustomObject]@{
+                    colors = [PSCustomObject]@{
+                        dark = [PSCustomObject]@{ primary = ''; accent = '#0073e6' }
+                    }
+                }
+            }
+            $Result = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $TestDrive
+            $Result.colors.dark.ContainsKey('primary') | Should -Be $false
+            $Result.colors.dark['accent']              | Should -Be '#0073e6'
+        }
+
+        It "returns empty color maps when colors node is absent" {
+            $Config = [PSCustomObject]@{
+                branding = [PSCustomObject]@{ theme = 'system' }
+            }
+            $Result = Get-Prelude_BrandingConfig -Config $Config -WorkflowPath $TestDrive
+            $Result.colors.dark.Count  | Should -Be 0
+            $Result.colors.light.Count | Should -Be 0
+        }
+
+    }
+
+}
+
+
+#-------------------------------------------------------------------------------------------------------------#
 # Get-Prelude_FreePort
 #-------------------------------------------------------------------------------------------------------------#
 
