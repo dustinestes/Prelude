@@ -59,6 +59,7 @@ Prelude is a modular PowerShell automation configuration framework. It presents 
 | **Export helpers** | Pre-built functions for writing submitted values to JSON, CSV, or environment variables — call them from any post-submit hook |
 | **Menu system** | Author-defined menu entries expose custom text files and script-driven output in overlay panels — useful for field reference docs, live diagnostics, and operator guidance |
 | **Layout system** | Three UI modes configured in `workflow.json → renderer.layout`: `full` (sidebar with step list and status indicators), `minimal` (no sidebar — logo in header, status and step counter in footer), and `message` (centered prompt with customizable action buttons — ideal for approval gates and notification prompts) |
+| **Branding & customization** | Replace the Prelude mark with an organization logo, apply brand colors, and force or follow the OS dark/light theme — configured per workflow in `workflow.json → branding` |
 | **Structured logging** | Session header, lifecycle events, and custom log entries written to a structured transcript file — enabled via `workflow.json → logging.enabled` |
 
 ---
@@ -210,7 +211,7 @@ Contributions, ideas, and feedback are welcome. See [CONTRIBUTING.md](CONTRIBUTI
 
 ## How It's Licensed
 
-MIT License with an Attribution Condition — free to use, fork, and modify. The footer attribution must remain intact in any redistribution or derivative work. See [LICENSE](LICENSE) for full terms.
+MIT License with an Attribution Condition — free to use, fork, and modify. The About panel attribution must remain intact in any redistribution or derivative work. See [LICENSE](LICENSE) for full terms.
 
 ---
 
