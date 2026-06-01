@@ -9,7 +9,7 @@
             "dark":  "assets/logo-dark.png",
             "light": "assets/logo-light.png"
         },
-        "theme":  "light",
+        "theme":  "system",
         "colors": {
             "dark": {
                 "primary":    "#d4af37",
