@@ -33,16 +33,6 @@ Prelude is a modular PowerShell automation configuration framework. It presents 
 
 <br/>
 
-## What It Looks Like
-
-<picture>
-  <img src="docs/layout-showcase.gif" alt="Prelude layout showcase — full, minimal, and message modes">
-</picture>
-
----
-
-<br/>
-
 ## What It Does
 
 - **Present** a configurable browser-based form during any automation workflow — no hardcoded values or manual variable setting
@@ -50,6 +40,15 @@ Prelude is a modular PowerShell automation configuration framework. It presents 
 - **Pass** submitted values to workflow hooks for processing and export to any target system
 - **Validate** inputs before submission to enforce consistency and catch errors early
 - **Log** all activity to a structured transcript for auditing and troubleshooting
+
+---
+
+<br/>
+
+## What It Looks Like
+<picture>
+  <img src="docs/assets/layout-showcase.gif" alt="Prelude layout showcase — full, minimal, and message modes">
+</picture>
 
 ---
 
