@@ -46,9 +46,30 @@ Prelude is a modular PowerShell automation configuration framework. It presents 
 <br/>
 
 ## What It Looks Like
+
+<table>
+<tr>
+<td width="70%">
 <picture>
   <img src="docs/assets/layout-showcase.gif" alt="Prelude layout showcase — full, minimal, and message modes">
 </picture>
+</td>
+<td width="30%" valign="top">
+
+**Frames**
+
+| # | Layout | Theme |
+|---|---|---|
+| 1 | Full | Dark |
+| 2 | Full | Light |
+| 3 | Minimal | Dark |
+| 4 | Minimal | Light |
+| 5 | Message | Dark |
+| 6 | Message | Light |
+
+</td>
+</tr>
+</table>
 
 ---
 
