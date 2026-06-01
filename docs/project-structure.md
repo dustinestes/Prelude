@@ -123,7 +123,10 @@ One subdirectory per workflow. Each workflow is a self-contained package with it
 | Workflow | Purpose |
 |---|---|
 | `_template/` | Starter template — copy to create a new workflow |
-| `osd/` | Example workflow |
+| `template_full/` | Example workflow demonstrating the `full` layout — sidebar, all field types, status indicators, and menu |
+| `template_minimal/` | Example workflow demonstrating the `minimal` layout — no sidebar, logo in header, status and step counter in footer |
+| `template_message/` | Example workflow demonstrating the `message` layout — centered prompt with custom action buttons and branching post-submit hook |
+| `osd/` | Real-world OSD workflow |
 
 → See [`workflow-structure.md`](workflow-structure.md) for the full layout of a workflow directory.
 

@@ -1,0 +1,17 @@
+{
+    "title": "Maintenance Window",
+    "description": "Scheduled maintenance is about to begin. Software updates will be applied and the system will restart automatically.\n\nClick Proceed to start now, or Postpone to be reminded in 30 minutes.",
+
+    "buttons": {
+        "submit": "PROCEED",
+        "cancel": "POSTPONE"
+    },
+
+    "steps": [
+        {
+            "id": "message",
+            "title": "Message",
+            "fields": []
+        }
+    ]
+}

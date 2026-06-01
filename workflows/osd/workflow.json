@@ -6,6 +6,7 @@
     },
     "renderer": {
         "chromium": ".\\bin\\chromium\\chrome.exe",
+        "layout":   "full",
         "window": {
             "width":  800,
             "height": 600

@@ -49,6 +49,13 @@
                     "description": "Path to the Chromium executable relative to the workflow root. Example: \"bin/chromium/chrome.exe\""
                 },
 
+                "layout": {
+                    "type": "string",
+                    "enum": ["full", "minimal", "message"],
+                    "default": "full",
+                    "description": "UI layout mode. 'full' (default): sidebar with status indicators, step list, body, footer, and all navigation buttons. 'minimal': no sidebar — body is full-width, logo moves to the right of the header title, status indicators and step progress appear in the footer, all navigation buttons retained. 'message': like minimal but single-screen only, no step navigation, and action buttons are configurable via forms.json → buttons."
+                },
+
                 "window": {
                     "type": "object",
                     "required": ["width", "height"],

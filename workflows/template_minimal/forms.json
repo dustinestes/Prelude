@@ -1,0 +1,97 @@
+{
+    "title": "Minimal Layout — Quick Configuration",
+    "description": "Demonstrates the minimal layout: full-width body, logo in header, status and step counter in footer.",
+
+    "steps": [
+
+        {
+            "id": "step-one",
+            "title": "Identity",
+            "fields": [
+
+                {
+                    "id": "ComputerName",
+                    "type": "text",
+                    "label": "Computer Name",
+                    "width": "1/2",
+                    "placeholder": "WKS-CORP-0042",
+                    "hint": "Format: PREFIX-SITE-NUMBER",
+                    "validation": {
+                        "required": true,
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9-]{0,14}$",
+                        "maxlength": 15
+                    }
+                },
+
+                {
+                    "id": "Department",
+                    "type": "select",
+                    "label": "Department",
+                    "width": "1/2",
+                    "placeholder": "Select a department...",
+                    "source": {
+                        "type": "file",
+                        "path": "source/departments.json"
+                    },
+                    "validation": {
+                        "required": true
+                    }
+                }
+
+            ]
+        },
+
+        {
+            "id": "step-two",
+            "title": "Options",
+            "fields": [
+
+                {
+                    "id": "BuildType",
+                    "type": "select",
+                    "label": "Build Type",
+                    "width": "1/2",
+                    "placeholder": "Select a build type...",
+                    "options": [
+                        "Standard",
+                        "Developer",
+                        "Kiosk"
+                    ],
+                    "validation": {
+                        "required": true
+                    }
+                },
+
+                {
+                    "id": "ConfirmReady",
+                    "type": "checkbox",
+                    "label": "I have verified the information above is correct",
+                    "width": "full",
+                    "default": false
+                }
+
+            ]
+        },
+
+        {
+            "id": "step-three",
+            "title": "Review",
+            "fields": [
+
+                {
+                    "id": "Notes",
+                    "type": "text",
+                    "label": "Additional Notes",
+                    "width": "full",
+                    "placeholder": "Optional — enter any notes for the technician...",
+                    "hint": "Max 256 characters.",
+                    "validation": {
+                        "maxlength": 256
+                    }
+                }
+
+            ]
+        }
+
+    ]
+}

@@ -9,6 +9,14 @@
 <link rel="stylesheet" href="prelude.css">
 </head>
 <body>
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loading-content">
+    <div class="brand-accent"></div>
+    <div class="brand-name">PRELUDE</div>
+    <div class="loading-text">LOADING WORKFLOW...</div>
+  </div>
+</div>
+
 <div class="app">
 
   <div class="body">
@@ -29,8 +37,17 @@
 
     <div class="main">
       <div class="main-header">
-        <div class="main-title" id="main-title"></div>
-        <div class="main-desc" id="main-desc"></div>
+        <div class="main-header-text">
+          <div class="main-title" id="main-title"></div>
+          <div class="main-desc" id="main-desc"></div>
+        </div>
+        <div class="header-brand">
+          <div class="brand-top">
+            <div class="brand-accent"></div>
+            <div class="brand-rule"></div>
+          </div>
+          <div class="brand-name">PRELUDE</div>
+        </div>
       </div>
       <div class="rule"></div>
 
@@ -52,6 +69,8 @@
       <button class="app-footer-btn" id="menu-btn">&#8943;</button>
       <div class="menu-dropdown" id="menu-dropdown"></div>
     </div>
+    <div class="app-footer-status" id="app-footer-status"></div>
+    <div class="app-footer-step" id="app-footer-step"></div>
     <div class="app-footer-meta" id="footer-meta">v1.0.0 · prelude</div>
   </div>
 

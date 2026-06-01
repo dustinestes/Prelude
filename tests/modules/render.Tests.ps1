@@ -362,6 +362,72 @@ Describe "Build-Prelude_FormPayload" {
 
     }
 
+    Context "layout" {
+
+        It "defaults layout to 'full' when not specified" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @([PSCustomObject]@{ id = 'step-one'; title = 'Step One'; fields = @() })
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef
+
+            $Result.layout | Should -Be 'full'
+        }
+
+        It "passes through 'minimal' layout" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @([PSCustomObject]@{ id = 'step-one'; title = 'Step One'; fields = @() })
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef -Layout 'minimal'
+
+            $Result.layout | Should -Be 'minimal'
+        }
+
+        It "passes through 'message' layout" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @([PSCustomObject]@{ id = 'step-one'; title = 'Step One'; fields = @() })
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef -Layout 'message'
+
+            $Result.layout | Should -Be 'message'
+        }
+
+        It "includes buttons from forms.json when present" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                buttons     = [PSCustomObject]@{ submit = 'START'; cancel = 'POSTPONE' }
+                steps       = @([PSCustomObject]@{ id = 'step-one'; title = 'Step One'; fields = @() })
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef -Layout 'message'
+
+            $Result.form.buttons.submit | Should -Be 'START'
+            $Result.form.buttons.cancel | Should -Be 'POSTPONE'
+        }
+
+        It "sets buttons to null in the payload when not defined in forms.json" {
+            $FormDef = [PSCustomObject]@{
+                title       = 'Test'
+                description = 'Test form'
+                steps       = @([PSCustomObject]@{ id = 'step-one'; title = 'Step One'; fields = @() })
+            }
+
+            $Result = Build-Prelude_FormPayload -FormDef $FormDef
+
+            $Result.form.buttons | Should -BeNullOrEmpty
+        }
+
+    }
+
     Context "status hooks" {
 
         It "returns an empty status array when no hooks are provided" {

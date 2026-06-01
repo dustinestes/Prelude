@@ -1,0 +1,48 @@
+{
+    "metadata": {
+        "publisher": "Prelude",
+        "name": "Prelude Template — Minimal Layout",
+        "version": "1.0.0"
+    },
+    "renderer": {
+        "chromium": "bin/chromium/chrome.exe",
+        "layout":   "minimal",
+        "window": {
+            "width":  700,
+            "height": 480
+        }
+    },
+    "logging": {
+        "enabled":          true,
+        "verbose":          true,
+        "path":             "$([IO.Path]::GetTempPath())prelude",
+        "filename":         "$($Meta_Start_Formatted)_prelude_template-minimal.log",
+        "format_timestamp": "yyyy-MM-dd_HHmmssZ",
+        "format_logentry":  "[$($Timestamp)] [$($Severity)] [$($CallingModule)] $($Message)"
+    },
+    "debugging": {
+        "enabled": false
+    },
+    "hooks": {
+        "pre":    ["Invoke-Prelude_PreShow"],
+        "status": [
+            "Get-Prelude_StatusCheck_Network",
+            "Get-Prelude_StatusCheck_Power"
+        ],
+        "post":   ["Invoke-Prelude_PostSubmit"]
+    },
+    "menu": [
+        {
+            "label": "Help",
+            "type":  "text",
+            "title": "Field Reference",
+            "path":  "docs/help.txt"
+        },
+        {
+            "label": "Diagnostics",
+            "type":  "script",
+            "title": "System Diagnostics",
+            "path":  "scripts/diagnostics.ps1"
+        }
+    ]
+}

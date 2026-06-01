@@ -1,31 +1,44 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "PowerShell: Template Workflow",
+            "name": "Prelude: Template — Full Layout",
             "type": "PowerShell",
             "request": "launch",
             "script": "./prelude.ps1",
             "cwd": "${cwd}",
             "args": [
-                "-Verbose",
-                "-Log"
+                "-WorkflowPath", "./workflows/template_full"
             ]
         },
         {
-            "name": "PowerShell: OSD Workflow",
+            "name": "Prelude: Template — Minimal Layout",
             "type": "PowerShell",
             "request": "launch",
             "script": "./prelude.ps1",
             "cwd": "${cwd}",
             "args": [
-                "-WorkflowPath",
-                "./workflows/osd",
-                "-Verbose",
-                "-Log"
+                "-WorkflowPath", "./workflows/template_minimal"
+            ]
+        },
+        {
+            "name": "Prelude: Template — Message Layout",
+            "type": "PowerShell",
+            "request": "launch",
+            "script": "./prelude.ps1",
+            "cwd": "${cwd}",
+            "args": [
+                "-WorkflowPath", "./workflows/template_message"
+            ]
+        },
+        {
+            "name": "Prelude: OSD Workflow",
+            "type": "PowerShell",
+            "request": "launch",
+            "script": "./prelude.ps1",
+            "cwd": "${cwd}",
+            "args": [
+                "-WorkflowPath", "./workflows/osd"
             ]
         }
     ]
