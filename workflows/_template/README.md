@@ -75,7 +75,7 @@ Defined in [`modules/template.psm1`](modules/template.psm1). Each hook is stubbe
 ## How to Use It
 
 1. **Copy this directory** and rename it to match your workflow (e.g. `workflows/myworkflow/`)
-2. **Edit `workflow.json`** — update `metadata.name`, set logging paths, and add any domain-specific extension nodes
+2. **Edit `workflow.json`** — update `metadata.name`, set logging paths, toggle `logging.enabled` and `logging.verbose` as needed, and add any domain-specific extension nodes
 3. **Edit `forms.json`** — replace or extend the example fields with the inputs your workflow needs
 4. **Update source files** in `source/` — replace example data with real option lists, or remove unused files
 5. **Implement hooks** in `modules/` — replace the example stubs in `template.psm1` with domain logic, or rename the file to match your workflow

@@ -38,7 +38,7 @@ prelude/
 The entry point. Call it from any PowerShell execution context.
 
 ```powershell
-prelude.ps1 [-WorkflowPath <string>] [-Log] [-Verbose]
+prelude.ps1 [-WorkflowPath <string>]
 ```
 
 <br>
@@ -48,48 +48,45 @@ prelude.ps1 [-WorkflowPath <string>] [-Log] [-Verbose]
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `-WorkflowPath` | string | `workflows/_template` | Path to the workflow directory to load. Resolved to an absolute path at startup. |
-| `-Log` | switch | off | Enables the logging route — creates the log directory and writes the session header and footer directly to the log file. Log path is defined in `workflow.json → logging`. |
-| `-Verbose` | switch | off | Enables the verbose route — writes all operational output and the session header/footer to the console. Standard PowerShell common parameter. |
+
+All other runtime behavior — logging, verbose output, and layout — is configured in the workflow's `workflow.json`. See [Workflow Config](workflow-structure.md) for details.
 
 <br>
 
 #### Output Routes
 
-Prelude has two independent output routes. Either, both, or neither can be active for a given run.
+Prelude has two independent output routes. Either, both, or neither can be active for a given run. Both are configured in `workflow.json → logging`.
 
-| Route | Activated by | What it captures |
+| Route | Config property | What it captures |
 |---|---|---|
-| Verbose | `-Verbose` | All operational output (module imports, hook calls, submitted values) and the session header/footer — written to the console |
-| Logging | `-Log` | Only content explicitly passed to `Write-Prelude_Log` is written to the log file — no automatic capture of other output streams |
+| Verbose | `logging.verbose` | All operational output (module imports, hook calls, submitted values) — written to the console |
+| Logging | `logging.enabled` | Only content explicitly passed to `Write-Prelude_Log` is written to the log file — no automatic capture of other output streams |
 
 **Invocation examples:**
 
 ```powershell
-# Silent — no console output, no log file
+# Default — output routes determined by workflow.json
 prelude.ps1 -WorkflowPath .\workflows\osd
 
-# Verbose only — all output visible on console, nothing written to disk
-prelude.ps1 -WorkflowPath .\workflows\osd -Verbose
-
-# Log only — session header/footer in log file; console is quiet
-prelude.ps1 -WorkflowPath .\workflows\osd -Log
-
-# Both — full console output and log file written
-prelude.ps1 -WorkflowPath .\workflows\osd -Log -Verbose
+# Point at a different workflow
+prelude.ps1 -WorkflowPath .\workflows\myworkflow
 ```
+
+To toggle logging or verbose output, set `logging.enabled` or `logging.verbose` in the workflow's `workflow.json`.
 
 <br>
 
 #### Responsibilities
 
 - Resolves paths and loads the workflow's `workflow.json` into `$Config`
+- Applies `$VerbosePreference` based on `workflow.json → logging.verbose`
 - Imports all `.psm1` modules from the framework `modules/` directory
-- Starts file logging when `-Log` is passed (via `Start-Prelude_Logging` in `log.psm1`)
+- Starts file logging when `workflow.json → logging.enabled` is true (via `Start-Prelude_Logging` in `log.psm1`)
 - Imports all `.psm1` modules from the workflow's `modules/` directory
 - Calls each function listed in `workflow.json → hooks.pre` (workflow setup before the form)
 - Launches the render module and waits for the operator to submit or cancel; the render module calls each function in `workflow.json → hooks.status` to build the sidebar status indicators
 - Calls each function listed in `workflow.json → hooks.post` (workflow processing after submit)
-- Stops file logging when `-Log` is passed (via `Stop-Prelude_Logging` in `log.psm1`)
+- Stops file logging when `workflow.json → logging.enabled` is true (via `Stop-Prelude_Logging` in `log.psm1`)
 
 ---
 

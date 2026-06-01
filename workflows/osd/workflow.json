@@ -12,6 +12,8 @@
         }
     },
     "logging": {
+        "enabled":          false,
+        "verbose":          false,
         "path":             "C:\\Prelude\\Logs",
         "format_timestamp": "yyyy-MM-dd_HHmmssZ",
         "filename":         "$($Meta_Start_Formatted)_prelude_osd.log",

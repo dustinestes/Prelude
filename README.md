@@ -58,7 +58,7 @@ Prelude is a modular PowerShell automation configuration framework. It presents 
 | **Sidebar status indicators** | Script-driven status dots displayed in the sidebar at form load — powered by custom PowerShell functions so any check can be added: network, services, domain membership, or anything else |
 | **Export helpers** | Pre-built functions for writing submitted values to JSON, CSV, or environment variables — call them from any post-submit hook |
 | **Menu system** | Author-defined menu entries expose custom text files and script-driven output in overlay panels — useful for field reference docs, live diagnostics, and operator guidance |
-| **Structured logging** | Session header, lifecycle events, and custom log entries written to a structured transcript file when `-Log` is passed |
+| **Structured logging** | Session header, lifecycle events, and custom log entries written to a structured transcript file — enabled via `workflow.json → logging.enabled` |
 
 ---
 
@@ -83,7 +83,7 @@ Prelude is for automation engineers and system administrators who need to collec
 1. **Configure your fields** — define form controls in the workflow's `forms.json`
 2. **Set your sources** — point dropdown fields at JSON source files in `source/` for dynamic list population
 3. **Define events** — implement field event handlers in workflow modules
-4. **Package and deploy** — call `prelude.ps1 -WorkflowPath <path> [-Log] [-Verbose]` in the appropriate execution context
+4. **Package and deploy** — call `prelude.ps1 -WorkflowPath <path>` in the appropriate execution context
 5. **Run** — Prelude presents the form, the operator fills it in, and workflow hooks process the results
 
 ---
@@ -182,7 +182,7 @@ Each workflow in `workflows/` is a self-contained package for a specific automat
 2. **Edit `workflow.json`** to set metadata, logging, renderer settings, and any domain-specific nodes
 3. **Edit `forms.json`** to define form fields, add validation rules, and add any workflow-specific extension properties
 4. **Create or update source files** in `source/` for any dropdown fields
-5. **Deploy** — package the workflow directory and call `prelude.ps1 -WorkflowPath <path> [-Log] [-Verbose]` in your execution context
+5. **Deploy** — package the workflow directory and call `prelude.ps1 -WorkflowPath <path>` in your execution context
 
 > Full walkthrough → [`docs/getting-started.md`](docs/getting-started.md)
 

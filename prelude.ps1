@@ -1,9 +1,5 @@
-[CmdletBinding()]
 param (
-    # Path to the workflow directory to load.
-    [string]$WorkflowPath = (Join-Path -Path $PWD -ChildPath "workflows" -AdditionalChildPath "_template"),
-    # Enables file logging to the path defined in workflow.json → logging.
-    [switch]$Log
+    [string]$WorkflowPath = (Join-Path -Path $PWD -ChildPath "workflows" -AdditionalChildPath "_template")
 )
 
 
@@ -34,9 +30,12 @@ param (
     $Config.logging.path        = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.path)
     $Config.logging.filename    = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.filename)
 
+    # Apply verbose preference before any further output
+    if ($Config.logging.verbose) { $VerbosePreference = 'Continue' }
+
     # Paths
     $Path_Form                  = Join-Path $WorkflowPath "forms.json"
-    if ($Log) {
+    if ($Config.logging.enabled) {
         $Log_Path               = Join-Path $Config.logging.path $Config.logging.filename
     }
 
@@ -75,11 +74,11 @@ param (
 
     Write-Verbose "  Start Logging"
 
-    if ($Log) {
+    if ($Config.logging.enabled) {
         Start-Prelude_Logging -LogPath $Log_Path -Timestamp $Meta_Start_Formatted -Format $Config.logging.format_timestamp -EntryFormat $Config.logging.format_logentry
     }
     else {
-        Write-Verbose "    - Status: Logging disabled (pass -Log to enable)"
+        Write-Verbose "    - Status: Logging disabled (set logging.enabled = true in workflow.json to enable)"
     }
 
     Write-Verbose "  End: Start Logging"
@@ -212,7 +211,7 @@ param (
     Write-Verbose "  Stop Logging"
 
     Write-Verbose ""
-    if ($Log) {
+    if ($Config.logging.enabled) {
         Stop-Prelude_Logging -Start $Meta_Start
     }
 
