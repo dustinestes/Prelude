@@ -1,5 +1,5 @@
 param (
-    [string]$WorkflowPath = (Join-Path -Path $PWD -ChildPath "workflows" -AdditionalChildPath "_template")
+    [string]$WorkflowPath = (Join-Path -Path $PWD -ChildPath "workflows" -AdditionalChildPath "_template-full")
 )
 
 

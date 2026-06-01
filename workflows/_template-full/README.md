@@ -63,7 +63,7 @@ Wired via `workflow.json → hooks.status`. Uses the framework library in `modul
 
 ### Lifecycle Hooks
 
-Defined in [`modules/template_full.psm1`](modules/template_full.psm1).
+Defined in [`modules/template-full.psm1`](modules/template-full.psm1).
 
 | Function | Phase | Purpose |
 |---|---|---|
@@ -84,7 +84,7 @@ Defined in [`modules/template_full.psm1`](modules/template_full.psm1).
 ## How to Run It
 
 ```powershell
-.\prelude.ps1 -WorkflowPath .\workflows\template_full
+.\prelude.ps1 -WorkflowPath .\workflows\template-full
 ```
 
 Or use the **Prelude: Template — Full Layout** launch configuration in VS Code.

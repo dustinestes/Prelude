@@ -1,0 +1,199 @@
+{
+    "title": "Device Provisioning Request",
+    "description": "Complete the steps below to submit a device provisioning request. All required fields must be filled before submitting.",
+
+    "steps": [
+
+        {
+            "id": "requestor",
+            "title": "Requestor",
+            "fields": [
+
+                {
+                    "id": "FullName",
+                    "type": "text",
+                    "label": "Full Name",
+                    "width": "1/2",
+                    "placeholder": "Jane Smith",
+                    "validation": {
+                        "required": true,
+                        "maxlength": 64
+                    }
+                },
+
+                {
+                    "id": "Department",
+                    "type": "select",
+                    "label": "Department",
+                    "width": "1/2",
+                    "placeholder": "Select a department...",
+                    "options": [
+                        "Engineering",
+                        "Finance",
+                        "Human Resources",
+                        "IT Operations",
+                        "Legal",
+                        "Marketing",
+                        "Operations",
+                        "Sales"
+                    ],
+                    "validation": {
+                        "required": true
+                    }
+                },
+
+                {
+                    "id": "ManagerName",
+                    "type": "text",
+                    "label": "Manager Name",
+                    "width": "1/2",
+                    "placeholder": "John Doe",
+                    "validation": {
+                        "required": true,
+                        "maxlength": 64
+                    }
+                },
+
+                {
+                    "id": "OfficeLocation",
+                    "type": "select",
+                    "label": "Office Location",
+                    "width": "1/2",
+                    "placeholder": "Select a location...",
+                    "options": [
+                        "Austin — HQ",
+                        "Chicago — Regional",
+                        "Denver — Regional",
+                        "New York — Regional",
+                        "Remote"
+                    ],
+                    "validation": {
+                        "required": true
+                    }
+                }
+
+            ]
+        },
+
+        {
+            "id": "device",
+            "title": "Device",
+            "fields": [
+
+                {
+                    "id": "ComputerName",
+                    "type": "text",
+                    "label": "Computer Name",
+                    "width": "1/2",
+                    "placeholder": "WKS-CORP-0042",
+                    "hint": "Format: WKS-DEPT-#### — 3 to 15 characters, letters and hyphens only.",
+                    "validation": {
+                        "required": true,
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9-]{2,14}$",
+                        "maxlength": 15
+                    }
+                },
+
+                {
+                    "id": "DeviceType",
+                    "type": "select",
+                    "label": "Device Type",
+                    "width": "1/2",
+                    "placeholder": "Select a type...",
+                    "options": [
+                        "Desktop",
+                        "Laptop",
+                        "Workstation"
+                    ],
+                    "validation": {
+                        "required": true
+                    }
+                },
+
+                {
+                    "id": "PrimaryRole",
+                    "type": "select",
+                    "label": "Primary Role",
+                    "width": "full",
+                    "placeholder": "Select a role...",
+                    "options": [
+                        "Developer Workstation",
+                        "General Office",
+                        "Kiosk / Shared",
+                        "Lab / Testing",
+                        "Executive"
+                    ],
+                    "validation": {
+                        "required": true
+                    }
+                },
+
+                {
+                    "id": "SoftwarePackages",
+                    "type": "multiselect",
+                    "label": "Software Packages",
+                    "width": "full",
+                    "hint": "Hold Ctrl / Cmd to select multiple packages.",
+                    "options": [
+                        "Microsoft 365",
+                        "Adobe Creative Cloud",
+                        "Developer Tools",
+                        "VPN Client",
+                        "Endpoint Security",
+                        "IT Management Agent"
+                    ],
+                    "validation": {
+                        "required": true
+                    }
+                }
+
+            ]
+        },
+
+        {
+            "id": "network",
+            "title": "Network",
+            "fields": [
+
+                {
+                    "id": "NetworkSite",
+                    "type": "select",
+                    "label": "Network Site",
+                    "width": "1/2",
+                    "placeholder": "Select a site...",
+                    "options": [
+                        "Austin",
+                        "Chicago",
+                        "Denver",
+                        "New York",
+                        "Remote — VPN Only"
+                    ],
+                    "validation": {
+                        "required": true
+                    }
+                },
+
+                {
+                    "id": "AdminAccess",
+                    "type": "checkbox",
+                    "label": "Grant local administrator access",
+                    "width": "1/2",
+                    "default": false
+                },
+
+                {
+                    "id": "Notes",
+                    "type": "text",
+                    "label": "Additional Notes",
+                    "width": "full",
+                    "placeholder": "Any special configuration requirements or exceptions...",
+                    "validation": {
+                        "maxlength": 256
+                    }
+                }
+
+            ]
+        }
+
+    ]
+}

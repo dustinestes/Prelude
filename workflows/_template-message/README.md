@@ -53,7 +53,7 @@ The internal `$Return_ButtonChoice` value (`"Submit"` or `"Cancel"`) is what hoo
 
 ### Lifecycle Hooks
 
-Defined in [`modules/template_message.psm1`](modules/template_message.psm1).
+Defined in [`modules/template-message.psm1`](modules/template-message.psm1).
 
 | Function | Phase | Purpose |
 |---|---|---|
@@ -67,7 +67,7 @@ Defined in [`modules/template_message.psm1`](modules/template_message.psm1).
 ## How to Run It
 
 ```powershell
-.\prelude.ps1 -WorkflowPath .\workflows\template_message
+.\prelude.ps1 -WorkflowPath .\workflows\template-message
 ```
 
 Or use the **Prelude: Template — Message Layout** launch configuration in VS Code.

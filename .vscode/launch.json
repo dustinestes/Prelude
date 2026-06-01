@@ -8,7 +8,7 @@
             "script": "./prelude.ps1",
             "cwd": "${cwd}",
             "args": [
-                "-WorkflowPath", "./workflows/template_full"
+                "-WorkflowPath", "./workflows/_template-full"
             ]
         },
         {
@@ -18,7 +18,7 @@
             "script": "./prelude.ps1",
             "cwd": "${cwd}",
             "args": [
-                "-WorkflowPath", "./workflows/template_minimal"
+                "-WorkflowPath", "./workflows/_template-minimal"
             ]
         },
         {
@@ -28,17 +28,7 @@
             "script": "./prelude.ps1",
             "cwd": "${cwd}",
             "args": [
-                "-WorkflowPath", "./workflows/template_message"
-            ]
-        },
-        {
-            "name": "Prelude: OSD Workflow",
-            "type": "PowerShell",
-            "request": "launch",
-            "script": "./prelude.ps1",
-            "cwd": "${cwd}",
-            "args": [
-                "-WorkflowPath", "./workflows/osd"
+                "-WorkflowPath", "./workflows/_template-message"
             ]
         },
         {

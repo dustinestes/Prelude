@@ -33,6 +33,16 @@ Prelude is a modular PowerShell automation configuration framework. It presents 
 
 <br/>
 
+## What It Looks Like
+
+<picture>
+  <img src="docs/layout-showcase.gif" alt="Prelude layout showcase — full, minimal, and message modes">
+</picture>
+
+---
+
+<br/>
+
 ## What It Does
 
 - **Present** a configurable browser-based form during any automation workflow — no hardcoded values or manual variable setting
@@ -135,8 +145,10 @@ prelude/
 │   └── status.psm1          # Library of cross-platform status indicator functions
 ├── ui/                     # Web UI assets served by the render module
 ├── workflows/              # Workflow packages — one subdirectory per use case
-│   ├── _template/          # Starter template for new workflows
-│   └── osd/                # Example workflow
+│   ├── _template-full/     # Example — full layout
+│   ├── _template-minimal/  # Example — minimal layout
+│   ├── _template-message/  # Example — message layout
+│   └── _test-branding/     # Test fixture — branding and customization
 └── prelude.ps1             # Entry point
 ```
 
@@ -171,8 +183,10 @@ Each workflow in `workflows/` is a self-contained package for a specific automat
 
 | Workflow | Purpose |
 |---|---|
-| `_template/` | Starter template — copy and rename to create a new workflow |
-| `osd/` | Example workflow |
+| `_template-full/` | Example — full layout with sidebar, step list, status indicators, and all field types |
+| `_template-minimal/` | Example — minimal layout with full-width body, logo in header, and status in footer |
+| `_template-message/` | Example — message layout with centered prompt and configurable action buttons |
+| `_test-branding/` | Test fixture — validates logo swap, theme forcing, and color overrides; drop PNG assets into `assets/` to activate |
 
 ---
 
@@ -180,8 +194,8 @@ Each workflow in `workflows/` is a self-contained package for a specific automat
 
 ## Where To Start
 
-1. **Copy `workflows/_template/`** and rename it to match your workflow
-2. **Edit `workflow.json`** to set metadata, logging, renderer settings, and any domain-specific nodes
+1. **Copy one of the template workflows** (`_template-full`, `_template-minimal`, or `_template-message`) and rename it to match your workflow
+2. **Edit `workflow.json`** to set metadata, branding, logging, renderer settings, and any domain-specific nodes
 3. **Edit `forms.json`** to define form fields, add validation rules, and add any workflow-specific extension properties
 4. **Create or update source files** in `source/` for any dropdown fields
 5. **Deploy** — package the workflow directory and call `prelude.ps1 -WorkflowPath <path>` in your execution context

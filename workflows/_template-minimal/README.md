@@ -61,7 +61,7 @@ Wired via `workflow.json → hooks.status`. Displayed in the footer bar in minim
 
 ### Lifecycle Hooks
 
-Defined in [`modules/template_minimal.psm1`](modules/template_minimal.psm1).
+Defined in [`modules/template-minimal.psm1`](modules/template-minimal.psm1).
 
 | Function | Phase | Purpose |
 |---|---|---|
@@ -75,7 +75,7 @@ Defined in [`modules/template_minimal.psm1`](modules/template_minimal.psm1).
 ## How to Run It
 
 ```powershell
-.\prelude.ps1 -WorkflowPath .\workflows\template_minimal
+.\prelude.ps1 -WorkflowPath .\workflows\template-minimal
 ```
 
 Or use the **Prelude: Template — Minimal Layout** launch configuration in VS Code.
