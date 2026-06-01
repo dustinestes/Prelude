@@ -75,7 +75,7 @@ Prelude is a modular PowerShell automation configuration framework. It presents 
 
 <br/>
 
-## What's Inside
+## What It Features
 
 | Feature | Description |
 |---|---|
