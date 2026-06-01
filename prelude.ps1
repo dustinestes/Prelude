@@ -12,6 +12,9 @@ param (
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #Region
 
+    # Framework version - updated automatically on release via CI
+    $PreludeVersion             = "0.0.0"
+
     # Metadata — captured before any I/O so the timestamp reflects true script start
     $Meta_Start                 = (Get-Date).ToUniversalTime()
 
@@ -153,7 +156,7 @@ param (
     Write-Verbose "  Show Configuration UI"
 
     Write-Verbose "    - Launch Renderer"
-    Show-Prelude_Renderer -FormPath $Path_Form -Config $Config | Out-Null
+    Show-Prelude_Renderer -FormPath $Path_Form -Config $Config -PreludeVersion $PreludeVersion | Out-Null
     Write-Verbose "        Button Choice: $Return_ButtonChoice"
     Write-Verbose "    - Submitted Values"
     foreach ($Key in $Prelude_SubmittedValues.Keys) {

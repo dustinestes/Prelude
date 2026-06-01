@@ -7,6 +7,7 @@
     var currentStepIndex = 0;
     var stepValidity     = {};  // stepId -> true|false (undefined = not yet validated)
     var storedValues     = {};  // fieldId -> value, persists across step renders
+    var menuData         = null; // cached /api/menu response
 
     // -------------------------------------------------------------------------
     // Bootstrap
@@ -14,12 +15,25 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         loadForm();
+        loadMenu();
         initMenu();
+        initPanel();
     });
 
     // -------------------------------------------------------------------------
     // Menu
     // -------------------------------------------------------------------------
+
+    function loadMenu() {
+        fetch('/api/menu')
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                menuData = data;
+                buildMenuDropdown(data);
+                updateFooterMeta(data);
+            })
+            .catch(function (err) { console.error('Menu load error:', err); });
+    }
 
     function initMenu() {
         var btn      = document.getElementById('menu-btn');
@@ -36,13 +50,177 @@
             dropdown.classList.remove('open');
             btn.classList.remove('open');
         });
+    }
 
-        document.getElementById('menu-scripts').addEventListener('click', function () {
-            // TODO: implement Scripts panel
+    function buildMenuDropdown(data) {
+        var dropdown = document.getElementById('menu-dropdown');
+        if (!dropdown) return;
+        dropdown.innerHTML = '';
+
+        var about = document.createElement('div');
+        about.className   = 'menu-item';
+        about.textContent = 'ABOUT';
+        about.addEventListener('click', function () {
+            closeMenu();
+            openAboutPanel(data.about);
         });
+        dropdown.appendChild(about);
 
-        document.getElementById('menu-help').addEventListener('click', function () {
-            // TODO: implement Help panel
+        if (data.entries && data.entries.length > 0) {
+            data.entries.forEach(function (entry, i) {
+                var item = document.createElement('div');
+                item.className   = 'menu-item';
+                item.textContent = entry.label.toUpperCase();
+                (function (idx) {
+                    item.addEventListener('click', function () {
+                        closeMenu();
+                        openActionPanel(idx);
+                    });
+                }(i));
+                dropdown.appendChild(item);
+            });
+        }
+    }
+
+    function updateFooterMeta(data) {
+        var meta = document.getElementById('footer-meta');
+        if (!meta || !data.about || !data.about.workflow) return;
+        var wf = data.about.workflow;
+        meta.textContent = (wf.name || 'prelude') + '  v' + (wf.version || '0.0.0');
+    }
+
+    function closeMenu() {
+        var dropdown = document.getElementById('menu-dropdown');
+        var btn      = document.getElementById('menu-btn');
+        if (dropdown) dropdown.classList.remove('open');
+        if (btn)      btn.classList.remove('open');
+    }
+
+    // -------------------------------------------------------------------------
+    // Panel
+    // -------------------------------------------------------------------------
+
+    function initPanel() {
+        var overlay = document.getElementById('panel-overlay');
+        var close   = document.getElementById('panel-close');
+        if (overlay) {
+            overlay.addEventListener('click', function (e) {
+                if (e.target === overlay) closePanel();
+            });
+        }
+        if (close) {
+            close.addEventListener('click', closePanel);
+        }
+    }
+
+    function openPanel(title, bodyHtml) {
+        var overlay    = document.getElementById('panel-overlay');
+        var panelTitle = document.getElementById('panel-title');
+        var panelBody  = document.getElementById('panel-body');
+        if (!overlay) return;
+        if (panelTitle) panelTitle.textContent = title.toUpperCase();
+        if (panelBody)  panelBody.innerHTML    = bodyHtml;
+        overlay.classList.add('open');
+    }
+
+    function closePanel() {
+        var overlay = document.getElementById('panel-overlay');
+        if (overlay) overlay.classList.remove('open');
+    }
+
+    function openAboutPanel(about) {
+        var wf  = (about && about.workflow) || {};
+        var rt  = (about && about.runtime)  || {};
+        var fw  = (about && about.framework_version) || '0.0.0';
+        var chromeMatch = navigator.userAgent.match(/Chrome\/([\d.]+)/);
+        var chromeVer   = chromeMatch ? chromeMatch[1] : 'unknown';
+
+        var html =
+            '<div class="about-mark">' +
+                '<div class="brand-top">' +
+                    '<div class="brand-accent"></div>' +
+                    '<div class="brand-rule"></div>' +
+                '</div>' +
+                '<div class="brand-name">PRELUDE</div>' +
+            '</div>' +
+            '<div class="about-fw-row">' +
+                '<div class="about-fw-version">FRAMEWORK  v' + esc(fw) + '</div>' +
+                '<span class="about-version-pill pill-dim" id="about-version-pill">CHECKING...</span>' +
+            '</div>' +
+            '<div class="about-rule"></div>' +
+            '<div class="about-section-label">WORKFLOW</div>' +
+            '<div class="about-row"><div class="about-key">NAME</div><div class="about-val">'      + esc(wf.name      || '') + '</div></div>' +
+            '<div class="about-row"><div class="about-key">VERSION</div><div class="about-val">v'  + esc(wf.version   || '') + '</div></div>' +
+            '<div class="about-row"><div class="about-key">PUBLISHER</div><div class="about-val">' + esc(wf.publisher || '') + '</div></div>' +
+            '<div class="about-rule"></div>' +
+            '<div class="about-section-label">RUNTIME</div>' +
+            '<div class="about-row"><div class="about-key">PATH</div><div class="about-val">'       + esc(rt.workflow_path      || '') + '</div></div>' +
+            '<div class="about-row"><div class="about-key">POWERSHELL</div><div class="about-val">v' + esc(rt.powershell_version || '') + '</div></div>' +
+            '<div class="about-row"><div class="about-key">CHROME</div><div class="about-val">v'    + esc(chromeVer)               + '</div></div>' +
+            '<div class="about-rule"></div>' +
+            '<div class="about-links">' +
+                '<a class="about-link" href="https://github.com/dustinestes/Prelude" target="_blank">GITHUB</a>' +
+                '<a class="about-link" href="https://github.com/dustinestes/Prelude/tree/main/docs" target="_blank">DOCS</a>' +
+                '<a class="about-link" href="https://github.com/dustinestes/Prelude/blob/main/LICENSE" target="_blank">LICENSE</a>' +
+            '</div>';
+
+        openPanel('ABOUT', html);
+        checkLatestVersion(fw);
+    }
+
+    function checkLatestVersion(currentVersion) {
+        var current = (currentVersion || '').replace(/^v/, '');
+        var pill    = document.getElementById('about-version-pill');
+        if (!pill) return;
+
+        fetch('https://api.github.com/repos/dustinestes/Prelude/releases/latest')
+            .then(function (r) {
+                if (!r.ok) { throw new Error('request failed'); }
+                return r.json();
+            })
+            .then(function (data) {
+                var latest = (data.tag_name || '').replace(/^v/, '');
+                if (!latest) {
+                    pill.textContent = 'UNKNOWN';
+                    pill.className   = 'about-version-pill pill-dim';
+                } else if (latest === current) {
+                    pill.textContent = 'UP TO DATE';
+                    pill.className   = 'about-version-pill pill-ok';
+                } else {
+                    pill.textContent = 'v' + latest + ' AVAILABLE';
+                    pill.className   = 'about-version-pill pill-warn';
+                }
+            })
+            .catch(function () {
+                pill.textContent = 'UNKNOWN';
+                pill.className   = 'about-version-pill pill-dim';
+            });
+    }
+
+    function openActionPanel(index) {
+        if (!menuData || !menuData.entries || index >= menuData.entries.length) return;
+        var entry = menuData.entries[index];
+        var title = (entry.title || entry.label).toUpperCase();
+
+        openPanel(title, '<div class="panel-loading">LOADING...</div>');
+
+        fetch('/api/menu/action', {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body:    JSON.stringify({ index: index })
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (result) {
+            var panelBody = document.getElementById('panel-body');
+            if (panelBody) {
+                panelBody.innerHTML = '<pre class="panel-content">' + esc(result.content || '') + '</pre>';
+            }
+        })
+        .catch(function () {
+            var panelBody = document.getElementById('panel-body');
+            if (panelBody) {
+                panelBody.innerHTML = '<pre class="panel-content">Error loading content.</pre>';
+            }
         });
     }
 

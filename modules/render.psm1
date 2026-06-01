@@ -200,6 +200,98 @@
         }
     }
 
+    function Build-Prelude_MenuPayload {
+        <#
+        .SYNOPSIS
+        Builds the JSON payload returned by GET /api/menu.
+
+        .DESCRIPTION
+        Assembles the About data (framework version, workflow metadata, runtime info) and the
+        author-defined menu entries from workflow.json → menu into a single hashtable. Entry titles
+        default to the entry label when omitted. Returns a hashtable with 'about' and 'entries' keys.
+
+        .PARAMETER Config
+        The parsed workflow config object (from workflow.json).
+
+        .PARAMETER PreludeVersion
+        The running framework version string (e.g. "1.2.0").
+
+        .PARAMETER WorkflowPath
+        Absolute path to the workflow directory. Included in the runtime section of the About data.
+
+        .EXAMPLE
+        Build-Prelude_MenuPayload -Config $Config -PreludeVersion "1.0.0" -WorkflowPath $WorkflowPath
+
+        .INPUTS
+        None
+
+        .OUTPUTS
+        Hashtable
+
+        .NOTES
+        None
+
+        .LINK
+        None
+        #>
+
+        [CmdletBinding()]
+        Param(
+            [Parameter(Mandatory=$true)]
+            [PSCustomObject] $Config,
+            [Parameter(Mandatory=$true)]
+            [string] $PreludeVersion,
+            [Parameter(Mandatory=$true)]
+            [string] $WorkflowPath
+        )
+
+        begin {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+        }
+
+        process {
+            $MenuEntries = @()
+            if ($Config.menu) {
+                $MenuEntries = @($Config.menu | ForEach-Object {
+                    $EntryTitle_Build = $_.label
+                    if ($_.title) { $EntryTitle_Build = $_.title }
+                    @{
+                        label = $_.label
+                        type  = $_.type
+                        title = $EntryTitle_Build
+                    }
+                })
+            }
+
+            $Return = @{
+                about   = @{
+                    framework_version = $PreludeVersion
+                    workflow          = @{
+                        name      = $Config.metadata.name
+                        version   = $Config.metadata.version
+                        publisher = $Config.metadata.publisher
+                    }
+                    runtime           = @{
+                        workflow_path      = $WorkflowPath
+                        powershell_version = $PSVersionTable.PSVersion.ToString()
+                    }
+                }
+                entries = $MenuEntries
+            }
+        }
+
+        end {
+            Write-Verbose ""
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+
+            Return $Return
+        }
+    }
+
     function Get-Prelude_FieldOptions {
         <#
         .SYNOPSIS
@@ -556,9 +648,9 @@
         .DESCRIPTION
         Starts a System.Net.HttpListener on a random localhost port, serves the UI assets from the ui/
         directory, and launches Chromium in --app mode pointed at the listener. Handles /api/form,
-        /api/event, /api/validate, /api/submit, and /api/cancel endpoints. On submit, stores field
-        values in the global $Prelude_SubmittedValues hashtable and sets $Return_ButtonChoice. On
-        cancel, exits with code 1001.
+        /api/event, /api/validate, /api/submit, /api/cancel, /api/menu, and /api/menu/action endpoints.
+        On submit, stores field values in the global $Prelude_SubmittedValues hashtable and sets
+        $Return_ButtonChoice. On cancel, exits with code 1001.
 
         .PARAMETER FormPath
         Path to the form definition JSON file (e.g. .\forms.json).
@@ -591,7 +683,8 @@
             [string] $FormPath,
             [Parameter(Mandatory=$true)]
             [PSCustomObject] $Config,
-            [string] $ChromiumPath = ""
+            [string] $ChromiumPath = "",
+            [string] $PreludeVersion = "0.0.0"
         )
 
         begin {
@@ -620,6 +713,11 @@
                 Write-Verbose "      - Build Form Payload"
                 $FormPayload     = Build-Prelude_FormPayload -FormDef $Config_Form -WorkflowPath $WorkflowPath -StatusHooks $Config.hooks.status
                 $FormPayloadJson = $FormPayload | ConvertTo-Json -Depth 10 -Compress
+
+                # Build menu config (About data + author-defined entries)
+                Write-Verbose "      - Build Menu Config"
+                $MenuConfig     = Build-Prelude_MenuPayload -Config $Config -PreludeVersion $PreludeVersion -WorkflowPath $WorkflowPath
+                $MenuConfigJson = $MenuConfig | ConvertTo-Json -Depth 5 -Compress
 
                 # Find free port and start listener
                 $Port = Get-Prelude_FreePort
@@ -775,6 +873,66 @@
                                 if ($Method -eq "POST") {
                                     $ButtonChoice = "Cancel"
                                     Send-Prelude_HttpResponse -Response $Response -Body '{"status":"ok"}'
+                                }
+                                else {
+                                    $Response.StatusCode = 405
+                                    $Response.Close()
+                                }
+                            }
+
+                            "^/api/menu$" {
+                                if ($Method -eq "GET") {
+                                    Send-Prelude_HttpResponse -Response $Response -Body $MenuConfigJson
+                                }
+                                else {
+                                    $Response.StatusCode = 405
+                                    $Response.Close()
+                                }
+                            }
+
+                            "^/api/menu/action$" {
+                                if ($Method -eq "POST") {
+                                    $Reader     = [System.IO.StreamReader]::new($Request.InputStream, [System.Text.Encoding]::UTF8)
+                                    $ActionBody = $Reader.ReadToEnd() | ConvertFrom-Json
+                                    $EntryIndex = [int]$ActionBody.index
+                                    $AllEntries = @()
+                                    if ($Config.menu) { $AllEntries = @($Config.menu) }
+
+                                    if ($EntryIndex -lt 0 -or $EntryIndex -ge $AllEntries.Count) {
+                                        Send-Prelude_HttpResponse -Response $Response -Body '{"title":"Error","content":"Invalid menu entry index."}'
+                                    }
+                                    else {
+                                        $Entry      = $AllEntries[$EntryIndex]
+                                        $EntryTitle = $Entry.label
+                                        if ($Entry.title) { $EntryTitle = $Entry.title }
+                                        $EntryPath  = Join-Path $WorkflowPath $Entry.path
+
+                                        if (-not (Test-Path $EntryPath)) {
+                                            $Content = "Error: file not found at path '$($Entry.path)'"
+                                        }
+                                        elseif ($Entry.type -eq "script") {
+                                            try {
+                                                $Content = (& $EntryPath *>&1) | Out-String
+                                            }
+                                            catch {
+                                                $Content = "Error executing script: $($PSItem.Exception.Message)"
+                                            }
+                                        }
+                                        elseif ($Entry.type -eq "text") {
+                                            try {
+                                                $Content = Get-Content -Path $EntryPath -Raw -ErrorAction Stop
+                                            }
+                                            catch {
+                                                $Content = "Error reading file: $($PSItem.Exception.Message)"
+                                            }
+                                        }
+                                        else {
+                                            $Content = "Error: unknown entry type '$($Entry.type)'"
+                                        }
+
+                                        $ActionResult = @{ title = $EntryTitle; content = $Content }
+                                        Send-Prelude_HttpResponse -Response $Response -Body ($ActionResult | ConvertTo-Json -Compress)
+                                    }
                                 }
                                 else {
                                     $Response.StatusCode = 405

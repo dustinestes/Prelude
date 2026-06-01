@@ -431,6 +431,119 @@ Describe "Build-Prelude_FormPayload" {
 
 
 #-------------------------------------------------------------------------------------------------------------#
+# Build-Prelude_MenuPayload
+#-------------------------------------------------------------------------------------------------------------#
+
+Describe "Build-Prelude_MenuPayload" {
+
+    BeforeAll {
+        $script:BaseConfig = [PSCustomObject]@{
+            metadata = [PSCustomObject]@{ name = 'Test Workflow'; version = '1.0.0'; publisher = 'Acme' }
+            menu     = $null
+        }
+    }
+
+    Context "about data" {
+
+        It "includes the framework version in the about section" {
+            $Result = Build-Prelude_MenuPayload -Config $script:BaseConfig -PreludeVersion '2.3.4' -WorkflowPath 'C:\workflows\test'
+            $Result.about.framework_version | Should -Be '2.3.4'
+        }
+
+        It "includes workflow metadata in the about section" {
+            $Result = Build-Prelude_MenuPayload -Config $script:BaseConfig -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.about.workflow.name      | Should -Be 'Test Workflow'
+            $Result.about.workflow.version   | Should -Be '1.0.0'
+            $Result.about.workflow.publisher | Should -Be 'Acme'
+        }
+
+        It "includes the workflow path in the runtime section" {
+            $Result = Build-Prelude_MenuPayload -Config $script:BaseConfig -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.about.runtime.workflow_path | Should -Be 'C:\workflows\test'
+        }
+
+        It "includes a non-empty powershell_version in the runtime section" {
+            $Result = Build-Prelude_MenuPayload -Config $script:BaseConfig -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.about.runtime.powershell_version | Should -Not -BeNullOrEmpty
+        }
+
+    }
+
+    Context "entries — no menu defined" {
+
+        It "returns an empty entries array when menu is null" {
+            $Result = Build-Prelude_MenuPayload -Config $script:BaseConfig -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.entries | Should -HaveCount 0
+        }
+
+        It "returns an empty entries array when menu is an empty array" {
+            $Config = [PSCustomObject]@{
+                metadata = $BaseConfig.metadata
+                menu     = @()
+            }
+            $Result = Build-Prelude_MenuPayload -Config $Config -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.entries | Should -HaveCount 0
+        }
+
+    }
+
+    Context "entries — author-defined entries" {
+
+        It "maps label and type from each menu entry" {
+            $Config = [PSCustomObject]@{
+                metadata = $BaseConfig.metadata
+                menu     = @(
+                    [PSCustomObject]@{ label = 'Help'; type = 'text'; path = 'docs/help.txt' }
+                )
+            }
+            $Result = Build-Prelude_MenuPayload -Config $Config -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.entries | Should -HaveCount 1
+            $Result.entries[0].label | Should -Be 'Help'
+            $Result.entries[0].type  | Should -Be 'text'
+        }
+
+        It "uses the entry label as title when title is omitted" {
+            $Config = [PSCustomObject]@{
+                metadata = $BaseConfig.metadata
+                menu     = @(
+                    [PSCustomObject]@{ label = 'Help'; type = 'text'; path = 'docs/help.txt' }
+                )
+            }
+            $Result = Build-Prelude_MenuPayload -Config $Config -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.entries[0].title | Should -Be 'Help'
+        }
+
+        It "uses the explicit title when provided" {
+            $Config = [PSCustomObject]@{
+                metadata = $BaseConfig.metadata
+                menu     = @(
+                    [PSCustomObject]@{ label = 'Help'; type = 'text'; title = 'Field Reference'; path = 'docs/help.txt' }
+                )
+            }
+            $Result = Build-Prelude_MenuPayload -Config $Config -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.entries[0].title | Should -Be 'Field Reference'
+        }
+
+        It "returns all entries when multiple are defined" {
+            $Config = [PSCustomObject]@{
+                metadata = $BaseConfig.metadata
+                menu     = @(
+                    [PSCustomObject]@{ label = 'Help';        type = 'text';   path = 'docs/help.txt' }
+                    [PSCustomObject]@{ label = 'Diagnostics'; type = 'script'; path = 'scripts/diag.ps1' }
+                )
+            }
+            $Result = Build-Prelude_MenuPayload -Config $Config -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.entries | Should -HaveCount 2
+            $Result.entries[0].label | Should -Be 'Help'
+            $Result.entries[1].label | Should -Be 'Diagnostics'
+        }
+
+    }
+
+}
+
+
+#-------------------------------------------------------------------------------------------------------------#
 # Get-Prelude_FieldOptions
 #-------------------------------------------------------------------------------------------------------------#
 

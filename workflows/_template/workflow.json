@@ -28,5 +28,19 @@
             "Get-Prelude_StatusCheck_AwaitingInput"
         ],
         "post":   ["Invoke-Prelude_PostSubmit"]
-    }
+    },
+    "menu": [
+        {
+            "label": "Help",
+            "type":  "text",
+            "title": "Field Reference",
+            "path":  "docs/help.txt"
+        },
+        {
+            "label": "Diagnostics",
+            "type":  "script",
+            "title": "System Diagnostics",
+            "path":  "scripts/diagnostics.ps1"
+        }
+    ]
 }
