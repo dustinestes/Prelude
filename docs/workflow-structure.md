@@ -187,7 +187,7 @@ Controls the overall UI structure. Set in `workflow.json → renderer.layout`. D
 
 | Value | Description |
 |---|---|
-| `full` | Default. Sidebar with step sequence list and status indicators, body, footer, and all navigation buttons. |
+| `full` | Default. Sidebar with step workflow list and status indicators, body, footer, and all navigation buttons. |
 | `minimal` | No sidebar. Body expands to full window width. The Prelude logo moves to the right of the header title. Status indicators and a step progress counter (`2 / 3`) appear in the footer bar. All navigation buttons (Back, Next, Submit, Cancel) are retained. |
 | `message` | Like `minimal` but single-screen — no step navigation, no form fields. The form title and description serve as the message. Two action buttons are shown (Submit and Cancel); their labels are configurable via `forms.json → buttons`. The button choice is reported to post-submit hooks via `$Return_ButtonChoice` (`"Submit"` or `"Cancel"`). |
 
