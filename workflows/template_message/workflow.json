@@ -4,6 +4,22 @@
         "name": "Prelude Template — Message Layout",
         "version": "1.0.0"
     },
+    "branding": {
+        "logo":   { "dark": "", "light": "" },
+        "theme":  "system",
+        "colors": {
+            "dark":  {},
+            "light": {}
+        }
+    },
+    "menu": [
+        {
+            "label": "Diagnostics",
+            "type":  "script",
+            "title": "System Diagnostics",
+            "path":  "scripts/diagnostics.ps1"
+        }
+    ],
     "renderer": {
         "chromium": "bin/chromium/chrome.exe",
         "layout":   "message",
@@ -11,6 +27,11 @@
             "width":  560,
             "height": 340
         }
+    },
+    "hooks": {
+        "pre":    ["Invoke-Prelude_PreShow"],
+        "status": [],
+        "post":   ["Invoke-Prelude_PostSubmit"]
     },
     "logging": {
         "enabled":          true,
@@ -22,18 +43,5 @@
     },
     "debugging": {
         "enabled": false
-    },
-    "hooks": {
-        "pre":    ["Invoke-Prelude_PreShow"],
-        "status": [],
-        "post":   ["Invoke-Prelude_PostSubmit"]
-    },
-    "menu": [
-        {
-            "label": "Diagnostics",
-            "type":  "script",
-            "title": "System Diagnostics",
-            "path":  "scripts/diagnostics.ps1"
-        }
-    ]
+    }
 }

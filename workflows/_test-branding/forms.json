@@ -1,0 +1,58 @@
+{
+    "title": "Branding Test",
+    "description": "Verify logo swap, theme forcing, and color overrides. Change workflow.json → branding.theme to test dark, light, and system modes.",
+
+    "steps": [
+
+        {
+            "id": "step-one",
+            "title": "Color Slots",
+            "fields": [
+
+                {
+                    "id": "TextField",
+                    "type": "text",
+                    "label": "Text Field",
+                    "width": "full",
+                    "placeholder": "Enter a value...",
+                    "hint": "Input focus ring should use the accent color."
+                },
+
+                {
+                    "id": "SelectField",
+                    "type": "select",
+                    "label": "Select Field",
+                    "width": "1/2",
+                    "placeholder": "Select an option...",
+                    "options": ["Option A", "Option B", "Option C"]
+                },
+
+                {
+                    "id": "CheckboxField",
+                    "type": "checkbox",
+                    "label": "Checkbox Field",
+                    "width": "1/2",
+                    "default": false
+                }
+
+            ]
+        },
+
+        {
+            "id": "step-two",
+            "title": "Submit",
+            "fields": [
+
+                {
+                    "id": "Notes",
+                    "type": "text",
+                    "label": "Notes",
+                    "width": "full",
+                    "placeholder": "Any observations..."
+                }
+
+            ]
+        }
+
+    ]
+}

@@ -144,6 +144,43 @@ Author-defined entries that appear in the app menu below the built-in **About** 
 
 ---
 
+#### `branding` (optional)
+
+Controls the visual appearance of the UI for this workflow deployment. All properties are optional — omit the node entirely to use the default Prelude appearance.
+
+```json
+"branding": {
+    "logo": {
+        "dark":  "assets/logo-dark.png",
+        "light": "assets/logo-light.png"
+    },
+    "theme":  "system",
+    "colors": {
+        "dark":  { "primary": "#0052cc", "accent": "#0073e6", "background": "#0a0a1a", "text": "#e8eaf6" },
+        "light": { "primary": "#003d99", "accent": "#0052cc", "background": "#f0f4ff", "text": "#1a1a2e" }
+    }
+}
+```
+
+| Property | Type | Description |
+|---|---|---|
+| `logo.dark` | string | Workflow-relative path to a PNG shown when the dark theme is active |
+| `logo.light` | string | Workflow-relative path to a PNG shown when the light theme is active |
+| `theme` | `"system"` \| `"dark"` \| `"light"` | Forces the active theme, or follows the OS setting when `"system"` (default) |
+| `colors.dark.primary` | hex string | Submit button, active step border, brand accent line — dark theme |
+| `colors.dark.accent` | hex string | Input focus ring, hover highlights — dark theme |
+| `colors.dark.background` | hex string | App and sidebar background — dark theme |
+| `colors.dark.text` | hex string | Field labels, step titles, form text — dark theme |
+| `colors.light.*` | hex string | Same four slots applied when the light theme is active |
+
+Logo PNGs are recommended at 120 × 32 px (1x) or 240 × 64 px (2x for high-DPI). Each `logo` key is independent — provide only `dark`, only `light`, or both; any omitted key falls back to the Prelude CSS text mark for that theme.
+
+> The About panel always displays the Prelude mark regardless of logo configuration. This is required by the license attribution condition.
+
+→ Full customization guide: [`docs/customization.md`](customization.md)
+
+---
+
 #### `renderer.layout`
 
 Controls the overall UI structure. Set in `workflow.json → renderer.layout`. Defaults to `full` when omitted.

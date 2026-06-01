@@ -1,5 +1,6 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* Dark theme defaults — always active; overridden by the blocks below when appropriate. */
 :root {
   --bg-app:             #111111;
   --bg-sidebar:         #0d0d0d;
@@ -10,8 +11,8 @@
   --border-input-focus: #555555;
   --text-primary:       #e0e0e0;
   --text-secondary:     #888888;
-  --text-muted:         #444444;
-  --text-dim:           #333333;
+  --text-muted:         #555555;
+  --text-dim:           #555555;
   --accent-line:        #e0e0e0;
   --rule:               #2a2a2a;
   --step-active-border: #e0e0e0;
@@ -31,8 +32,11 @@
   --error:              #ef4444;
 }
 
+/* Light theme — system mode: fires when the OS preference is light and dark is not forced.
+   No class is added to <html> for system mode, so a media query is the only way to apply
+   light variables before JS runs (avoids FOUC on light-OS page load). */
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not(.theme-dark) {
     --bg-app:             #f5f5f5;
     --bg-sidebar:         #efefef;
     --bg-input:           #ffffff;
@@ -43,7 +47,7 @@
     --text-primary:       #111111;
     --text-secondary:     #666666;
     --text-muted:         #aaaaaa;
-    --text-dim:           #cccccc;
+    --text-dim:           #bbbbbb;
     --accent-line:        #111111;
     --rule:               #dddddd;
     --step-active-border: #111111;
@@ -64,6 +68,41 @@
   }
 }
 
+/* Light theme — forced mode: applied when workflow.json sets theme: "light". JS adds this
+   class to <html> at startup, overriding the dark defaults above regardless of OS preference.
+   Values are identical to the media query block above; both are required because the media
+   query only fires when the OS is already in light mode. */
+.theme-light {
+  --bg-app:             #f5f5f5;
+  --bg-sidebar:         #efefef;
+  --bg-input:           #ffffff;
+  --bg-step-active:     #e4e4e4;
+  --border:             #dedede;
+  --border-input:       #d0d0d0;
+  --border-input-focus: #999999;
+  --text-primary:       #111111;
+  --text-secondary:     #666666;
+  --text-muted:         #aaaaaa;
+  --text-dim:           #bbbbbb;
+  --accent-line:        #111111;
+  --rule:               #dddddd;
+  --step-active-border: #111111;
+  --btn-bg:             #111111;
+  --btn-text:           #f5f5f5;
+  --btn-hover:          #2a2a2a;
+  --btn-cancel-bg:      transparent;
+  --btn-cancel-text:    #999999;
+  --btn-cancel-border:  #dddddd;
+  --btn-cancel-hover:   #e8e8e8;
+  --btn-nav-bg:         #cccccc;
+  --btn-nav-text:       #444444;
+  --btn-nav-hover:      #bbbbbb;
+  --status-ok:          #16a34a;
+  --status-warn:        #d97706;
+  --status-idle:        #cccccc;
+  --error:              #dc2626;
+}
+
 html, body {
   height: 100%;
   overflow: hidden;
@@ -81,8 +120,10 @@ html, body {
   z-index: 1000;
 }
 .loading-overlay.hidden { display: none; }
-.loading-content { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.loading-text    { font-size: 9px; letter-spacing: 3px; color: var(--text-dim); margin-top: 4px; }
+.loading-content        { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.loading-text           { font-size: 9px; letter-spacing: 3px; color: var(--text-dim); margin-top: 4px; }
+.brand-mark--loading    { display: flex; flex-direction: column; align-items: center; }
+.brand-logo             { display: block; max-height: 32px; width: auto; object-fit: contain; }
 
 .app {
   display: flex;
