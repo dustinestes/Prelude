@@ -1,0 +1,39 @@
+{
+    "metadata": {
+        "publisher": "Prelude",
+        "name": "Prelude Template — Message Layout",
+        "version": "1.0.0"
+    },
+    "renderer": {
+        "chromium": "bin/chromium/chrome.exe",
+        "layout":   "message",
+        "window": {
+            "width":  560,
+            "height": 340
+        }
+    },
+    "logging": {
+        "enabled":          true,
+        "verbose":          true,
+        "path":             "$([IO.Path]::GetTempPath())prelude",
+        "filename":         "$($Meta_Start_Formatted)_prelude_template-message.log",
+        "format_timestamp": "yyyy-MM-dd_HHmmssZ",
+        "format_logentry":  "[$($Timestamp)] [$($Severity)] [$($CallingModule)] $($Message)"
+    },
+    "debugging": {
+        "enabled": false
+    },
+    "hooks": {
+        "pre":    ["Invoke-Prelude_PreShow"],
+        "status": [],
+        "post":   ["Invoke-Prelude_PostSubmit"]
+    },
+    "menu": [
+        {
+            "label": "Diagnostics",
+            "type":  "script",
+            "title": "System Diagnostics",
+            "path":  "scripts/diagnostics.ps1"
+        }
+    ]
+}

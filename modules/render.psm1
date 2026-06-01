@@ -113,7 +113,10 @@
             [Parameter(Mandatory=$false)]
             [string] $WorkflowPath = "",
             [Parameter(Mandatory=$false)]
-            [string[]] $StatusHooks = @()
+            [string[]] $StatusHooks = @(),
+            [Parameter(Mandatory=$false)]
+            [ValidateSet('full', 'minimal', 'message')]
+            [string] $Layout = 'full'
         )
 
         begin {
@@ -182,10 +185,12 @@
             }
 
             $Return = @{
+                layout = $Layout
                 form   = @{
                     title       = $FormDef.title
                     description = $FormDef.description
                     steps       = $EnrichedSteps
+                    buttons     = if ($FormDef.PSObject.Properties['buttons']) { $FormDef.buttons } else { $null }
                 }
                 status = $Status
             }
@@ -814,7 +819,8 @@
 
                 # Build enriched form payload (loads source files for all select fields)
                 Write-Verbose "      - Build Form Payload"
-                $FormPayload     = Build-Prelude_FormPayload -FormDef $Config_Form -WorkflowPath $WorkflowPath -StatusHooks $Config.hooks.status
+                $Layout          = if ($Config.renderer.layout) { $Config.renderer.layout } else { 'full' }
+                $FormPayload     = Build-Prelude_FormPayload -FormDef $Config_Form -WorkflowPath $WorkflowPath -StatusHooks $Config.hooks.status -Layout $Layout
                 $FormPayloadJson = $FormPayload | ConvertTo-Json -Depth 10 -Compress
 
                 # Build menu config (About data + author-defined entries)

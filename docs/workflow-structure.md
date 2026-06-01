@@ -144,6 +144,31 @@ Author-defined entries that appear in the app menu below the built-in **About** 
 
 ---
 
+#### `renderer.layout`
+
+Controls the overall UI structure. Set in `workflow.json → renderer.layout`. Defaults to `full` when omitted.
+
+| Value | Description |
+|---|---|
+| `full` | Default. Sidebar with step sequence list and status indicators, body, footer, and all navigation buttons. |
+| `minimal` | No sidebar. Body expands to full window width. The Prelude logo moves to the right of the header title. Status indicators and a step progress counter (`2 / 3`) appear in the footer bar. All navigation buttons (Back, Next, Submit, Cancel) are retained. |
+| `message` | Like `minimal` but single-screen — no step navigation, no form fields. The form title and description serve as the message. Two action buttons are shown (Submit and Cancel); their labels are configurable via `forms.json → buttons`. The button choice is reported to post-submit hooks via `$Return_ButtonChoice` (`"Submit"` or `"Cancel"`). |
+
+```json
+"renderer": {
+    "layout": "message",
+    "window": { "width": 560, "height": 340 }
+}
+```
+
+**When to use each layout:**
+
+- **`full`** — multi-step workflows where sidebar navigation and status visibility add value
+- **`minimal`** — focused workflows with a small number of steps where sidebar chrome is unnecessary overhead
+- **`message`** — approval gates, maintenance notices, reboot prompts, or any scenario where the goal is a single operator decision rather than data collection
+
+---
+
 ### `forms.json`
 
 The form definition. Controls everything the operator sees: steps, field layout, types, labels, validation rules, data sources, and field events. Submitted field values are passed to post-submit hooks for export using the built-in export functions or custom logic.
@@ -192,6 +217,41 @@ Each field requires an `id` (PascalCase, unique within the form — becomes the 
 | `select` | `<select>` | Supports static `options`, data-driven `source`, and `events.change` |
 | `multiselect` | `<select multiple>` | Supports static `options` and data-driven `source`. Submitted value is a comma-delimited string of all selected options (e.g. `"Option A,Option C"`). Hold Ctrl / Cmd to select multiple. |
 | `checkbox` | `<input type="checkbox">` | Supports `default` boolean |
+
+<br>
+
+#### Action Button Labels (`buttons`, message layout only)
+
+In the `message` layout, the two action buttons default to `OK` and `CANCEL`. Override either or both labels with the optional `buttons` object at the top level of `forms.json`.
+
+```json
+{
+    "title": "Maintenance Window",
+    "description": "Scheduled maintenance is about to begin...",
+    "buttons": {
+        "submit": "PROCEED",
+        "cancel": "POSTPONE"
+    },
+    "steps": [
+        { "id": "message", "title": "Message", "fields": [] }
+    ]
+}
+```
+
+The visual label shown on each button is determined by `buttons.submit` and `buttons.cancel`. The internal value reported to post-submit hooks via `$Return_ButtonChoice` is always `"Submit"` (primary button) or `"Cancel"` (secondary button), regardless of label. Use `$Return_ButtonChoice` in the post-submit hook to branch logic based on the operator's choice:
+
+```powershell
+function Invoke-Prelude_PostSubmit {
+    param()
+    if ($Return_ButtonChoice -eq 'Submit') {
+        # Operator clicked PROCEED — start the maintenance process
+    } else {
+        # Operator clicked POSTPONE — schedule a reminder, log the deferral, etc.
+    }
+}
+```
+
+`buttons` is ignored in the `full` and `minimal` layouts.
 
 <br>
 

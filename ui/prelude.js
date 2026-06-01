@@ -3,6 +3,7 @@
 
     var formDef          = null;
     var statusDef        = null;
+    var layoutDef        = 'full';
     var validationErrors = {};  // fieldId -> [error strings]
     var currentStepIndex = 0;
     var stepValidity     = {};  // stepId -> true|false (undefined = not yet validated)
@@ -230,11 +231,20 @@
             .then(function (data) {
                 formDef   = data.form;
                 statusDef = data.status;
+                layoutDef = data.layout || 'full';
+                applyLayout(layoutDef);
                 renderAll();
+                var overlay = document.getElementById('loading-overlay');
+                if (overlay) overlay.classList.add('hidden');
             })
             .catch(function (err) {
                 console.error('Failed to load form:', err);
             });
+    }
+
+    function applyLayout(layout) {
+        var app = document.querySelector('.app');
+        if (app) app.className = 'app layout-' + layout;
     }
 
     // -------------------------------------------------------------------------
@@ -246,6 +256,7 @@
         renderHeader();
         renderStatus();
         renderSteps();
+        renderStepIndicator();
         renderCurrentStep();
         updateFooterButtons();
     }
@@ -293,7 +304,8 @@
     }
 
     function renderStatus() {
-        var container = document.getElementById('sidebar-status');
+        var containerId = layoutDef === 'minimal' ? 'app-footer-status' : 'sidebar-status';
+        var container   = document.getElementById(containerId);
         if (!container) return;
         container.innerHTML = '';
         statusDef.forEach(function (item) {
@@ -304,6 +316,18 @@
                 '<div class="status-label">' + esc(item.label) + '</div>';
             container.appendChild(el);
         });
+    }
+
+    function renderStepIndicator() {
+        var el = document.getElementById('app-footer-step');
+        if (!el || layoutDef !== 'minimal' || !formDef) { if (el) el.textContent = ''; return; }
+
+        var visibleSteps = formDef.steps.filter(function (s) { return s.visible !== false; });
+        var visibleCurrent = 0;
+        for (var i = 0; i <= currentStepIndex; i++) {
+            if (formDef.steps[i] && formDef.steps[i].visible !== false) { visibleCurrent++; }
+        }
+        el.textContent = visibleCurrent + ' / ' + visibleSteps.length;
     }
 
     function renderCurrentStep() {
@@ -328,6 +352,17 @@
         var btnBack   = document.getElementById('btn-back');
         var btnNext   = document.getElementById('btn-next');
         var btnSubmit = document.getElementById('btn-submit');
+        var btnCancel = document.querySelector('.btn-cancel');
+
+        if (layoutDef === 'message') {
+            var submitLabel = (formDef && formDef.buttons && formDef.buttons.submit) ? formDef.buttons.submit : 'OK';
+            var cancelLabel = (formDef && formDef.buttons && formDef.buttons.cancel) ? formDef.buttons.cancel : 'CANCEL';
+            if (btnBack)   btnBack.style.display   = 'none';
+            if (btnNext)   btnNext.style.display   = 'none';
+            if (btnSubmit) { btnSubmit.style.display = ''; btnSubmit.textContent = submitLabel; }
+            if (btnCancel) btnCancel.textContent = cancelLabel;
+            return;
+        }
 
         var isFirst = currentStepIndex === 0;
         var isLast  = currentStepIndex === formDef.steps.length - 1;
@@ -365,6 +400,7 @@
             currentStepIndex = next;
             validationErrors = {};
             renderSteps();
+            renderStepIndicator();
             renderCurrentStep();
             updateFooterButtons();
         }
@@ -382,6 +418,7 @@
             currentStepIndex = prev;
             validationErrors = {};
             renderSteps();
+            renderStepIndicator();
             renderCurrentStep();
             updateFooterButtons();
         }
@@ -395,6 +432,7 @@
         currentStepIndex = index;
         validationErrors = {};
         renderSteps();
+        renderStepIndicator();
         renderCurrentStep();
         updateFooterButtons();
     }

@@ -23,6 +23,22 @@
             "description": "Ordered list of form steps. Steps are displayed in the sidebar and rendered one at a time. Navigation proceeds linearly using Next and Back buttons, or by clicking an enabled step in the sidebar.",
             "minItems": 1,
             "items": { "$ref": "#/definitions/step" }
+        },
+
+        "buttons": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Optional action button label overrides. Only applied in the 'message' layout — ignored in 'full' and 'minimal'. Defaults to 'OK' and 'CANCEL' when omitted. The internal button choice reported to hooks remains 'Submit' or 'Cancel' regardless of label.",
+            "properties": {
+                "submit": {
+                    "type": "string",
+                    "description": "Label for the primary action button. Example: \"START\""
+                },
+                "cancel": {
+                    "type": "string",
+                    "description": "Label for the secondary dismiss button. Example: \"POSTPONE\""
+                }
+            }
         }
 
     },
