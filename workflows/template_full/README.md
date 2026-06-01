@@ -6,7 +6,7 @@
 <h1>Template — Full Layout</h1>
 <br clear="both">
 
-Example workflow demonstrating the `full` layout — sidebar with step sequence and status indicators, all supported field types, and a menu with help text and live diagnostics.
+Example workflow demonstrating the `full` layout — sidebar with step workflow and status indicators, all supported field types, and a menu with help text and live diagnostics.
 
 <br>
 
@@ -36,7 +36,7 @@ Example workflow demonstrating the `full` layout — sidebar with step sequence 
 
 ### Layout
 
-`full` — sidebar with step sequence list and status indicators, body, footer with all navigation buttons.
+`full` — sidebar with step workflow list and status indicators, body, footer with all navigation buttons.
 
 ### Form Fields
 

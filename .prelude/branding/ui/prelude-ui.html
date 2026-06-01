@@ -228,21 +228,21 @@
     letter-spacing: 2px;
   }
 
-  .seq-label {
+  .workflow-label {
     font-size: 9px;
     letter-spacing: 2px;
     color: var(--text-dim);
     margin-bottom: 8px;
   }
 
-  .seq-list {
+  .workflow-list {
     display: flex;
     flex-direction: column;
     gap: 2px;
     margin-bottom: 16px;
   }
 
-  .seq-item {
+  .workflow-item {
     font-size: 11px;
     color: var(--text-muted);
     padding: 5px 8px;
@@ -252,7 +252,7 @@
     transition: color 0.2s;
   }
 
-  .seq-item.active {
+  .workflow-item.active {
     color: var(--text-primary);
     background: var(--bg-step-active);
     border-left-color: var(--step-active-border);
@@ -446,13 +446,13 @@
         </div>
       </div>
 
-      <div class="seq-label">SEQUENCE</div>
-      <div class="seq-list">
-        <div class="seq-item active">01 &nbsp;config</div>
-        <div class="seq-item">02 &nbsp;partition</div>
-        <div class="seq-item">03 &nbsp;image</div>
-        <div class="seq-item">04 &nbsp;drivers</div>
-        <div class="seq-item">05 &nbsp;finalize</div>
+      <div class="workflow-label">WORKFLOW</div>
+      <div class="workflow-list">
+        <div class="workflow-item active">01 &nbsp;config</div>
+        <div class="workflow-item">02 &nbsp;partition</div>
+        <div class="workflow-item">03 &nbsp;image</div>
+        <div class="workflow-item">04 &nbsp;drivers</div>
+        <div class="workflow-item">05 &nbsp;finalize</div>
       </div>
 
       <div class="sidebar-status">
@@ -528,7 +528,7 @@
 
       <div class="footer">
         <div class="footer-meta">v1.0.0 · prelude</div>
-        <button class="btn-primary">BEGIN SEQUENCE</button>
+        <button class="btn-primary">BEGIN WORKFLOW</button>
       </div>
     </div>
   </div>

@@ -181,9 +181,9 @@ html, body {
 .brand-rule   { flex: 1; height: 1px; background: var(--rule); }
 .brand-name   { font-size: 15px; font-weight: 400; color: var(--text-primary); letter-spacing: 3px; line-height: 1.2; }
 
-.seq-label { font-size: 9px; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 8px; }
-.seq-list  { display: flex; flex-direction: column; gap: 2px; margin-bottom: 16px; }
-.seq-item  {
+.workflow-label { font-size: 9px; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 8px; }
+.workflow-list  { display: flex; flex-direction: column; gap: 2px; margin-bottom: 16px; }
+.workflow-item  {
   font-size: 11px;
   color: var(--text-muted);
   padding: 5px 8px;
@@ -192,11 +192,11 @@ html, body {
   letter-spacing: 1px;
   cursor: default;
 }
-.seq-item.clickable       { color: var(--text-secondary); cursor: pointer; }
-.seq-item.clickable:hover { background: var(--bg-step-active); color: var(--text-primary); }
-.seq-item.active          { color: var(--text-primary); background: var(--bg-step-active); border-left-color: var(--step-active-border); }
-.seq-item.disabled        { opacity: 0.4; cursor: not-allowed; }
-.seq-item.invalid         { border-left-color: var(--error); }
+.workflow-item.clickable       { color: var(--text-secondary); cursor: pointer; }
+.workflow-item.clickable:hover { background: var(--bg-step-active); color: var(--text-primary); }
+.workflow-item.active          { color: var(--text-primary); background: var(--bg-step-active); border-left-color: var(--step-active-border); }
+.workflow-item.disabled        { opacity: 0.4; cursor: not-allowed; }
+.workflow-item.invalid         { border-left-color: var(--error); }
 
 .sidebar-status { margin-top: auto; display: flex; flex-direction: column; }
 .status-item    { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid var(--border); }

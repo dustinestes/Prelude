@@ -366,7 +366,7 @@
     }
 
     function renderSteps() {
-        var list = document.getElementById('seq-list');
+        var list = document.getElementById('workflow-list');
         if (!list) return;
         list.innerHTML = '';
 
@@ -376,7 +376,7 @@
             displayIndex++;
 
             var el      = document.createElement('div');
-            var classes = ['seq-item'];
+            var classes = ['workflow-item'];
 
             if (i === currentStepIndex)                  classes.push('active');
             else if (!step.enabled)                      classes.push('disabled');
