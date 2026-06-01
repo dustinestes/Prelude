@@ -544,6 +544,123 @@ Describe "Build-Prelude_MenuPayload" {
 
 
 #-------------------------------------------------------------------------------------------------------------#
+# Invoke-Prelude_MenuAction
+#-------------------------------------------------------------------------------------------------------------#
+
+Describe "Invoke-Prelude_MenuAction" {
+
+    BeforeAll {
+        $script:MenuConfig = [PSCustomObject]@{
+            metadata = [PSCustomObject]@{ name = 'Test'; version = '1.0.0'; publisher = 'Test' }
+            menu     = $null
+        }
+    }
+
+    Context "invalid index" {
+
+        It "returns an error result when the index is negative" {
+            $Result = Invoke-Prelude_MenuAction -Config $script:MenuConfig -EntryIndex -1 -WorkflowPath $TestDrive
+            $Result.title   | Should -Be 'Error'
+            $Result.content | Should -BeLike '*Invalid*'
+        }
+
+        It "returns an error result when menu is null and any index is given" {
+            $Result = Invoke-Prelude_MenuAction -Config $script:MenuConfig -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.title   | Should -Be 'Error'
+            $Result.content | Should -BeLike '*Invalid*'
+        }
+
+        It "returns an error result when the index exceeds the entry count" {
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Help'; type = 'text'; path = 'help.txt' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 5 -WorkflowPath $TestDrive
+            $Result.title   | Should -Be 'Error'
+            $Result.content | Should -BeLike '*Invalid*'
+        }
+
+    }
+
+    Context "missing file" {
+
+        It "returns an error result when the entry path does not exist" {
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Help'; type = 'text'; path = 'nonexistent.txt' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.content | Should -BeLike '*not found*'
+        }
+
+    }
+
+    Context "text entry" {
+
+        It "returns file contents for a text entry" {
+            'Field reference content.' | Set-Content -Path (Join-Path $TestDrive 'help.txt') -NoNewline
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Help'; type = 'text'; path = 'help.txt' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.content | Should -Be 'Field reference content.'
+        }
+
+        It "uses the label as title when title is omitted" {
+            'content' | Set-Content -Path (Join-Path $TestDrive 'help.txt')
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Help'; type = 'text'; path = 'help.txt' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.title | Should -Be 'Help'
+        }
+
+        It "uses the explicit title when provided" {
+            'content' | Set-Content -Path (Join-Path $TestDrive 'help.txt')
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Help'; type = 'text'; title = 'Field Reference'; path = 'help.txt' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.title | Should -Be 'Field Reference'
+        }
+
+    }
+
+    Context "script entry" {
+
+        It "returns stdout from a script entry" {
+            '"hello from script"' | Set-Content -Path (Join-Path $TestDrive 'diag.ps1')
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Diag'; type = 'script'; path = 'diag.ps1' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.content | Should -BeLike '*hello from script*'
+        }
+
+    }
+
+    Context "unknown entry type" {
+
+        It "returns an error result for an unrecognised type" {
+            'content' | Set-Content -Path (Join-Path $TestDrive 'file.xyz')
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'X'; type = 'unknown'; path = 'file.xyz' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.content | Should -BeLike "*unknown entry type*"
+        }
+
+    }
+
+}
+
+
+#-------------------------------------------------------------------------------------------------------------#
 # Get-Prelude_FieldOptions
 #-------------------------------------------------------------------------------------------------------------#
 

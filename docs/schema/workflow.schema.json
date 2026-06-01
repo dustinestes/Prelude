@@ -125,6 +125,35 @@
                     "description": "Functions to call after the operator submits. Example: [\"Invoke-Prelude_PostSubmit\"]"
                 }
             }
+        },
+
+        "menu": {
+            "type": "array",
+            "description": "Optional author-defined menu entries. Each entry appears in the app menu below the built-in About entry. Omit or leave empty if no entries are needed.",
+            "items": {
+                "type": "object",
+                "required": ["label", "type", "path"],
+                "additionalProperties": false,
+                "properties": {
+                    "label": {
+                        "type": "string",
+                        "description": "Text shown in the menu dropdown."
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": ["script", "text"],
+                        "description": "Entry type: 'script' executes a .ps1 and captures stdout; 'text' reads a plain-text file."
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "Panel header when the entry is open. Defaults to label when omitted."
+                    },
+                    "path": {
+                        "type": "string",
+                        "description": "Workflow-relative path to the .ps1 or .txt file."
+                    }
+                }
+            }
         }
 
     }

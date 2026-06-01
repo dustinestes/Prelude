@@ -292,6 +292,109 @@
         }
     }
 
+    function Invoke-Prelude_MenuAction {
+        <#
+        .SYNOPSIS
+        Executes a menu action and returns its output as a title/content hashtable.
+
+        .DESCRIPTION
+        Looks up the entry at the given index in workflow.json → menu, then either executes the
+        script in the current PowerShell session (capturing all output streams) or reads the text
+        file and returns its contents. Returns a hashtable with 'title' and 'content' keys. All
+        error conditions (bad index, missing file, unknown type) return a descriptive message in
+        the content field rather than throwing.
+
+        .PARAMETER Config
+        The parsed workflow config object (from workflow.json).
+
+        .PARAMETER EntryIndex
+        Zero-based index of the entry in workflow.json → menu.
+
+        .PARAMETER WorkflowPath
+        Absolute path to the workflow directory. Used to resolve the entry's relative path.
+
+        .EXAMPLE
+        Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $WorkflowPath
+
+        .INPUTS
+        None
+
+        .OUTPUTS
+        Hashtable
+
+        .NOTES
+        None
+
+        .LINK
+        None
+        #>
+
+        [CmdletBinding()]
+        Param(
+            [Parameter(Mandatory=$true)]
+            [PSCustomObject] $Config,
+            [Parameter(Mandatory=$true)]
+            [int] $EntryIndex,
+            [Parameter(Mandatory=$true)]
+            [string] $WorkflowPath
+        )
+
+        begin {
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+        }
+
+        process {
+            $AllEntries = @()
+            if ($Config.menu) { $AllEntries = @($Config.menu) }
+
+            if ($EntryIndex -lt 0 -or $EntryIndex -ge $AllEntries.Count) {
+                $Return = @{ title = 'Error'; content = 'Invalid menu entry index.' }
+            }
+            else {
+                $Entry      = $AllEntries[$EntryIndex]
+                $EntryTitle = $Entry.label
+                if ($Entry.title) { $EntryTitle = $Entry.title }
+                $EntryPath  = Join-Path $WorkflowPath $Entry.path
+
+                if (-not (Test-Path $EntryPath)) {
+                    $Content = "Error: file not found at path '$($Entry.path)'"
+                }
+                elseif ($Entry.type -eq "script") {
+                    try {
+                        $Content = (& $EntryPath *>&1) | Out-String
+                    }
+                    catch {
+                        $Content = "Error executing script: $($PSItem.Exception.Message)"
+                    }
+                }
+                elseif ($Entry.type -eq "text") {
+                    try {
+                        $Content = Get-Content -Path $EntryPath -Raw -ErrorAction Stop
+                    }
+                    catch {
+                        $Content = "Error reading file: $($PSItem.Exception.Message)"
+                    }
+                }
+                else {
+                    $Content = "Error: unknown entry type '$($Entry.type)'"
+                }
+
+                $Return = @{ title = $EntryTitle; content = $Content }
+            }
+        }
+
+        end {
+            Write-Verbose ""
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "--------------------------------------------------------------------------------------------------"
+
+            Return $Return
+        }
+    }
+
     function Get-Prelude_FieldOptions {
         <#
         .SYNOPSIS
@@ -892,47 +995,10 @@
 
                             "^/api/menu/action$" {
                                 if ($Method -eq "POST") {
-                                    $Reader     = [System.IO.StreamReader]::new($Request.InputStream, [System.Text.Encoding]::UTF8)
-                                    $ActionBody = $Reader.ReadToEnd() | ConvertFrom-Json
-                                    $EntryIndex = [int]$ActionBody.index
-                                    $AllEntries = @()
-                                    if ($Config.menu) { $AllEntries = @($Config.menu) }
-
-                                    if ($EntryIndex -lt 0 -or $EntryIndex -ge $AllEntries.Count) {
-                                        Send-Prelude_HttpResponse -Response $Response -Body '{"title":"Error","content":"Invalid menu entry index."}'
-                                    }
-                                    else {
-                                        $Entry      = $AllEntries[$EntryIndex]
-                                        $EntryTitle = $Entry.label
-                                        if ($Entry.title) { $EntryTitle = $Entry.title }
-                                        $EntryPath  = Join-Path $WorkflowPath $Entry.path
-
-                                        if (-not (Test-Path $EntryPath)) {
-                                            $Content = "Error: file not found at path '$($Entry.path)'"
-                                        }
-                                        elseif ($Entry.type -eq "script") {
-                                            try {
-                                                $Content = (& $EntryPath *>&1) | Out-String
-                                            }
-                                            catch {
-                                                $Content = "Error executing script: $($PSItem.Exception.Message)"
-                                            }
-                                        }
-                                        elseif ($Entry.type -eq "text") {
-                                            try {
-                                                $Content = Get-Content -Path $EntryPath -Raw -ErrorAction Stop
-                                            }
-                                            catch {
-                                                $Content = "Error reading file: $($PSItem.Exception.Message)"
-                                            }
-                                        }
-                                        else {
-                                            $Content = "Error: unknown entry type '$($Entry.type)'"
-                                        }
-
-                                        $ActionResult = @{ title = $EntryTitle; content = $Content }
-                                        Send-Prelude_HttpResponse -Response $Response -Body ($ActionResult | ConvertTo-Json -Compress)
-                                    }
+                                    $Reader       = [System.IO.StreamReader]::new($Request.InputStream, [System.Text.Encoding]::UTF8)
+                                    $ActionBody   = $Reader.ReadToEnd() | ConvertFrom-Json
+                                    $ActionResult = Invoke-Prelude_MenuAction -Config $Config -EntryIndex ([int]$ActionBody.index) -WorkflowPath $WorkflowPath
+                                    Send-Prelude_HttpResponse -Response $Response -Body ($ActionResult | ConvertTo-Json -Compress)
                                 }
                                 else {
                                     $Response.StatusCode = 405
