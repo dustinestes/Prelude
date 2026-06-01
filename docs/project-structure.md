@@ -47,7 +47,7 @@ prelude.ps1 [-WorkflowPath <string>]
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `-WorkflowPath` | string | `workflows/_template` | Path to the workflow directory to load. Resolved to an absolute path at startup. |
+| `-WorkflowPath` | string | `workflows/_template-full` | Path to the workflow directory to load. Resolved to an absolute path at startup. |
 
 All other runtime behavior — logging, verbose output, and layout — is configured in the workflow's `workflow.json`. See [Workflow Config](workflow-structure.md) for details.
 
@@ -66,7 +66,7 @@ Prelude has two independent output routes. Either, both, or neither can be activ
 
 ```powershell
 # Default — output routes determined by workflow.json
-prelude.ps1 -WorkflowPath .\workflows\osd
+prelude.ps1 -WorkflowPath .\workflows\_template-full
 
 # Point at a different workflow
 prelude.ps1 -WorkflowPath .\workflows\myworkflow
@@ -122,12 +122,10 @@ One subdirectory per workflow. Each workflow is a self-contained package with it
 
 | Workflow | Purpose |
 |---|---|
-| `_template/` | Starter template — copy to create a new workflow |
-| `template_full/` | Example workflow demonstrating the `full` layout — sidebar, all field types, status indicators, and menu |
-| `template_minimal/` | Example workflow demonstrating the `minimal` layout — no sidebar, logo in header, status and step counter in footer |
-| `template_message/` | Example workflow demonstrating the `message` layout — centered prompt with custom action buttons and branching post-submit hook |
+| `_template-full/` | Example workflow demonstrating the `full` layout — sidebar, all field types, status indicators, and menu |
+| `_template-minimal/` | Example workflow demonstrating the `minimal` layout — no sidebar, logo in header, status and step counter in footer |
+| `_template-message/` | Example workflow demonstrating the `message` layout — centered prompt with custom action buttons and branching post-submit hook |
 | `_test-branding/` | Test workflow for validating logo swap, theme forcing, and color overrides — drop PNG assets into `assets/` to activate |
-| `osd/` | Real-world OSD workflow |
 
 → See [`workflow-structure.md`](workflow-structure.md) for the full layout of a workflow directory.
 
