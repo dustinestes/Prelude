@@ -12,6 +12,8 @@
         }
     },
     "logging": {
+        "enabled":          true,
+        "verbose":          true,
         "path":             "$([IO.Path]::GetTempPath())prelude",
         "filename":         "$($Meta_Start_Formatted)_prelude_<workflowname>.log",
         "format_timestamp": "yyyy-MM-dd_HHmmssZ",
