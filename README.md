@@ -45,6 +45,25 @@ Prelude is a modular PowerShell automation configuration framework. It presents 
 
 <br/>
 
+## What's Inside
+
+| Feature | Description |
+|---|---|
+| **Multi-step forms** | Forms are organized into sequential steps with back/next navigation and sidebar progress tracking |
+| **Field types** | Text inputs, single-select dropdowns, multi-select lists, and checkboxes — each with label, placeholder, hint, and validation support |
+| **Dynamic data sources** | Dropdown options loaded from JSON files at render time — no hardcoding, no redeployment to update lists |
+| **Dependent field filtering** | Selecting a value in one field filters the options of dependent fields in real time via server-side event handlers |
+| **Server-side validation** | Fields can declare custom PowerShell validation functions that run on blur and on submit — access any external system directly from the validator |
+| **Lifecycle hooks** | Pre-show and post-submit hook arrays call named functions in order — run environment checks before the form, write results anywhere after submit |
+| **Sidebar status indicators** | Script-driven status dots displayed in the sidebar at form load — powered by custom PowerShell functions so any check can be added: network, services, domain membership, or anything else |
+| **Export helpers** | Pre-built functions for writing submitted values to JSON, CSV, or environment variables — call them from any post-submit hook |
+| **Menu system** | Author-defined menu entries expose custom text files and script-driven output in overlay panels — useful for field reference docs, live diagnostics, and operator guidance |
+| **Structured logging** | Session header, lifecycle events, and custom log entries written to a structured transcript file when `-Log` is passed |
+
+---
+
+<br/>
+
 ## Who It's For
 
 Prelude is for automation engineers and system administrators who need to collect structured operator input as part of a PowerShell workflow — without building a custom interface from scratch.

@@ -431,6 +431,236 @@ Describe "Build-Prelude_FormPayload" {
 
 
 #-------------------------------------------------------------------------------------------------------------#
+# Build-Prelude_MenuPayload
+#-------------------------------------------------------------------------------------------------------------#
+
+Describe "Build-Prelude_MenuPayload" {
+
+    BeforeAll {
+        $script:BaseConfig = [PSCustomObject]@{
+            metadata = [PSCustomObject]@{ name = 'Test Workflow'; version = '1.0.0'; publisher = 'Acme' }
+            menu     = $null
+        }
+    }
+
+    Context "about data" {
+
+        It "includes the framework version in the about section" {
+            $Result = Build-Prelude_MenuPayload -Config $script:BaseConfig -PreludeVersion '2.3.4' -WorkflowPath 'C:\workflows\test'
+            $Result.about.framework_version | Should -Be '2.3.4'
+        }
+
+        It "includes workflow metadata in the about section" {
+            $Result = Build-Prelude_MenuPayload -Config $script:BaseConfig -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.about.workflow.name      | Should -Be 'Test Workflow'
+            $Result.about.workflow.version   | Should -Be '1.0.0'
+            $Result.about.workflow.publisher | Should -Be 'Acme'
+        }
+
+        It "includes the workflow path in the runtime section" {
+            $Result = Build-Prelude_MenuPayload -Config $script:BaseConfig -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.about.runtime.workflow_path | Should -Be 'C:\workflows\test'
+        }
+
+        It "includes a non-empty powershell_version in the runtime section" {
+            $Result = Build-Prelude_MenuPayload -Config $script:BaseConfig -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.about.runtime.powershell_version | Should -Not -BeNullOrEmpty
+        }
+
+    }
+
+    Context "entries — no menu defined" {
+
+        It "returns an empty entries array when menu is null" {
+            $Result = Build-Prelude_MenuPayload -Config $script:BaseConfig -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.entries | Should -HaveCount 0
+        }
+
+        It "returns an empty entries array when menu is an empty array" {
+            $Config = [PSCustomObject]@{
+                metadata = $BaseConfig.metadata
+                menu     = @()
+            }
+            $Result = Build-Prelude_MenuPayload -Config $Config -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.entries | Should -HaveCount 0
+        }
+
+    }
+
+    Context "entries — author-defined entries" {
+
+        It "maps label and type from each menu entry" {
+            $Config = [PSCustomObject]@{
+                metadata = $BaseConfig.metadata
+                menu     = @(
+                    [PSCustomObject]@{ label = 'Help'; type = 'text'; path = 'docs/help.txt' }
+                )
+            }
+            $Result = Build-Prelude_MenuPayload -Config $Config -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.entries | Should -HaveCount 1
+            $Result.entries[0].label | Should -Be 'Help'
+            $Result.entries[0].type  | Should -Be 'text'
+        }
+
+        It "uses the entry label as title when title is omitted" {
+            $Config = [PSCustomObject]@{
+                metadata = $BaseConfig.metadata
+                menu     = @(
+                    [PSCustomObject]@{ label = 'Help'; type = 'text'; path = 'docs/help.txt' }
+                )
+            }
+            $Result = Build-Prelude_MenuPayload -Config $Config -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.entries[0].title | Should -Be 'Help'
+        }
+
+        It "uses the explicit title when provided" {
+            $Config = [PSCustomObject]@{
+                metadata = $BaseConfig.metadata
+                menu     = @(
+                    [PSCustomObject]@{ label = 'Help'; type = 'text'; title = 'Field Reference'; path = 'docs/help.txt' }
+                )
+            }
+            $Result = Build-Prelude_MenuPayload -Config $Config -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.entries[0].title | Should -Be 'Field Reference'
+        }
+
+        It "returns all entries when multiple are defined" {
+            $Config = [PSCustomObject]@{
+                metadata = $BaseConfig.metadata
+                menu     = @(
+                    [PSCustomObject]@{ label = 'Help';        type = 'text';   path = 'docs/help.txt' }
+                    [PSCustomObject]@{ label = 'Diagnostics'; type = 'script'; path = 'scripts/diag.ps1' }
+                )
+            }
+            $Result = Build-Prelude_MenuPayload -Config $Config -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.entries | Should -HaveCount 2
+            $Result.entries[0].label | Should -Be 'Help'
+            $Result.entries[1].label | Should -Be 'Diagnostics'
+        }
+
+    }
+
+}
+
+
+#-------------------------------------------------------------------------------------------------------------#
+# Invoke-Prelude_MenuAction
+#-------------------------------------------------------------------------------------------------------------#
+
+Describe "Invoke-Prelude_MenuAction" {
+
+    BeforeAll {
+        $script:MenuConfig = [PSCustomObject]@{
+            metadata = [PSCustomObject]@{ name = 'Test'; version = '1.0.0'; publisher = 'Test' }
+            menu     = $null
+        }
+    }
+
+    Context "invalid index" {
+
+        It "returns an error result when the index is negative" {
+            $Result = Invoke-Prelude_MenuAction -Config $script:MenuConfig -EntryIndex -1 -WorkflowPath $TestDrive
+            $Result.title   | Should -Be 'Error'
+            $Result.content | Should -BeLike '*Invalid*'
+        }
+
+        It "returns an error result when menu is null and any index is given" {
+            $Result = Invoke-Prelude_MenuAction -Config $script:MenuConfig -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.title   | Should -Be 'Error'
+            $Result.content | Should -BeLike '*Invalid*'
+        }
+
+        It "returns an error result when the index exceeds the entry count" {
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Help'; type = 'text'; path = 'help.txt' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 5 -WorkflowPath $TestDrive
+            $Result.title   | Should -Be 'Error'
+            $Result.content | Should -BeLike '*Invalid*'
+        }
+
+    }
+
+    Context "missing file" {
+
+        It "returns an error result when the entry path does not exist" {
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Help'; type = 'text'; path = 'nonexistent.txt' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.content | Should -BeLike '*not found*'
+        }
+
+    }
+
+    Context "text entry" {
+
+        It "returns file contents for a text entry" {
+            'Field reference content.' | Set-Content -Path (Join-Path $TestDrive 'help.txt') -NoNewline
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Help'; type = 'text'; path = 'help.txt' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.content | Should -Be 'Field reference content.'
+        }
+
+        It "uses the label as title when title is omitted" {
+            'content' | Set-Content -Path (Join-Path $TestDrive 'help.txt')
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Help'; type = 'text'; path = 'help.txt' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.title | Should -Be 'Help'
+        }
+
+        It "uses the explicit title when provided" {
+            'content' | Set-Content -Path (Join-Path $TestDrive 'help.txt')
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Help'; type = 'text'; title = 'Field Reference'; path = 'help.txt' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.title | Should -Be 'Field Reference'
+        }
+
+    }
+
+    Context "script entry" {
+
+        It "returns stdout from a script entry" {
+            '"hello from script"' | Set-Content -Path (Join-Path $TestDrive 'diag.ps1')
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Diag'; type = 'script'; path = 'diag.ps1' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.content | Should -BeLike '*hello from script*'
+        }
+
+    }
+
+    Context "unknown entry type" {
+
+        It "returns an error result for an unrecognised type" {
+            'content' | Set-Content -Path (Join-Path $TestDrive 'file.xyz')
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'X'; type = 'unknown'; path = 'file.xyz' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.content | Should -BeLike "*unknown entry type*"
+        }
+
+    }
+
+}
+
+
+#-------------------------------------------------------------------------------------------------------------#
 # Get-Prelude_FieldOptions
 #-------------------------------------------------------------------------------------------------------------#
 

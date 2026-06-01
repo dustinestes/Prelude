@@ -112,6 +112,38 @@ function Invoke-Prelude_PostSubmit {
 
 ---
 
+#### `menu` (optional)
+
+Author-defined entries that appear in the app menu below the built-in **About** entry. Omit the node or leave it as an empty array if no entries are needed.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `label` | string | Yes | Text shown in the menu dropdown |
+| `type` | `"script"` \| `"text"` | Yes | `script` executes a `.ps1` and displays stdout; `text` reads a plain-text file |
+| `title` | string | No | Panel header when the entry is open. Defaults to `label` if omitted |
+| `path` | string | Yes | Workflow-relative path to the `.ps1` or `.txt` file |
+
+```json
+"menu": [
+    {
+        "label": "Help",
+        "type": "text",
+        "title": "Field Reference",
+        "path": "docs/help.txt"
+    },
+    {
+        "label": "Diagnostics",
+        "type": "script",
+        "title": "Device Diagnostics",
+        "path": "scripts/diagnostics.ps1"
+    }
+]
+```
+
+`script` entries run in the active PowerShell session and have access to all loaded modules and global variables (`$Config`, `$WorkflowPath`, `$Config_Form`). All output streams are captured and displayed in a scrollable panel. `text` entries render the file contents as-is — no Markdown processing.
+
+---
+
 ### `forms.json`
 
 The form definition. Controls everything the operator sees: steps, field layout, types, labels, validation rules, data sources, and field events. Submitted field values are passed to post-submit hooks for export using the built-in export functions or custom logic.

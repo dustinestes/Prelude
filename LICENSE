@@ -14,16 +14,26 @@ furnished to do so, subject to the following conditions:
 
 2. ATTRIBUTION CONDITION (Additional Requirement):
    Any redistribution, fork, derivative work, or publicly deployed version of
-   this Software — in whole or in part — must retain the footer attribution
-   element in its entirety and without modification. This includes all text,
-   hyperlinks, and attribution content present in the original footer. The
-   footer may not be removed, hidden, obscured, or altered in any way.
+   this Software — in whole or in part — must retain the following attribution
+   elements in their entirety and without modification:
+
+   a. THE MENU: The application menu (the button that opens the dropdown) must
+      remain visible and accessible to the end user at all times. It may not be
+      removed, hidden, or disabled.
+
+   b. THE ABOUT ENTRY: The "About" entry in the application menu must remain
+      present, visible, and selectable. It may not be removed, renamed, hidden,
+      or reordered out of the menu.
+
+   c. THE ABOUT PANEL: The content of the About overlay panel must remain
+      unchanged in its entirety. This includes all text, version information,
+      runtime details, links, and any other content present in the original
+      About panel. The panel may not be removed, disabled, altered, or have any
+      of its content modified, obscured, or replaced.
 
    All other visual elements — including but not limited to colors, logos,
-   typography, branding, and layout — may be freely modified or replaced.
-
-   The required footer element displays the following attribution:
-     prelude — automation config — github.com/dustinestes/prelude
+   typography, branding, layout, and workflow-level menu entries — may be
+   freely modified or replaced.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
