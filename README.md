@@ -48,7 +48,7 @@ Prelude is a modular PowerShell automation configuration framework. It presents 
 ## What It Looks Like
 
 <picture>
-  <img src="docs/assets/layout-showcase.gif" alt="Prelude layout showcase — full, minimal, and message modes">
+  <img src=".prelude/docs/assets/layout-showcase.gif" alt="Prelude layout showcase — full, minimal, and message modes">
 </picture>
 
 ---
@@ -84,7 +84,7 @@ Prelude is for automation engineers and system administrators who need to collec
 - Administrators who need auditable, consistent input collection as part of automated processes
 - Teams standardizing operator interaction across multiple automation scenarios
 
-> See [`docs/examples.md`](docs/examples.md) for real-world scenarios showing how the hook model maps to different use cases.
+> See [Examples](https://github.com/dustinestes/Prelude/blob/main/.prelude/docs/examples.md) for real-world scenarios showing how the hook model maps to different use cases.
 
 ---
 
@@ -97,6 +97,8 @@ Prelude is for automation engineers and system administrators who need to collec
 3. **Define events** — implement field event handlers in workflow modules
 4. **Package and deploy** — call `prelude.ps1 -WorkflowPath <path>` in the appropriate execution context
 5. **Run** — Prelude presents the form, the operator fills it in, and workflow hooks process the results
+
+> Full documentation → [github.com/dustinestes/Prelude](https://github.com/dustinestes/Prelude/tree/main/.prelude/docs)
 
 ---
 
@@ -134,15 +136,15 @@ No internet connection required. No build step. Runs entirely from the package s
 
 ```
 prelude/
-├── .prelude/               # Framework branding and AI tooling — not deployed
+├── .prelude/               # Framework tooling, branding, and docs — not deployed
 ├── bin/                    # Bundled third-party binaries
-├── docs/                   # Reference documentation
-│   └── schema/             # JSON Schema files for validation
 ├── modules/                # Core PowerShell framework modules — auto-imported at startup
+│   ├── event.psm1           # Framework-provided field event handlers
 │   ├── export.psm1          # Library of pre-built post-submit export functions
 │   ├── log.psm1             # Log writer — Start/Stop/Write-Prelude_Log
 │   ├── render.psm1          # HTTP listener, Chromium launcher, and API request handler
 │   └── status.psm1          # Library of cross-platform status indicator functions
+├── tests/                  # Pester test suite
 ├── ui/                     # Web UI assets served by the render module
 ├── workflows/              # Workflow packages — one subdirectory per use case
 │   ├── _template-full/     # Example — full layout
@@ -152,7 +154,7 @@ prelude/
 └── prelude.ps1             # Entry point
 ```
 
-> Full structure guide → [`docs/project-structure.md`](docs/project-structure.md)
+> Full structure guide → [Project Structure](https://github.com/dustinestes/Prelude/blob/main/.prelude/docs/project-structure.md)
 
 <br/>
 
@@ -173,7 +175,7 @@ Form fields are defined in the workflow's `forms.json`. Each entry specifies the
 }
 ```
 
-> Full schema reference → [`docs/schema/form.schema.json`](docs/schema/form.schema.json)
+> Full schema reference → [Form Schema](https://github.com/dustinestes/Prelude/blob/main/.prelude/docs/schema/form.schema.json)
 
 <br/>
 
@@ -194,13 +196,15 @@ Each workflow in `workflows/` is a self-contained package for a specific automat
 
 ## Where To Start
 
-1. **Copy one of the template workflows** (`_template-full`, `_template-minimal`, or `_template-message`) and rename it to match your workflow
-2. **Edit `workflow.json`** to set metadata, branding, logging, renderer settings, and any domain-specific nodes
-3. **Edit `forms.json`** to define form fields, add validation rules, and add any workflow-specific extension properties
-4. **Create or update source files** in `source/` for any dropdown fields
-5. **Deploy** — package the workflow directory and call `prelude.ps1 -WorkflowPath <path>` in your execution context
+1. **Download the latest release** from [GitHub Releases](https://github.com/dustinestes/Prelude/releases) and extract it to your working directory
+2. **Download Chromium** — run `bin/Get-ChromiumPortable.ps1` to download a portable Chromium build into `bin/chromium/`
+3. **Copy one of the template workflows** (`_template-full`, `_template-minimal`, or `_template-message`) and rename it to match your workflow
+4. **Edit `workflow.json`** to set metadata, branding, logging, renderer settings, and any domain-specific nodes
+5. **Edit `forms.json`** to define form fields, add validation rules, and add any workflow-specific extension properties
+6. **Create or update source files** in `source/` for any dropdown fields
+7. **Deploy** — package the workflow directory and call `prelude.ps1 -WorkflowPath <path>` in your execution context
 
-> Full walkthrough → [`docs/getting-started.md`](docs/getting-started.md)
+> Full documentation → [GitHub](https://github.com/dustinestes/Prelude/tree/main/.prelude/docs)
 
 ---
 

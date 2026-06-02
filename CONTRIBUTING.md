@@ -36,7 +36,7 @@ git clone https://github.com/dustinestes/prelude.git
 cd prelude
 ```
 
-To test locally, set `debugging.enabled` to `true` in the workflow's `workflow.json`. This bypasses environment checks in pre-show hooks and lets the form run in a standard PowerShell session.
+To test locally without a full automation environment, add a domain-specific debug flag to the workflow's `workflow.json` (e.g. `"mecm": { "debugging": true }`) and guard the environment check in your pre-show hook with `if (-not $Config.mecm.debugging)`. This lets the form run in a standard PowerShell session without satisfying environment preconditions.
 
 ### Dev Container
 

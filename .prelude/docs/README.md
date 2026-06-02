@@ -1,7 +1,7 @@
 <br><br>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../.prelude/branding/icons/prelude-icon-dark.svg">
-  <img align="right" src="../.prelude/branding/icons/prelude-icon-light.svg" height="40" alt="Prelude">
+  <source media="(prefers-color-scheme: dark)" srcset="../branding/icons/prelude-icon-dark.svg">
+  <img align="right" src="../branding/icons/prelude-icon-light.svg" height="40" alt="Prelude">
 </picture>
 <h1>Documentation</h1>
 <br clear="both">
@@ -14,9 +14,10 @@ Reference documentation for Prelude.
 
 | Document | Description |
 |---|---|
-| [`getting-started.md`](getting-started.md) | Step-by-step walkthrough from clone to running your first workflow |
 | [`project-structure.md`](project-structure.md) | Root directory layout — every file and folder explained |
 | [`workflow-structure.md`](workflow-structure.md) | Workflow directory layout — configs, forms, validation, modules, and sources |
+| [`customization.md`](customization.md) | Branding, themes, logos, and color configuration |
+| [`examples.md`](examples.md) | Real-world scenarios showing how the hook model maps to different use cases |
 
 <br>
 
@@ -32,8 +33,8 @@ Reference documentation for Prelude.
 ---
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../.prelude/branding/logos/prelude-mark-dark.svg">
-  <img align="left" src="../.prelude/branding/logos/prelude-mark-light.svg" height="32" alt="prelude">
+  <source media="(prefers-color-scheme: dark)" srcset="../branding/logos/prelude-mark-dark.svg">
+  <img align="left" src="../branding/logos/prelude-mark-light.svg" height="32" alt="prelude">
 </picture>
 <div align="right">v1.0.0</div>
 <br clear="both">

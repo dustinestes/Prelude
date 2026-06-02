@@ -1,7 +1,7 @@
 <br><br>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../.prelude/branding/icons/prelude-icon-dark.svg">
-  <img align="right" src="../.prelude/branding/icons/prelude-icon-light.svg" height="40" alt="Prelude">
+  <source media="(prefers-color-scheme: dark)" srcset="../branding/icons/prelude-icon-dark.svg">
+  <img align="right" src="../branding/icons/prelude-icon-light.svg" height="40" alt="Prelude">
 </picture>
 <h1>Project Structure</h1>
 <br clear="both">
@@ -14,11 +14,14 @@ Root directory layout and purpose of every file and folder in the Prelude framew
 
 ```
 prelude/
-├── .prelude/               # Framework branding and AI tooling — not deployed
+├── .prelude/               # Framework tooling, branding, and docs — not deployed
+│   ├── audits/             # Security and quality audit records
+│   ├── branding/           # SVG icons and logos for dark, light, and transparent themes
+│   ├── docs/               # Reference documentation and JSON Schema files
+│   └── tools/              # PSScriptAnalyzer settings, Pester config, and dev tooling
 ├── bin/                    # Bundled binaries for deployment
-├── docs/                   # Reference documentation
-│   └── schema/             # JSON Schema files for config validation
 ├── modules/                # Core PowerShell framework modules
+├── tests/                  # Pester test suite — mirrors modules/ layout
 ├── ui/                     # Web UI assets served by the render module
 ├── workflows/              # Workflow packages — one subdirectory per use case
 ├── CONTRIBUTING.md
@@ -96,6 +99,7 @@ Core PowerShell framework modules. Loaded automatically at startup and shared ac
 
 | Module | Purpose |
 |---|---|
+| `event.psm1` | Framework-provided field event handlers. Contains built-in handlers like `Invoke-Prelude_FieldEvent_Change_FilterDependent` for filtering dependent select fields based on a parent selection |
 | `export.psm1` | Library of pre-built post-submit export functions. Each function reads `$Prelude_SubmittedValues` and writes to a target format or destination — JSON file, CSV file, or environment variables. Called from workflow post-submit hooks |
 | `log.psm1` | Standalone log writer — `Start-Prelude_Logging`, `Stop-Prelude_Logging`, and `Write-Prelude_Log`; writes only explicitly routed content directly to the log file |
 | `render.psm1` | HTTP listener, Chromium launcher, and API request handler. Serves the UI and handles `/api/form`, `/api/event`, `/api/validate`, `/api/submit`, `/api/cancel`, `/api/menu`, and `/api/menu/action` |
@@ -131,14 +135,19 @@ One subdirectory per workflow. Each workflow is a self-contained package with it
 
 ---
 
-### `docs/`
+### `tests/`
 
-Reference documentation and JSON Schema files.
+Pester v5 test suite. Files mirror the `modules/` layout — one test file per framework module.
 
-| Path | Purpose |
+| Test file | Covers |
 |---|---|
-| `schema/form.schema.json` | JSON Schema for form definition files (`forms.json`) |
-| `schema/workflow.schema.json` | JSON Schema for workflow config files (`workflow.json`) |
+| `tests/modules/event.Tests.ps1` | `modules/event.psm1` |
+| `tests/modules/export.Tests.ps1` | `modules/export.psm1` |
+| `tests/modules/log.Tests.ps1` | `modules/log.psm1` |
+| `tests/modules/render.Tests.ps1` | `modules/render.psm1` |
+| `tests/modules/status.Tests.ps1` | `modules/status.psm1` |
+
+Run the full suite: `Invoke-Pester -Configuration (& .prelude/tools/pester.config.ps1)`
 
 ---
 
@@ -154,15 +163,22 @@ Bundled binaries required for deployment. Not workflow-specific — shared acros
 
 ### `.prelude/`
 
-Framework-internal files. Contains branding assets (SVG icons and logos in dark, light, and transparent variants) and AI tooling configuration. Not deployed with workflow packages.
+Framework-internal files — not deployed with workflow packages.
+
+| Subdirectory | Contents |
+|---|---|
+| `audits/` | Security and quality audit records |
+| `branding/` | SVG icons and logos in dark, light, and transparent variants — used in docs and README |
+| `docs/` | Reference documentation (this file) and JSON Schema files for config validation |
+| `tools/` | PSScriptAnalyzer settings, Pester config, install script, and dev tooling |
 
 <br>
 
 ---
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../.prelude/branding/logos/prelude-mark-dark.svg">
-  <img align="left" src="../.prelude/branding/logos/prelude-mark-light.svg" height="32" alt="prelude">
+  <source media="(prefers-color-scheme: dark)" srcset="../branding/logos/prelude-mark-dark.svg">
+  <img align="left" src="../branding/logos/prelude-mark-light.svg" height="32" alt="prelude">
 </picture>
 <div align="right">v1.0.0</div>
 <br clear="both">
