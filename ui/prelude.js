@@ -305,6 +305,11 @@
         })
         .then(function (r) { return r.json(); })
         .then(function (result) {
+            if (result.type === 'link') {
+                closePanel();
+                window.open(result.url, '_blank');
+                return;
+            }
             var panelBody = document.getElementById('panel-body');
             if (panelBody) {
                 panelBody.innerHTML = '<pre class="panel-content">' + esc(result.content || '') + '</pre>';

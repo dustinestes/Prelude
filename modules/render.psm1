@@ -371,11 +371,13 @@
                 $MenuEntries = @($Config.menu | ForEach-Object {
                     $EntryTitle_Build = $_.label
                     if ($_.title) { $EntryTitle_Build = $_.title }
-                    @{
+                    $EntryMap = @{
                         label = $_.label
                         type  = $_.type
                         title = $EntryTitle_Build
                     }
+                    if ($_.type -eq 'link') { $EntryMap.url = $_.url }
+                    $EntryMap
                 })
             }
 
@@ -470,32 +472,38 @@
                 $Entry      = $AllEntries[$EntryIndex]
                 $EntryTitle = $Entry.label
                 if ($Entry.title) { $EntryTitle = $Entry.title }
-                $EntryPath  = Join-Path $WorkflowPath $Entry.path
 
-                if (-not (Test-Path $EntryPath)) {
-                    $Content = "Error: file not found at path '$($Entry.path)'"
-                }
-                elseif ($Entry.type -eq "script") {
-                    try {
-                        $Content = (& $EntryPath *>&1) | Out-String
-                    }
-                    catch {
-                        $Content = "Error executing script: $($PSItem.Exception.Message)"
-                    }
-                }
-                elseif ($Entry.type -eq "text") {
-                    try {
-                        $Content = Get-Content -Path $EntryPath -Raw -ErrorAction Stop
-                    }
-                    catch {
-                        $Content = "Error reading file: $($PSItem.Exception.Message)"
-                    }
+                if ($Entry.type -eq "link") {
+                    $Return = @{ type = 'link'; url = $Entry.url }
                 }
                 else {
-                    $Content = "Error: unknown entry type '$($Entry.type)'"
-                }
+                    $EntryPath = Join-Path $WorkflowPath $Entry.path
 
-                $Return = @{ title = $EntryTitle; content = $Content }
+                    if (-not (Test-Path $EntryPath)) {
+                        $Content = "Error: file not found at path '$($Entry.path)'"
+                    }
+                    elseif ($Entry.type -eq "script") {
+                        try {
+                            $Content = (& $EntryPath *>&1) | Out-String
+                        }
+                        catch {
+                            $Content = "Error executing script: $($PSItem.Exception.Message)"
+                        }
+                    }
+                    elseif ($Entry.type -eq "text") {
+                        try {
+                            $Content = Get-Content -Path $EntryPath -Raw -ErrorAction Stop
+                        }
+                        catch {
+                            $Content = "Error reading file: $($PSItem.Exception.Message)"
+                        }
+                    }
+                    else {
+                        $Content = "Error: unknown entry type '$($Entry.type)'"
+                    }
+
+                    $Return = @{ title = $EntryTitle; content = $Content }
+                }
             }
         }
 

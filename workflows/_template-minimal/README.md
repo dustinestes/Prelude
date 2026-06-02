@@ -61,7 +61,7 @@ Wired via `workflow.json → hooks.status`. Displayed in the footer bar in minim
 
 ### Lifecycle Hooks
 
-Defined in [`modules/template-minimal.psm1`](modules/template-minimal.psm1).
+Defined in [`modules/hooks.psm1`](modules/hooks.psm1).
 
 | Function | Phase | Purpose |
 |---|---|---|

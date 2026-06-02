@@ -53,7 +53,7 @@ The internal `$Return_ButtonChoice` value (`"Submit"` or `"Cancel"`) is what hoo
 
 ### Lifecycle Hooks
 
-Defined in [`modules/template-message.psm1`](modules/template-message.psm1).
+Defined in [`modules/hooks.psm1`](modules/hooks.psm1).
 
 | Function | Phase | Purpose |
 |---|---|---|
