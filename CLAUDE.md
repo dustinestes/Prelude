@@ -60,7 +60,7 @@ Domain-specific workflow code under `workflows/` is exempt — variability is to
 
 ## Testing
 
-Every function added or modified in `modules/` must have a corresponding test in `tests/modules/`. Tests are written alongside implementation — never as a follow-up. A PR that adds or modifies a framework function without an accompanying test will not be merged.
+Every function added or modified in `modules/` must have a corresponding test in `.prelude/tests/modules/`. Tests are written alongside implementation — never as a follow-up. A PR that adds or modifies a framework function without an accompanying test will not be merged.
 
 `prelude.ps1` is pure orchestration and is exempt — it has no testable functions of its own. Every meaningful unit of behavior it calls lives in `modules/` and is covered there.
 
@@ -70,11 +70,11 @@ Test files mirror the module layout:
 
 | Module | Test file |
 |---|---|
-| `modules/export.psm1` | `tests/modules/export.Tests.ps1` |
-| `modules/log.psm1` | `tests/modules/log.Tests.ps1` |
-| `modules/status.psm1` | `tests/modules/status.Tests.ps1` |
-| `modules/event.psm1` | `tests/modules/event.Tests.ps1` |
-| `modules/render.psm1` | `tests/modules/render.Tests.ps1` |
+| `modules/export.psm1` | `.prelude/tests/modules/export.Tests.ps1` |
+| `modules/log.psm1` | `.prelude/tests/modules/log.Tests.ps1` |
+| `modules/status.psm1` | `.prelude/tests/modules/status.Tests.ps1` |
+| `modules/event.psm1` | `.prelude/tests/modules/event.Tests.ps1` |
+| `modules/render.psm1` | `.prelude/tests/modules/render.Tests.ps1` |
 
 Use Pester v5. Run the full suite locally:
 
@@ -84,9 +84,9 @@ Invoke-Pester -Configuration (& .prelude/tools/pester.config.ps1)
 
 **Before every push and every PR, all three gates must pass locally. Nothing reaches the repo that isn't clean, tested, and documented.**
 
-1. **PSScriptAnalyzer** — zero `Error` or `Warning` violations across `modules/`, `tests/`, and `prelude.ps1`:
+1. **PSScriptAnalyzer** — zero `Error` or `Warning` violations across `modules/`, `.prelude/tests/`, and `prelude.ps1`:
    ```powershell
-   Invoke-ScriptAnalyzer -Path modules, tests, prelude.ps1 -Recurse -Settings .prelude/tools/psscriptanalyzer.psd1
+   Invoke-ScriptAnalyzer -Path modules, .prelude/tests, prelude.ps1 -Recurse -Settings .prelude/tools/psscriptanalyzer.psd1
    ```
 2. **Pester** — all tests passing, zero failures, and line coverage ≥ 60% across `modules/`:
    ```powershell

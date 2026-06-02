@@ -53,7 +53,7 @@ The repo ships two dev container configurations. Open the repo in VS Code and ch
 `Prelude – Linux` is the default for day-to-day framework work. All required tools — PowerShell 7+, Pester, PSScriptAnalyzer, and uv — are installed automatically on first launch. It covers:
 
 - Framework module development (`modules/`)
-- Pester test suite (`tests/`)
+- Pester test suite (`.prelude/tests/`)
 - PSScriptAnalyzer
 - JSON schema validation
 

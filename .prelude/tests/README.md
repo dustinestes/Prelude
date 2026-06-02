@@ -1,7 +1,7 @@
 <br><br>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../.prelude/branding/icons/prelude-icon-dark.svg">
-  <img align="right" src="../.prelude/branding/icons/prelude-icon-light.svg" height="40" alt="Prelude">
+  <source media="(prefers-color-scheme: dark)" srcset="../../branding/icons/prelude-icon-dark.svg">
+  <img align="right" src="../../branding/icons/prelude-icon-light.svg" height="40" alt="Prelude">
 </picture>
 <h1>Tests</h1>
 <br clear="both">
@@ -15,10 +15,13 @@ Pester v5 test suite for Prelude framework modules.
 ## Structure
 
 ```
-tests/
+.prelude/tests/
 └── modules/
+    ├── event.Tests.ps1     — Invoke-Prelude_FieldEvent_Change_FilterDependent
     ├── export.Tests.ps1    — Export-Prelude_Json, Export-Prelude_Csv, Export-Prelude_EnvVar
-    └── log.Tests.ps1       — Start-Prelude_Logging, Stop-Prelude_Logging, Write-Prelude_Log, Format-Prelude_LogEntry
+    ├── log.Tests.ps1       — Start-Prelude_Logging, Stop-Prelude_Logging, Write-Prelude_Log, Format-Prelude_LogEntry
+    ├── render.Tests.ps1    — Get-Prelude_BrandingConfig, Get-Prelude_FreePort, Build-Prelude_FormPayload, and more
+    └── status.Tests.ps1    — Get-Prelude_StatusCheck_Network, Get-Prelude_StatusCheck_Power, Get-Prelude_StatusCheck_AwaitingInput
 ```
 
 Tests mirror the module layout in `modules/`. Every function in `modules/` must have a corresponding test here — see the testing contract in `CLAUDE.md`.
@@ -44,7 +47,7 @@ Invoke-Pester -Configuration (& .prelude/tools/pester.config.ps1)
 Run a single test file:
 
 ```powershell
-Invoke-Pester tests/modules/export.Tests.ps1
+Invoke-Pester .prelude/tests/modules/export.Tests.ps1
 ```
 
 <br>
@@ -69,7 +72,7 @@ Platform-specific tests use `-Skip` conditions to run only on the relevant OS. H
 
 ## Adding Tests
 
-1. Create or open the test file that mirrors the module: `modules/foo.psm1` → `tests/modules/foo.Tests.ps1`
+1. Create or open the test file that mirrors the module: `modules/foo.psm1` → `.prelude/tests/modules/foo.Tests.ps1`
 2. Add a `Describe` block per function
 3. Group cases with `Context` blocks
 4. Use `TestDrive:\` for any file I/O — it is automatically cleaned up after each run
@@ -81,8 +84,8 @@ Platform-specific tests use `-Skip` conditions to run only on the relevant OS. H
 ---
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../.prelude/branding/logos/prelude-mark-dark.svg">
-  <img align="left" src="../.prelude/branding/logos/prelude-mark-light.svg" height="32" alt="prelude">
+  <source media="(prefers-color-scheme: dark)" srcset="../../branding/logos/prelude-mark-dark.svg">
+  <img align="left" src="../../branding/logos/prelude-mark-light.svg" height="32" alt="prelude">
 </picture>
 <div align="right">v1.0.0</div>
 <br clear="both">

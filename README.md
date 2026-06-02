@@ -137,6 +137,7 @@ No internet connection required. No build step. Runs entirely from the package s
 ```
 prelude/
 ├── .prelude/               # Framework tooling, branding, and docs — not deployed
+│   └── tests/              # Pester test suite
 ├── bin/                    # Bundled third-party binaries
 ├── modules/                # Core PowerShell framework modules — auto-imported at startup
 │   ├── event.psm1           # Framework-provided field event handlers
@@ -144,7 +145,6 @@ prelude/
 │   ├── log.psm1             # Log writer — Start/Stop/Write-Prelude_Log
 │   ├── render.psm1          # HTTP listener, Chromium launcher, and API request handler
 │   └── status.psm1          # Library of cross-platform status indicator functions
-├── tests/                  # Pester test suite
 ├── ui/                     # Web UI assets served by the render module
 ├── workflows/              # Workflow packages — one subdirectory per use case
 │   ├── _template-full/     # Example — full layout

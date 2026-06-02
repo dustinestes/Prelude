@@ -5,14 +5,14 @@ name: Pester
     branches: [main]
     paths:
       - 'modules/**'
-      - 'tests/**'
+      - '.prelude/tests/**'
       - '.prelude/tools/pester.config.ps1'
       - '.github/workflows/pester.yml'
   pull_request:
     branches: [main]
     paths:
       - 'modules/**'
-      - 'tests/**'
+      - '.prelude/tests/**'
       - '.prelude/tools/pester.config.ps1'
       - '.github/workflows/pester.yml'
 

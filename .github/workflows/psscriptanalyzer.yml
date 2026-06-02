@@ -33,7 +33,7 @@ jobs:
         shell: pwsh
         run: |
           # Scope to framework modules, tests, and entrypoint — workflow code under workflows/ is exempt
-          $Paths   = @('modules', 'tests', 'prelude.ps1')
+          $Paths   = @('modules', '.prelude/tests', 'prelude.ps1')
           $Results = $Paths | ForEach-Object {
             Invoke-ScriptAnalyzer -Path $_ -Recurse -Settings .prelude/tools/psscriptanalyzer.psd1
           }

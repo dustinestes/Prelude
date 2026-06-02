@@ -18,10 +18,10 @@ prelude/
 │   ├── audits/             # Security and quality audit records
 │   ├── branding/           # SVG icons and logos for dark, light, and transparent themes
 │   ├── docs/               # Reference documentation and JSON Schema files
+│   ├── tests/              # Pester test suite — mirrors modules/ layout
 │   └── tools/              # PSScriptAnalyzer settings, Pester config, and dev tooling
 ├── bin/                    # Bundled binaries for deployment
 ├── modules/                # Core PowerShell framework modules
-├── tests/                  # Pester test suite — mirrors modules/ layout
 ├── ui/                     # Web UI assets served by the render module
 ├── workflows/              # Workflow packages — one subdirectory per use case
 ├── CONTRIBUTING.md
@@ -135,22 +135,6 @@ One subdirectory per workflow. Each workflow is a self-contained package with it
 
 ---
 
-### `tests/`
-
-Pester v5 test suite. Files mirror the `modules/` layout — one test file per framework module.
-
-| Test file | Covers |
-|---|---|
-| `tests/modules/event.Tests.ps1` | `modules/event.psm1` |
-| `tests/modules/export.Tests.ps1` | `modules/export.psm1` |
-| `tests/modules/log.Tests.ps1` | `modules/log.psm1` |
-| `tests/modules/render.Tests.ps1` | `modules/render.psm1` |
-| `tests/modules/status.Tests.ps1` | `modules/status.psm1` |
-
-Run the full suite: `Invoke-Pester -Configuration (& .prelude/tools/pester.config.ps1)`
-
----
-
 ### `bin/`
 
 Bundled binaries required for deployment. Not workflow-specific — shared across all builds.
@@ -170,7 +154,20 @@ Framework-internal files — not deployed with workflow packages.
 | `audits/` | Security and quality audit records |
 | `branding/` | SVG icons and logos in dark, light, and transparent variants — used in docs and README |
 | `docs/` | Reference documentation (this file) and JSON Schema files for config validation |
+| `tests/` | Pester v5 test suite — one test file per framework module in `tests/modules/` |
 | `tools/` | PSScriptAnalyzer settings, Pester config, install script, and dev tooling |
+
+**Test file layout:**
+
+| Test file | Covers |
+|---|---|
+| `.prelude/tests/modules/event.Tests.ps1` | `modules/event.psm1` |
+| `.prelude/tests/modules/export.Tests.ps1` | `modules/export.psm1` |
+| `.prelude/tests/modules/log.Tests.ps1` | `modules/log.psm1` |
+| `.prelude/tests/modules/render.Tests.ps1` | `modules/render.psm1` |
+| `.prelude/tests/modules/status.Tests.ps1` | `modules/status.psm1` |
+
+Run the full suite: `Invoke-Pester -Configuration (& .prelude/tools/pester.config.ps1)`
 
 <br>
 
