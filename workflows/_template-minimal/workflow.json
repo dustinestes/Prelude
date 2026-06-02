@@ -49,8 +49,5 @@
         "filename":         "$($Meta_Start_Formatted)_prelude_template-minimal.log",
         "format_timestamp": "yyyy-MM-dd_HHmmssZ",
         "format_logentry":  "[$($Timestamp)] [$($Severity)] [$($CallingModule)] $($Message)"
-    },
-    "debugging": {
-        "enabled": false
     }
 }
