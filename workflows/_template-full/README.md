@@ -63,7 +63,7 @@ Wired via `workflow.json → hooks.status`. Uses the framework library in `modul
 
 ### Lifecycle Hooks
 
-Defined in [`modules/template-full.psm1`](modules/template-full.psm1).
+Defined in [`modules/hooks.psm1`](modules/hooks.psm1).
 
 | Function | Phase | Purpose |
 |---|---|---|

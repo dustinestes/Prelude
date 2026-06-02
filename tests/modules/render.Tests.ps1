@@ -771,6 +771,16 @@ Describe "Build-Prelude_MenuPayload" {
             $Result.entries[1].label | Should -Be 'Diagnostics'
         }
 
+        It "includes url in the entry payload for link entries" {
+            $Config = [PSCustomObject]@{
+                metadata = $BaseConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Docs'; type = 'link'; url = 'https://example.com/docs' } )
+            }
+            $Result = Build-Prelude_MenuPayload -Config $Config -PreludeVersion '1.0.0' -WorkflowPath 'C:\workflows\test'
+            $Result.entries[0].type | Should -Be 'link'
+            $Result.entries[0].url  | Should -Be 'https://example.com/docs'
+        }
+
     }
 
 }
@@ -886,6 +896,29 @@ Describe "Invoke-Prelude_MenuAction" {
             }
             $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
             $Result.content | Should -BeLike "*unknown entry type*"
+        }
+
+    }
+
+    Context "link entry" {
+
+        It "returns a link result with the url" {
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Docs'; type = 'link'; url = 'https://example.com/docs' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.type | Should -Be 'link'
+            $Result.url  | Should -Be 'https://example.com/docs'
+        }
+
+        It "does not include title or content in a link result" {
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Docs'; type = 'link'; url = 'https://example.com/docs' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.ContainsKey('content') | Should -Be $false
         }
 
     }

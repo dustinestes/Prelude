@@ -14,10 +14,9 @@
     },
     "menu": [
         {
-            "label": "Diagnostics",
-            "type":  "script",
-            "title": "System Diagnostics",
-            "path":  "scripts/diagnostics.ps1"
+            "label": "Documentation",
+            "type":  "link",
+            "url":   "https://github.com/dustinestes/Prelude"
         }
     ],
     "renderer": {
