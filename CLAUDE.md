@@ -43,7 +43,7 @@ Every issue must have exactly one label matching its commit type prefix:
 | `chore` | `chore:` | Maintenance, tooling, non-functional changes |
 | `refactor` | `refactor:` | Code restructure with no behavior change |
 | `docs` | `docs:` | Documentation only |
-| `security` | `security:` | Security audit, vulnerability fix |
+| `sec` | `sec:` | Security audit, vulnerability fix |
 
 Additional triage labels (`wontfix`, `question`, `help wanted`, `good first issue`, `dependencies`) may be applied alongside the type label when relevant.
 
