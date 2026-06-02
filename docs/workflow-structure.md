@@ -31,7 +31,7 @@ workflows/<name>/
 
 ### `workflow.json`
 
-Loaded by `prelude.ps1` at startup. Defines workflow metadata, path layout, renderer settings, and logging behavior. Domain-specific extension nodes can be added as top-level objects and are accessible at runtime as `$Config.<nodename>`.
+Loaded by `prelude.ps1` at startup. Defines workflow metadata, renderer settings, logging behavior, and optional domain extensions. Domain-specific extension nodes can be added as top-level objects and are accessible at runtime as `$Config.<nodename>` — see [Domain Extensions](#domain-extensions) below.
 
 → Full property reference: [`schema/workflow.schema.json`](schema/workflow.schema.json)
 
@@ -218,6 +218,32 @@ Controls the overall UI structure. Set in `workflow.json → renderer.layout`. D
 - **`full`** — multi-step workflows where sidebar navigation and status visibility add value
 - **`minimal`** — focused workflows with a small number of steps where sidebar chrome is unnecessary overhead
 - **`message`** — approval gates, maintenance notices, reboot prompts, or any scenario where the goal is a single operator decision rather than data collection
+
+---
+
+#### Domain Extensions
+
+Any top-level object in `workflow.json` that is not one of the standard nodes (`metadata`, `renderer`, `logging`, `hooks`) is treated as a **domain extension**. It is loaded into `$Config` at startup and accessible as `$Config.<nodename>` in all lifecycle hooks, modules, and scripts. Domain extensions are not validated by the schema — structure them however the integration requires.
+
+The recommended pattern is one top-level key per integration or domain, with all integration-specific properties nested inside:
+
+```json
+"mecm": {
+    "sitecode": "ABC",
+    "siteserver": "servername.domain.com",
+    "debugging": false,
+},
+"intune": {
+    "tenantID": "d13b15bb-a5a3-47a0-9312-72220b8e31dd",
+    "debugging": false
+}
+```
+
+This keeps the config self-documenting even when two integrations share a similarly-named property — `$Config.mecm.debugging` and `$Config.intune.debugging` are unambiguous regardless of what either value does.
+
+Clean design is encouraged but not enforced: the `$Config` object is globally accessible throughout the workflow session regardless of how extensions are structured.
+
+> Document domain extension node structure in the workflow's `README.md` — the schema cannot validate them, so the README is the only specification for consumers.
 
 ---
 

@@ -51,8 +51,5 @@
         "filename":         "$($Meta_Start_Formatted)_prelude_test-branding.log",
         "format_timestamp": "yyyy-MM-dd_HHmmssZ",
         "format_logentry":  "[$($Timestamp)] [$($Severity)] [$($CallingModule)] $($Message)"
-    },
-    "debugging": {
-        "enabled": false
     }
 }

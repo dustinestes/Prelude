@@ -2,9 +2,9 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "$id": "https://github.com/dustinestes/Prelude/docs/schema/workflow.schema.json",
     "title": "Prelude Workflow Config",
-    "description": "Workflow configuration loaded by prelude.ps1 at startup from workflow.json at the workflow root. The standard nodes (metadata, renderer, logging, debugging, hooks) are validated strictly. Any additional top-level node is treated as a domain-specific extension — it must be an object and is accessible at runtime as a property of the $Config variable (e.g. $Config.domain, $Config.bitlocker). Domain extensions are not validated by this schema; document their structure in the workflow README.",
+    "description": "Workflow configuration loaded by prelude.ps1 at startup from workflow.json at the workflow root. The standard nodes (metadata, renderer, logging, hooks) are validated strictly. Any additional top-level node is treated as a domain-specific extension — it must be an object and is accessible at runtime as a property of the $Config variable (e.g. $Config.mecm, $Config.bitlocker). Domain extensions are not validated by this schema; document their structure in the workflow README.",
     "type": "object",
-    "required": ["metadata", "renderer", "logging", "debugging"],
+    "required": ["metadata", "renderer", "logging"],
     "additionalProperties": {
         "type": "object",
         "description": "Domain-specific configuration node. Any key not listed in the standard properties is treated as a workflow extension and must be an object. Accessible at runtime as $Config.<nodename>."
@@ -106,19 +106,6 @@
                 "format_logentry": {
                     "type": "string",
                     "description": "Format template for each log entry written by Write-Prelude_Log. Uses $($Token) syntax. Available tokens: $($Timestamp) — entry timestamp; $($Severity) — Info, Warning, or Error; $($ProcessId) — PID; $($CallingModule) — filename of the calling script or module; $($Message) — the message content. Example: \"[$($Timestamp)] [$($Severity)] [$($CallingModule)] $($Message)\""
-                }
-            }
-        },
-
-        "debugging": {
-            "type": "object",
-            "required": ["enabled"],
-            "additionalProperties": false,
-            "description": "Controls debug-mode behavior — verbose output, TS interaction bypass, etc.",
-            "properties": {
-                "enabled": {
-                    "type": "boolean",
-                    "description": "When true, bypasses workflow environment checks in pre-show hooks (e.g. MECM task sequence detection). Must be false in production workflow packages."
                 }
             }
         },
