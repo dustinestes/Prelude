@@ -1006,10 +1006,13 @@
                         "--disable-default-apps"
                         "--disable-features=TranslateUI"
                         "--disable-infobars"
+                        "--disable-background-networking"
                         # "--disable-blink-features=AutomationControlled"
                     )
+                    if ($IsLinux) { $ChromiumArgs += "--ozone-platform=x11" }
+                    $StderrSink = if ($IsWindows) { 'NUL' } else { '/dev/null' }
                     try {
-                        $BrowserProcess = Start-Process -FilePath $ChromiumPath -ArgumentList $ChromiumArgs -PassThru -ErrorAction Stop
+                        $BrowserProcess = Start-Process -FilePath $ChromiumPath -ArgumentList $ChromiumArgs -PassThru -RedirectStandardError $StderrSink -ErrorAction Stop
                         Write-Verbose "          PID: $($BrowserProcess.Id)"
                     }
                     catch {
