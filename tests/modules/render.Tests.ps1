@@ -923,6 +923,39 @@ Describe "Invoke-Prelude_MenuAction" {
 
     }
 
+    Context "function entry" {
+
+        It "returns output from a function entry" {
+            function global:Test-Prelude_MenuFunction { "hello from function" }
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Status'; type = 'function'; function = 'Test-Prelude_MenuFunction' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.content | Should -BeLike '*hello from function*'
+        }
+
+        It "uses the label as title when title is omitted" {
+            function global:Test-Prelude_MenuFunction { "output" }
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Status'; type = 'function'; function = 'Test-Prelude_MenuFunction' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.title | Should -Be 'Status'
+        }
+
+        It "returns an error result when the function is not found" {
+            $Config = [PSCustomObject]@{
+                metadata = $script:MenuConfig.metadata
+                menu     = @( [PSCustomObject]@{ label = 'Status'; type = 'function'; function = 'Invoke-Nonexistent_Function' } )
+            }
+            $Result = Invoke-Prelude_MenuAction -Config $Config -EntryIndex 0 -WorkflowPath $TestDrive
+            $Result.content | Should -BeLike '*not found*'
+        }
+
+    }
+
 }
 
 

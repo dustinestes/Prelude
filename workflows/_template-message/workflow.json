@@ -17,6 +17,11 @@
             "label": "Documentation",
             "type":  "link",
             "url":   "https://github.com/dustinestes/Prelude"
+        },
+        {
+            "label": "Uptime",
+            "type":  "function",
+            "function": "Get-Uptime"
         }
     ],
     "renderer": {
