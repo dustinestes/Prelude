@@ -95,10 +95,10 @@ Invoke-Pester -Configuration (& .prelude/tools/pester.config.ps1)
    Coverage is collected automatically and printed at the end of the run. A JaCoCo report is written to `.temp/coverage.xml`.
 3. **JSON schema validation** — all workflow JSON files conform to their schemas (requires [`uv`](https://docs.astral.sh/uv/getting-started/installation/)):
    ```bash
-   find workflows -name forms.json | xargs uvx check-jsonschema --schemafile docs/schema/form.schema.json
-   find workflows -name workflow.json | xargs uvx check-jsonschema --schemafile docs/schema/workflow.schema.json
+   find workflows -name forms.json | xargs uvx check-jsonschema --schemafile .prelude/docs/schema/form.schema.json
+   find workflows -name workflow.json | xargs uvx check-jsonschema --schemafile .prelude/docs/schema/workflow.schema.json
    ```
-4. **Documentation** — if behavior changed, update the relevant `docs/`, `README.md`, or `CONTRIBUTING.md` before opening the PR.
+4. **Documentation** — if behavior changed, update the relevant `.prelude/docs/`, `README.md`, or `CONTRIBUTING.md` before opening the PR.
 
 ---
 
@@ -106,4 +106,4 @@ Invoke-Pester -Configuration (& .prelude/tools/pester.config.ps1)
 
 - **Workflow docs** live at `workflows/<name>/README.md` — never in a `docs/` subdirectory inside a workflow folder.
 - **Markdown formatting** mirrors the waypoint repo style: `<picture>` tags for dark/light logo switching, HR-separated sections, footer with wordmark logo + version number aligned left/right.
-- **Framework and project docs** live in `docs/`.
+- **Framework and project docs** live in `.prelude/docs/`.

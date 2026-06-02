@@ -5,13 +5,13 @@ name: JSON Schema Validation
     branches: [main]
     paths:
       - 'workflows/**/*.json'
-      - 'docs/schema/*.json'
+      - '.prelude/docs/schema/*.json'
       - '.github/workflows/json-schema.yml'
   pull_request:
     branches: [main]
     paths:
       - 'workflows/**/*.json'
-      - 'docs/schema/*.json'
+      - '.prelude/docs/schema/*.json'
       - '.github/workflows/json-schema.yml'
 
 jobs:
@@ -32,7 +32,7 @@ jobs:
         run: pip install check-jsonschema
 
       - name: Validate forms.json files
-        run: find workflows -name forms.json | xargs check-jsonschema --schemafile docs/schema/form.schema.json
+        run: find workflows -name forms.json | xargs check-jsonschema --schemafile .prelude/docs/schema/form.schema.json
 
       - name: Validate workflow.json files
-        run: find workflows -name workflow.json | xargs check-jsonschema --schemafile docs/schema/workflow.schema.json
+        run: find workflows -name workflow.json | xargs check-jsonschema --schemafile .prelude/docs/schema/workflow.schema.json

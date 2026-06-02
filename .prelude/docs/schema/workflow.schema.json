@@ -25,7 +25,7 @@
 
                 "name": {
                     "type": "string",
-                    "description": "Human-readable workflow name used in logging. Example: \"Prelude OSD\""
+                    "description": "Human-readable workflow name used in logging. Example: \"Prelude Device Setup\""
                 },
 
                 "version": {
