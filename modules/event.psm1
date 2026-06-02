@@ -46,6 +46,7 @@
         #>
 
         [CmdletBinding()]
+        [OutputType([hashtable])]
         Param(
             [Parameter(Position=0)] [string] $FieldName,
             [Parameter(Position=1)] [string] $Value

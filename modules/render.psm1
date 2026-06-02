@@ -43,6 +43,7 @@
         #>
 
         [CmdletBinding()]
+        [OutputType([hashtable])]
         Param(
             [Parameter(Mandatory=$true)]
             [PSCustomObject] $Config,
@@ -144,6 +145,7 @@
         #>
 
         [CmdletBinding()]
+        [OutputType([int])]
         Param()
 
         begin {
@@ -216,6 +218,7 @@
         #>
 
         [CmdletBinding()]
+        [OutputType([hashtable])]
         Param(
             [Parameter(Mandatory=$true)]
             [PSCustomObject] $FormDef,
@@ -350,6 +353,7 @@
         #>
 
         [CmdletBinding()]
+        [OutputType([hashtable])]
         Param(
             [Parameter(Mandatory=$true)]
             [PSCustomObject] $Config,
@@ -446,6 +450,7 @@
         #>
 
         [CmdletBinding()]
+        [OutputType([hashtable])]
         Param(
             [Parameter(Mandatory=$true)]
             [PSCustomObject] $Config,
@@ -561,6 +566,7 @@
         #>
 
         [CmdletBinding()]
+        [OutputType([System.Object[]])]
         Param(
             [Parameter(Mandatory=$true)]
             [PSCustomObject] $FieldDef,
@@ -662,6 +668,7 @@
         #>
 
         [CmdletBinding()]
+        [OutputType([hashtable])]
         Param(
             [Parameter(Mandatory=$true)]
             [string] $EventName,
@@ -773,6 +780,7 @@
         #>
 
         [CmdletBinding()]
+        [OutputType([hashtable])]
         Param(
             [Parameter(Mandatory=$true)]
             [string] $FieldName,
@@ -918,6 +926,7 @@
         #>
 
         [CmdletBinding()]
+        [OutputType([string])]
         Param(
             [Parameter(Mandatory=$true)]
             [string] $FormPath,
