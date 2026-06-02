@@ -155,6 +155,8 @@ Author-defined entries that appear in the app menu below the built-in **About** 
 
 `script` entries run in the active PowerShell session and have access to all loaded modules and global variables (`$Config`, `$WorkflowPath`, `$Config_Form`). All output streams are captured and displayed in a scrollable panel. `text` entries render the file contents as-is — no Markdown processing. `function` entries call a named function already loaded in the session — define it in any workflow module alongside your hooks; output is captured and displayed identically to `script`. `link` entries close the menu and open the URL in a new browser window.
 
+> **Third-party module integration** — the `function` type is particularly useful when your pre-show hook imports a third-party module (e.g. a vendor SDK, a library, or an internal tooling module). Any function exported by that module becomes directly callable as a menu entry — no wrapper script required.
+
 ---
 
 #### `branding` (optional)
