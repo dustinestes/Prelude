@@ -59,8 +59,10 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - Path:  $Path"
+            Write-Verbose "    - Force: $Force"
         }
 
         process {
@@ -70,6 +72,8 @@
                 Write-Warning "$($MyInvocation.MyCommand): No values to export — `$Prelude_SubmittedValues is empty or null."
                 return
             }
+
+            Write-Verbose "    - Values: $($Values.Count) field(s)"
 
             $Parent = [System.IO.Path]::GetDirectoryName($Path)
             if ($Parent -and -not (Test-Path $Parent)) {
@@ -89,14 +93,13 @@
                 $Encoding = [System.Text.UTF8Encoding]::new($false)
                 [System.IO.File]::WriteAllText($Path, $Json, $Encoding)
                 Write-Verbose "    - Written: $Path"
+                Write-Prelude_Log "JSON exported: $Path"
             }
         }
 
         end {
-            Write-Verbose ""
-            Write-Verbose "    Return: $($Return)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
         }
     }
@@ -159,8 +162,10 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - Path:   $Path"
+            Write-Verbose "    - Append: $Append"
         }
 
         process {
@@ -170,6 +175,8 @@
                 Write-Warning "$($MyInvocation.MyCommand): No values to export — `$Prelude_SubmittedValues is empty or null."
                 return
             }
+
+            Write-Verbose "    - Values: $($Values.Count) field(s)"
 
             $Parent = [System.IO.Path]::GetDirectoryName($Path)
             if ($Parent -and -not (Test-Path $Parent)) {
@@ -194,20 +201,20 @@
                 if ($PSCmdlet.ShouldProcess($Path, "Append CSV row")) {
                     [System.IO.File]::AppendAllText($Path, "$Eol$Row", $Encoding)
                     Write-Verbose "    - Appended row: $Path"
+                    Write-Prelude_Log "CSV appended: $Path"
                 }
             } else {
                 if ($PSCmdlet.ShouldProcess($Path, "Write CSV file")) {
                     [System.IO.File]::WriteAllText($Path, "$Header$Eol$Row$Eol", $Encoding)
                     Write-Verbose "    - Written: $Path"
+                    Write-Prelude_Log "CSV written: $Path"
                 }
             }
         }
 
         end {
-            Write-Verbose ""
-            Write-Verbose "    Return: $($Return)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
         }
     }
@@ -267,8 +274,10 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - Scope:  $Scope"
+            Write-Verbose "    - Prefix: $(if ($Prefix) { $Prefix } else { '(none)' })"
         }
 
         process {
@@ -278,6 +287,8 @@
                 Write-Warning "$($MyInvocation.MyCommand): No values to export — `$Prelude_SubmittedValues is empty or null."
                 return
             }
+
+            Write-Verbose "    - Values: $($Values.Count) field(s)"
 
             if ($IsWindows) {
                 if ($Scope -eq "Machine") {
@@ -295,6 +306,7 @@
                         Write-Verbose "    - Set [$Scope] $VarName = $($Values[$Key])"
                     }
                 }
+                Write-Prelude_Log "Environment variables set: $($Values.Count) variable(s) [$Scope]"
             } elseif ($IsMacOS -or $IsLinux) {
                 if ($Scope -ne "Process") {
                     Write-Error "$($MyInvocation.MyCommand): Scope '$Scope' is not supported on this platform. Use Process."
@@ -308,14 +320,13 @@
                         Write-Verbose "    - Set [Process] $VarName = $($Values[$Key])"
                     }
                 }
+                Write-Prelude_Log "Environment variables set: $($Values.Count) variable(s) [Process]"
             }
         }
 
         end {
-            Write-Verbose ""
-            Write-Verbose "    Return: $($Return)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
         }
     }

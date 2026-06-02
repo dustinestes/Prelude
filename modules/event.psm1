@@ -54,8 +54,10 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - FieldName: $FieldName"
+            Write-Verbose "    - Value:     $Value"
         }
 
         process {
@@ -67,6 +69,7 @@
                 foreach ($Step in $Config_Form.steps) {
                     $DependentFields += $Step.fields | Where-Object { $_.parent -eq $FieldName }
                 }
+                Write-Verbose "    - Dependent fields: $($DependentFields.Count)"
 
                 foreach ($Field in $DependentFields) {
                     if (-not $Field.source -or -not $Field.source.path -or -not $Field.source.property) {
@@ -75,17 +78,22 @@
                     }
 
                     $SourcePath = Join-Path $WorkflowPath ($Field.source.path -replace '\\', '/')
+                    Write-Verbose "    - Field: $($Field.id) — loading source: $SourcePath"
                     $Content    = Get-Content -Path $SourcePath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
                     $ParentData = $Content.$Value
 
                     if ($ParentData -and $ParentData.($Field.source.property)) {
                         $Options           = @($ParentData.($Field.source.property).psobject.Properties.Value | Where-Object { $_ -ne "" })
                         $Return[$Field.id] = @{ options = $Options; enabled = $true }
+                        Write-Verbose "        $($Field.id): $($Options.Count) options loaded"
                     }
                     else {
                         $Return[$Field.id] = @{ options = @(); enabled = $false }
+                        Write-Verbose "        $($Field.id): cleared — no match for '$Value'"
                     }
                 }
+
+                Write-Prelude_Log "Field event: $FieldName changed to '$Value' — $($Return.Count) dependent field(s) updated"
             }
             catch {
                 Write-Warning "          Warning: $($MyInvocation.MyCommand) failed — $($PSItem.Exception.Message)"
@@ -93,8 +101,9 @@
         }
 
         end {
+            Write-Verbose "    - Return: $($Return.Count) field update(s)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
             Return $Return

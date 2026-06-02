@@ -68,7 +68,8 @@ try {
         }
     }
 
-    Write-Verbose "    - Section Complete"
+    Write-Prelude_Log "Framework modules loaded"
+    Write-Verbose "  End: Import Framework Modules"
     Write-Verbose ""
 
 #EndRegion Import Framework Modules
@@ -114,6 +115,7 @@ try {
         }
     }
 
+    Write-Prelude_Log "Workflow modules loaded: $WorkflowPath"
     Write-Verbose "  End: Import Workflow Modules"
     Write-Verbose ""
 
@@ -133,6 +135,7 @@ try {
             if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
                 try {
                     & $FunctionName -ErrorAction Stop
+                    Write-Prelude_Log "Pre-show hook: $FunctionName — Complete"
                     Write-Verbose "        Status: Complete"
                 }
                 catch {
@@ -149,7 +152,7 @@ try {
         Write-Verbose "    - Status: No hooks defined"
     }
 
-    Write-Verbose "    - Section Complete"
+    Write-Verbose "  End: Pre-Show Hooks"
     Write-Verbose ""
 
 #EndRegion Pre-Show Hooks
@@ -163,6 +166,7 @@ try {
     Write-Verbose "  Show Configuration UI"
 
     Write-Verbose "    - Launch Renderer"
+    Write-Prelude_Log "Renderer: starting"
     Show-Prelude_Renderer -FormPath $Path_Form -Config $Config -PreludeVersion $PreludeVersion | Out-Null
     Write-Verbose "        Button Choice: $Return_ButtonChoice"
     Write-Verbose "    - Submitted Values"
@@ -170,7 +174,7 @@ try {
         Write-Verbose "        $Key : $($Prelude_SubmittedValues[$Key])"
     }
 
-    Write-Verbose "    - Section Complete"
+    Write-Verbose "  End: Show Configuration UI"
     Write-Verbose ""
 
 #EndRegion Show Configuration UI
@@ -195,6 +199,7 @@ try {
                 if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
                     try {
                         & $FunctionName -ErrorAction Stop
+                        Write-Prelude_Log "Post-submit hook: $FunctionName — Complete"
                         Write-Verbose "        Status: Complete"
                     }
                     catch {
@@ -211,7 +216,7 @@ try {
             Write-Verbose "    - Status: No hooks defined"
         }
 
-        Write-Verbose "    - Section Complete"
+        Write-Verbose "  End: Post-Submit Hooks"
         Write-Verbose ""
     }
 

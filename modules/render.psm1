@@ -53,8 +53,9 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - WorkflowPath: $WorkflowPath"
         }
 
         process {
@@ -76,6 +77,7 @@
 
             if ($Branding.PSObject.Properties['theme'] -and $Branding.theme) {
                 $Return.theme = $Branding.theme
+                Write-Verbose "    - Theme: $($Branding.theme)"
             }
 
             if ($Branding.PSObject.Properties['logo'] -and $null -ne $Branding.logo) {
@@ -86,9 +88,11 @@
                         if (Test-Path $ResolvedPath) {
                             $Return.logo[$ThemeKey]      = $true
                             $Return.logo_path[$ThemeKey] = $ResolvedPath
+                            Write-Verbose "    - Logo ($ThemeKey): $ResolvedPath"
                         }
                         else {
                             Write-Warning "          Warning: Branding logo ($ThemeKey) not found at '$ResolvedPath' — falling back to default mark"
+                            Write-Verbose "    - Logo ($ThemeKey): not found — using default"
                         }
                     }
                 }
@@ -111,9 +115,9 @@
         }
 
         end {
-            Write-Verbose ""
+            Write-Verbose "    - Return: theme=$($Return.theme), logo.dark=$($Return.logo['dark']), logo.light=$($Return.logo['light'])"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
             Return $Return
@@ -150,7 +154,7 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
         }
 
@@ -169,10 +173,9 @@
         }
 
         end {
-            Write-Verbose ""
-            Write-Verbose "    Return: $($Return)"
+            Write-Verbose "    - Return: $Return"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
             Return $Return
@@ -233,8 +236,12 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - FormDef:     $($FormDef.title)"
+            Write-Verbose "    - Layout:      $Layout"
+            Write-Verbose "    - StatusHooks: $($StatusHooks.Count) hook(s)"
+            Write-Verbose "    - WorkflowPath: $WorkflowPath"
         }
 
         process {
@@ -287,12 +294,18 @@
                 }
             }
 
+            Write-Verbose "    - Steps enriched: $($EnrichedSteps.Count)"
+
             # Build status indicators — call each function listed in workflow.json → hooks.status
             $Status = @()
             foreach ($FunctionName in $StatusHooks) {
                 if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
+                    Write-Verbose "    - Status hook: $FunctionName"
                     $Result = & $FunctionName
                     if ($null -ne $Result) { $Status += $Result }
+                }
+                else {
+                    Write-Verbose "    - Status hook: $FunctionName — not found, skipped"
                 }
             }
 
@@ -309,8 +322,9 @@
         }
 
         end {
+            Write-Verbose "    - Return: layout=$Layout, steps=$($Return.form.steps.Count), status=$($Return.status.Count)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
             Return $Return
@@ -365,8 +379,10 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - WorkflowPath:    $WorkflowPath"
+            Write-Verbose "    - PreludeVersion:  $PreludeVersion"
         }
 
         process {
@@ -403,9 +419,9 @@
         }
 
         end {
-            Write-Verbose ""
+            Write-Verbose "    - Return: entries=$($Return.entries.Count)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
             Return $Return
@@ -462,8 +478,10 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - EntryIndex:  $EntryIndex"
+            Write-Verbose "    - WorkflowPath: $WorkflowPath"
         }
 
         process {
@@ -471,19 +489,23 @@
             if ($Config.menu) { $AllEntries = @($Config.menu) }
 
             if ($EntryIndex -lt 0 -or $EntryIndex -ge $AllEntries.Count) {
+                Write-Verbose "    - Error: invalid index $EntryIndex (total: $($AllEntries.Count))"
                 $Return = @{ title = 'Error'; content = 'Invalid menu entry index.' }
             }
             else {
                 $Entry      = $AllEntries[$EntryIndex]
                 $EntryTitle = $Entry.label
                 if ($Entry.title) { $EntryTitle = $Entry.title }
+                Write-Verbose "    - Entry: '$EntryTitle' (type: $($Entry.type))"
 
                 if ($Entry.type -eq "link") {
+                    Write-Verbose "    - Action: open URL $($Entry.url)"
                     $Return = @{ type = 'link'; url = $Entry.url }
                 }
                 elseif ($Entry.type -eq "function") {
                     $FunctionName = $Entry.function
                     if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
+                        Write-Verbose "    - Action: execute function $FunctionName"
                         try {
                             $Content = (& $FunctionName *>&1) | Out-String
                         }
@@ -492,6 +514,7 @@
                         }
                     }
                     else {
+                        Write-Verbose "    - Action: function $FunctionName not found"
                         $Content = "Error: function '$FunctionName' not found"
                     }
                     $Return = @{ title = $EntryTitle; content = $Content }
@@ -500,9 +523,11 @@
                     $EntryPath = Join-Path $WorkflowPath $Entry.path
 
                     if (-not (Test-Path $EntryPath)) {
+                        Write-Verbose "    - Action: file not found at $EntryPath"
                         $Content = "Error: file not found at path '$($Entry.path)'"
                     }
                     elseif ($Entry.type -eq "script") {
+                        Write-Verbose "    - Action: execute script $EntryPath"
                         try {
                             $Content = (& $EntryPath *>&1) | Out-String
                         }
@@ -511,6 +536,7 @@
                         }
                     }
                     elseif ($Entry.type -eq "text") {
+                        Write-Verbose "    - Action: read file $EntryPath"
                         try {
                             $Content = Get-Content -Path $EntryPath -Raw -ErrorAction Stop
                         }
@@ -519,6 +545,7 @@
                         }
                     }
                     else {
+                        Write-Verbose "    - Action: unknown type '$($Entry.type)'"
                         $Content = "Error: unknown entry type '$($Entry.type)'"
                     }
 
@@ -528,9 +555,9 @@
         }
 
         end {
-            Write-Verbose ""
+            Write-Verbose "    - Return: type=$($Return.type), title=$($Return.title)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
             Return $Return
@@ -576,8 +603,11 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - FieldDef.id:          $($FieldDef.id)"
+            Write-Verbose "    - FieldDef.source.type: $($FieldDef.source.type)"
+            Write-Verbose "    - WorkflowPath:         $WorkflowPath"
         }
 
         process {
@@ -590,6 +620,8 @@
                     $Relative   = $SourcePath -replace '\\', '/' -replace '^\./', ''
                     $SourcePath = Join-Path $WorkflowPath $Relative
                 }
+
+                Write-Verbose "    - Source path: $SourcePath"
 
                 switch ($FieldDef.source.type) {
                     { $_ -ieq "file" } {
@@ -622,8 +654,9 @@
         }
 
         end {
+            Write-Verbose "    - Return: $($Return.Count) option(s)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
             Return $Return
@@ -680,8 +713,11 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - EventName: $EventName"
+            Write-Verbose "    - FieldName: $FieldName"
+            Write-Verbose "    - Value:     $Value"
         }
 
         process {
@@ -689,6 +725,7 @@
 
             try {
                 if (Get-Command $EventName -ErrorAction SilentlyContinue) {
+                    Write-Verbose "    - Handler: $EventName found, invoking"
                     $Result = & $EventName $FieldName $Value
                     if ($null -ne $Result) { $Return = $Result }
                 }
@@ -702,8 +739,9 @@
         }
 
         end {
+            Write-Verbose "    - Return: $($Return.Count) field update(s)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
             Return $Return
@@ -723,8 +761,10 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - StatusCode:  $StatusCode"
+            Write-Verbose "    - ContentType: $ContentType"
         }
 
         process {
@@ -742,7 +782,7 @@
 
         end {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
         }
     }
@@ -790,8 +830,10 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - FieldName: $FieldName"
+            Write-Verbose "    - Value:     $Value"
         }
 
         process {
@@ -829,10 +871,9 @@
         }
 
         end {
-            Write-Verbose ""
-            Write-Verbose "    Return: valid=$($Return.valid)"
+            Write-Verbose "    - Return: valid=$($Return.valid)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
             Return $Return
@@ -851,8 +892,10 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - FilePath:    $FilePath"
+            Write-Verbose "    - ContentType: $ContentType"
         }
 
         process {
@@ -875,7 +918,7 @@
 
         end {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
         }
     }
@@ -938,8 +981,10 @@
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - FormPath:      $FormPath"
+            Write-Verbose "    - PreludeVersion: $PreludeVersion"
         }
 
         process {
@@ -978,6 +1023,8 @@
                     colors = $BrandingConfig.colors
                 } | ConvertTo-Json -Depth 5 -Compress
 
+                Write-Prelude_Log "Renderer: form loaded — '$($Config_Form.title)'"
+
                 # Find free port and start listener
                 $Port = Get-Prelude_FreePort
                 Write-Verbose "      - Start Listener: http://localhost:$Port/"
@@ -987,6 +1034,7 @@
 
                 try {
                     $Listener.Start()
+                    Write-Prelude_Log "Renderer: listening on port $Port"
                 }
                 catch {
                     Write-Error "          Error: Failed to start HTTP listener"
@@ -1218,6 +1266,7 @@
                 # Stop listener
                 $Listener.Stop()
                 Write-Verbose "      - Listener stopped"
+                Write-Prelude_Log "Renderer: $ButtonChoice"
 
                 # Close browser if still open
                 if ($BrowserProcess -and -not $BrowserProcess.HasExited) {
@@ -1248,10 +1297,9 @@
         }
 
         end {
-            Write-Verbose ""
-            Write-Verbose "    Return: $($Return)"
+            Write-Verbose "    - Return: $Return"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
 
             Return $Return

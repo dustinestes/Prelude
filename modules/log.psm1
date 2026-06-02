@@ -72,8 +72,12 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - LogPath:     $LogPath"
+            Write-Verbose "    - Timestamp:   $Timestamp"
+            Write-Verbose "    - Format:      $Format"
+            Write-Verbose "    - EntryFormat: $(if ($EntryFormat) { $EntryFormat } else { '(default)' })"
         }
 
         process {
@@ -132,7 +136,7 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
 
         end {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
         }
     }
@@ -171,8 +175,9 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
 
         begin {
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: $($MyInvocation.MyCommand)"
+            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Verbose "    - Start: $Start"
         }
 
         process {
@@ -195,7 +200,7 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
             $Script:TimestampFormat = $null
             $Script:EntryFormat     = $null
             Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: $($MyInvocation.MyCommand)"
+            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
             Write-Verbose "--------------------------------------------------------------------------------------------------"
         }
     }
