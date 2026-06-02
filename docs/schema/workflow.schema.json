@@ -160,12 +160,12 @@
                     },
                     "type": {
                         "type": "string",
-                        "enum": ["script", "text", "link"],
-                        "description": "Entry type: 'script' executes a .ps1 and captures stdout; 'text' reads a plain-text file; 'link' opens a URL in a new browser window."
+                        "enum": ["script", "text", "link", "function"],
+                        "description": "Entry type: 'script' executes a .ps1 and captures stdout; 'text' reads a plain-text file; 'link' opens a URL in a new browser window; 'function' calls a named PowerShell function already loaded in the session and displays its output."
                     },
                     "title": {
                         "type": "string",
-                        "description": "Panel header when the entry is open (script and text only). Defaults to label when omitted."
+                        "description": "Panel header when the entry is open (script, text, and function only). Defaults to label when omitted."
                     },
                     "path": {
                         "type": "string",
@@ -174,6 +174,10 @@
                     "url": {
                         "type": "string",
                         "description": "URL to open in a new browser window (link entries only). Example: \"https://wiki.corp.example/runbook\""
+                    },
+                    "function": {
+                        "type": "string",
+                        "description": "Name of the PowerShell function to call (function entries only). The function must be loaded in the session at runtime — define it in any workflow module. All output streams are captured and displayed in the overlay panel. Example: \"Invoke-Prelude_MyDiagnostics\""
                     }
                 }
             }

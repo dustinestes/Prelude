@@ -476,6 +476,21 @@
                 if ($Entry.type -eq "link") {
                     $Return = @{ type = 'link'; url = $Entry.url }
                 }
+                elseif ($Entry.type -eq "function") {
+                    $FunctionName = $Entry.function
+                    if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
+                        try {
+                            $Content = (& $FunctionName *>&1) | Out-String
+                        }
+                        catch {
+                            $Content = "Error executing function: $($PSItem.Exception.Message)"
+                        }
+                    }
+                    else {
+                        $Content = "Error: function '$FunctionName' not found"
+                    }
+                    $Return = @{ title = $EntryTitle; content = $Content }
+                }
                 else {
                     $EntryPath = Join-Path $WorkflowPath $Entry.path
 

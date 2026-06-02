@@ -119,10 +119,11 @@ Author-defined entries that appear in the app menu below the built-in **About** 
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `label` | string | Yes | Text shown in the menu dropdown |
-| `type` | `"script"` \| `"text"` \| `"link"` | Yes | `script` executes a `.ps1` and displays stdout; `text` reads a plain-text file; `link` opens a URL in a new browser window |
-| `title` | string | No | Panel header when the entry is open (`script` and `text` only). Defaults to `label` if omitted |
+| `type` | `"script"` \| `"text"` \| `"link"` \| `"function"` | Yes | `script` executes a `.ps1`; `text` reads a plain-text file; `link` opens a URL in a new window; `function` calls a named PowerShell function |
+| `title` | string | No | Panel header when the entry is open (`script`, `text`, and `function` only). Defaults to `label` if omitted |
 | `path` | string | Yes (script/text) | Workflow-relative path to the `.ps1` or `.txt` file |
 | `url` | string | Yes (link) | URL to open in a new browser window |
+| `function` | string | Yes (function) | Name of a PowerShell function already loaded in the session |
 
 ```json
 "menu": [
@@ -139,6 +140,12 @@ Author-defined entries that appear in the app menu below the built-in **About** 
         "path": "scripts/diagnostics.ps1"
     },
     {
+        "label": "Live Status",
+        "type": "function",
+        "title": "Live Status",
+        "function": "Invoke-Prelude_MyDiagnostics"
+    },
+    {
         "label": "Wiki",
         "type": "link",
         "url": "https://wiki.corp.example/runbook"
@@ -146,7 +153,7 @@ Author-defined entries that appear in the app menu below the built-in **About** 
 ]
 ```
 
-`script` entries run in the active PowerShell session and have access to all loaded modules and global variables (`$Config`, `$WorkflowPath`, `$Config_Form`). All output streams are captured and displayed in a scrollable panel. `text` entries render the file contents as-is — no Markdown processing. `link` entries close the menu and open the URL in a new browser window.
+`script` entries run in the active PowerShell session and have access to all loaded modules and global variables (`$Config`, `$WorkflowPath`, `$Config_Form`). All output streams are captured and displayed in a scrollable panel. `text` entries render the file contents as-is — no Markdown processing. `function` entries call a named function already loaded in the session — define it in any workflow module alongside your hooks; output is captured and displayed identically to `script`. `link` entries close the menu and open the URL in a new browser window.
 
 ---
 
