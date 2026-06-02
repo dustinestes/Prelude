@@ -102,6 +102,15 @@ Describe "Start-Prelude_Logging" {
             InModuleScope log { $Script:LogPath } | Should -BeNullOrEmpty
         }
     }
+
+    Context "failure handling" {
+
+        It "throws when the log directory cannot be created" {
+            Mock -ModuleName log New-Item { throw "Simulated directory creation failure" }
+            $LogPath = Join-Path $TestDrive 'mock-fail' 'session.log'
+            { Start-Prelude_Logging -LogPath $LogPath -Timestamp "2026-01-01" -Format "yyyy-MM-dd" } | Should -Throw
+        }
+    }
 }
 
 

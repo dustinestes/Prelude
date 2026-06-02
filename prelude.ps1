@@ -2,6 +2,13 @@ param (
     [string]$WorkflowPath = (Join-Path -Path $PWD -ChildPath "workflows" -AdditionalChildPath "_template-full")
 )
 
+# Exit code defaults to success; updated by the catch block on failure.
+# Exit codes: 0 = success, 1 = framework error, 2 = user cancelled, 3 = workflow error
+$ExitCode      = 0
+# Tracks whether Start-Prelude_Logging completed so the finally block knows to call Stop-Prelude_Logging.
+$LoggingActive = $false
+
+try {
 
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #  Initialize Script
@@ -55,9 +62,9 @@ param (
             Write-Verbose "        $($File.Name): Success"
         }
         catch {
-            Write-Verbose "        $($File.Name): Failed"
-            Write-Verbose "            $($PSItem.Exception.Message)"
-            Exit 1201
+            Write-Error "        $($File.Name): Failed"
+            Write-Error "            $($PSItem.Exception.Message)"
+            throw
         }
     }
 
@@ -76,6 +83,7 @@ param (
 
     if ($Config.logging.enabled) {
         Start-Prelude_Logging -LogPath $Log_Path -Timestamp $Meta_Start_Formatted -Format $Config.logging.format_timestamp -EntryFormat $Config.logging.format_logentry
+        $LoggingActive = $true
     }
     else {
         Write-Verbose "    - Status: Logging disabled (set logging.enabled = true in workflow.json to enable)"
@@ -100,9 +108,9 @@ param (
             Write-Verbose "    $($File.Name): Success"
         }
         catch {
-            Write-Verbose "    $($File.Name): Failed"
-            Write-Verbose "      $($PSItem.Exception.Message)"
-            Exit 1202
+            Write-Error "    $($File.Name): Failed"
+            Write-Error "      $($PSItem.Exception.Message)"
+            throw
         }
     }
 
@@ -128,8 +136,8 @@ param (
                     Write-Verbose "        Status: Complete"
                 }
                 catch {
-                    Write-Verbose "        Error: $($PSItem.Exception.Message)"
-                    Exit 1401
+                    Write-Error "        Error: $($PSItem.Exception.Message)"
+                    throw
                 }
             }
             else {
@@ -173,35 +181,54 @@ param (
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #Region
 
-    Write-Verbose "  Post-Submit Hooks"
-
-    if ($Config.hooks.post) {
-        foreach ($FunctionName in $Config.hooks.post) {
-            Write-Verbose "    - $FunctionName"
-            if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
-                try {
-                    & $FunctionName -ErrorAction Stop
-                    Write-Verbose "        Status: Complete"
-                }
-                catch {
-                    Write-Verbose "        Error: $($PSItem.Exception.Message)"
-                    Exit 1402
-                }
-            }
-            else {
-                Write-Verbose "        Status: Function not found — skipped"
-            }
-        }
+    if ($Return_ButtonChoice -eq "Cancel") {
+        $ExitCode = 2
+        Write-Verbose "  Post-Submit Hooks: Skipped (user cancelled)"
+        Write-Verbose ""
     }
     else {
-        Write-Verbose "    - Status: No hooks defined"
-    }
+        Write-Verbose "  Post-Submit Hooks"
 
-    Write-Verbose "    - Section Complete"
-    Write-Verbose ""
+        if ($Config.hooks.post) {
+            foreach ($FunctionName in $Config.hooks.post) {
+                Write-Verbose "    - $FunctionName"
+                if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
+                    try {
+                        & $FunctionName -ErrorAction Stop
+                        Write-Verbose "        Status: Complete"
+                    }
+                    catch {
+                        Write-Error "        Error: $($PSItem.Exception.Message)"
+                        throw
+                    }
+                }
+                else {
+                    Write-Verbose "        Status: Function not found — skipped"
+                }
+            }
+        }
+        else {
+            Write-Verbose "    - Status: No hooks defined"
+        }
+
+        Write-Verbose "    - Section Complete"
+        Write-Verbose ""
+    }
 
 #EndRegion Post-Submit Hooks
 
+}
+catch {
+    # Workflow authors signal exit code 3 by using -ErrorId "Prelude.WorkflowError" when throwing.
+    # All other exceptions are framework errors (exit code 1).
+    if ($PSItem.FullyQualifiedErrorId -like "Prelude.WorkflowError*") {
+        $ExitCode = 3
+    }
+    else {
+        $ExitCode = 1
+    }
+}
+finally {
 
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #  Stop Logging
@@ -211,12 +238,14 @@ param (
     Write-Verbose "  Stop Logging"
 
     Write-Verbose ""
-    if ($Config.logging.enabled) {
+    if ($LoggingActive) {
         Stop-Prelude_Logging -Start $Meta_Start
     }
 
     Write-Verbose "  End: Stop Logging"
 
-    Exit 0
+#EndRegion Stop Logging
 
-#EndRegion Output Log Footer
+    Exit $ExitCode
+
+}
