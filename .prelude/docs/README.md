@@ -16,6 +16,7 @@ Reference documentation for Prelude.
 |---|---|
 | [`project-structure.md`](project-structure.md) | Root directory layout — every file and folder explained |
 | [`workflow-structure.md`](workflow-structure.md) | Workflow directory layout — configs, forms, validation, modules, and sources |
+| [`errors.md`](errors.md) | Error handling model — two-tier pattern, exit codes, and workflow author guidance |
 | [`customization.md`](customization.md) | Branding, themes, logos, and color configuration |
 | [`examples.md`](examples.md) | Real-world scenarios showing how the hook model maps to different use cases |
 
