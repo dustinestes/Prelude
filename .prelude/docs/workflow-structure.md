@@ -523,36 +523,16 @@ The entrypoint for all documentation about the workflow — what it does, how it
 
 ## Exit Codes
 
-`prelude.ps1` is the single exit point for all runs. Workflow hooks never call `Exit` directly — they `throw` and let the framework handle cleanup and exit. This ensures `Stop-Prelude_Logging` always runs and the log file is properly closed.
-
 | Code | Meaning |
 |---|---|
-| `0` | Success — form submitted and all post-submit hooks completed |
-| `1` | Framework error — an internal module threw unexpectedly |
-| `2` | User cancelled — the operator dismissed the form without submitting |
-| `3` | Workflow error — a hook signaled a domain-specific failure |
+| `0` | Success |
+| `1` | Framework error |
+| `2` | User cancelled |
+| `3` | Workflow error |
 
-### Signaling exit code 3
+Hooks always wrap their process block in a try/catch and re-throw domain failures with `-ErrorId "Prelude.WorkflowError"` to produce exit code `3`. Undecorated exceptions exit with code `1`, which is reserved for framework-layer failures.
 
-Wrap the hook body in a try/catch and re-throw using `-ErrorId "Prelude.WorkflowError"`:
-
-```powershell
-function Invoke-Prelude_PostSubmit {
-    [CmdletBinding()]
-    Param()
-
-    process {
-        try {
-            # ... workflow logic ...
-        }
-        catch {
-            Write-Error -Message $PSItem.Exception.Message -ErrorId "Prelude.WorkflowError" -ErrorAction Stop
-        }
-    }
-}
-```
-
-Any exception thrown without the `Prelude.WorkflowError` ErrorId is treated as a framework error and exits with code 1.
+→ See [`errors.md`](errors.md) for the full error handling model, exit code contract, and workflow author guidance.
 
 <br>
 
