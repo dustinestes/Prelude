@@ -3,7 +3,7 @@
 #-------------------------------------------------------------------------------------------------------------#
 
 BeforeAll {
-    $RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+    $RepoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
     Import-Module (Join-Path $RepoRoot 'modules' 'status.psm1') -Force
 }
 
