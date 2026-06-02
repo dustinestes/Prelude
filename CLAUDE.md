@@ -102,6 +102,29 @@ Invoke-Pester -Configuration (& .prelude/tools/pester.config.ps1)
 
 ---
 
+## Exit Codes
+
+`prelude.ps1` is the single exit point. The entire script body (including init) is wrapped in a `try/catch/finally` so every failure path — from an invalid workflow path to a post-submit hook error — is guaranteed to go through the same catch and finally. Modules and workflow hooks never call `Exit` — they `throw` and let the orchestrator handle cleanup and exit.
+
+| Code | Meaning |
+|---|---|
+| `0` | Success — form submitted and all post-submit hooks completed |
+| `1` | Framework error — a module or internal operation threw unexpectedly |
+| `2` | User cancelled — operator dismissed the form without submitting |
+| `3` | Workflow error — a workflow hook signaled a domain-specific failure |
+
+**Workflow hooks** signal exit code 3 by re-throwing with `-ErrorId "Prelude.WorkflowError"`:
+
+```powershell
+catch {
+    Write-Error -Message $PSItem.Exception.Message -ErrorId "Prelude.WorkflowError" -ErrorAction Stop
+}
+```
+
+All other thrown exceptions are treated as framework errors (exit code 1). The `finally` block in `prelude.ps1` always runs `Stop-Prelude_Logging` before exiting, ensuring the log file is properly closed regardless of how execution ends.
+
+---
+
 ## Documentation
 
 - **Workflow docs** live at `workflows/<name>/README.md` — never in a `docs/` subdirectory inside a workflow folder.

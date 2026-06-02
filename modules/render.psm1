@@ -164,7 +164,7 @@
             catch {
                 Write-Error "          Error: Failed to find a free TCP port"
                 Write-Error "          $($PSItem.Exception.Message)"
-                Exit 1500
+                throw
             }
         }
 
@@ -991,7 +991,7 @@
                 catch {
                     Write-Error "          Error: Failed to start HTTP listener"
                     Write-Error "          $($PSItem.Exception.Message)"
-                    Exit 1501
+                    throw
                 }
 
                 # UI assets live at the framework root — always <modules_dir>/../ui/
@@ -1043,7 +1043,7 @@
                         Write-Error "          Error: Failed to launch Chromium"
                         Write-Error "          $($PSItem.Exception.Message)"
                         $Listener.Stop()
-                        Exit 1502
+                        throw
                     }
                 }
                 elseif ($IsLinux -or $IsMacOS) {
@@ -1238,16 +1238,12 @@
                 # Set button choice global (read by prelude.ps1 after return)
                 New-Variable -Name "Return_ButtonChoice" -Value $ButtonChoice -Scope Global -Force
 
-                if ($ButtonChoice -eq "Cancel") {
-                    Exit 1001
-                }
-
                 $Return = $ButtonChoice
             }
             catch {
                 Write-Error "          Error: Renderer failed unexpectedly"
                 Write-Error "          $($PSItem.Exception.Message)"
-                Exit 1505
+                throw
             }
         }
 

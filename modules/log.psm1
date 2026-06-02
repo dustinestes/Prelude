@@ -91,7 +91,7 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
                 catch {
                     Write-Error "          Error: Failed to create log directory"
                     Write-Error "          $($PSItem.Exception.Message)"
-                    Exit 1101
+                    throw
                 }
 
                 # Activate log routing
@@ -125,7 +125,7 @@ $Script:DefaultEntryFormat = '[$($Timestamp)] [$($Severity)] [$($CallingModule)]
                 catch {
                     Write-Error "          Error: Failed to write log header"
                     Write-Error "          $($PSItem.Exception.Message)"
-                    Exit 1102
+                    throw
                 }
             }
         }
