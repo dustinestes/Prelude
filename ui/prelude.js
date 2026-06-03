@@ -410,7 +410,7 @@
             var el = document.createElement('div');
             el.className = 'status-item';
             el.innerHTML =
-                '<div class="status-dot ' + item.state + '"></div>' +
+                '<div class="status-dot ' + esc(item.state) + '"></div>' +
                 '<div class="status-label">' + esc(item.label) + '</div>';
             container.appendChild(el);
         });
