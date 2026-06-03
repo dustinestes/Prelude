@@ -499,8 +499,15 @@
                 Write-Prelude_Log "    - Entry: '$EntryTitle' (type: $($Entry.type))" -Severity Debug
 
                 if ($Entry.type -eq "link") {
-                    Write-Prelude_Log "    - Action: open URL $($Entry.url)" -Severity Debug
-                    $Return = @{ type = 'link'; url = $Entry.url }
+                    $LinkUrl = $Entry.url
+                    if ($LinkUrl -notmatch '^https?://') {
+                        Write-Warning "          Warning: Link URL '$LinkUrl' uses a non-http(s) scheme — entry skipped"
+                        $Return = @{ title = 'Error'; content = "Link URL must use http or https." }
+                    }
+                    else {
+                        Write-Prelude_Log "    - Action: open URL $LinkUrl" -Severity Debug
+                        $Return = @{ type = 'link'; url = $LinkUrl }
+                    }
                 }
                 elseif ($Entry.type -eq "function") {
                     $FunctionName = $Entry.function

@@ -307,7 +307,10 @@
         .then(function (result) {
             if (result.type === 'link') {
                 closePanel();
-                window.open(result.url, '_blank');
+                var url = result.url || '';
+                if (/^https?:\/\//i.test(url)) {
+                    window.open(url, '_blank');
+                }
                 return;
             }
             var panelBody = document.getElementById('panel-body');
