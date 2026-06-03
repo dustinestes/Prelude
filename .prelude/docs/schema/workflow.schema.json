@@ -82,10 +82,17 @@
                     "description": "When true, file logging is started at initialization and stopped on exit. When false (default), no log file is written."
                 },
 
-                "verbose": {
+                "console_enabled": {
                     "type": "boolean",
                     "default": false,
-                    "description": "When true, sets $VerbosePreference = 'Continue' at startup so all Write-Verbose output is visible. When false (default), verbose output is suppressed."
+                    "description": "When true, Write-Prelude_Log routes all messages to the verbose console output. When false (default), no console output is produced. Set to true during development or troubleshooting to see the full execution trace."
+                },
+
+                "file_level": {
+                    "type": "string",
+                    "enum": ["Debug", "Info", "Warning", "Error"],
+                    "default": "Info",
+                    "description": "Minimum severity written to the log file. Messages below this level are suppressed from the file. Debug captures all trace output; Info (default) captures operational events and above."
                 },
 
                 "path": {
@@ -105,7 +112,7 @@
 
                 "format_logentry": {
                     "type": "string",
-                    "description": "Format template for each log entry written by Write-Prelude_Log. Uses $($Token) syntax. Available tokens: $($Timestamp) — entry timestamp; $($Severity) — Info, Warning, or Error; $($ProcessId) — PID; $($CallingModule) — filename of the calling script or module; $($Message) — the message content. Example: \"[$($Timestamp)] [$($Severity)] [$($CallingModule)] $($Message)\""
+                    "description": "Format template for each log entry written by Write-Prelude_Log. Uses $($Token) syntax. Available tokens: $($Timestamp) — entry timestamp; $($Severity) — Debug, Info, Warning, or Error; $($ProcessId) — PID; $($CallingModule) — filename of the calling script or module; $($Message) — the message content. Example: \"[$($Timestamp)] [$($Severity)] [$($CallingModule)] $($Message)\""
                 }
             }
         },

@@ -8,7 +8,8 @@
             "script": "./prelude.ps1",
             "cwd": "${cwd}",
             "args": [
-                "-WorkflowPath", "./workflows/_template-full"
+                "-WorkflowPath", "./workflows/_template-full",
+                "-Verbose"
             ]
         },
         {
@@ -18,7 +19,8 @@
             "script": "./prelude.ps1",
             "cwd": "${cwd}",
             "args": [
-                "-WorkflowPath", "./workflows/_template-minimal"
+                "-WorkflowPath", "./workflows/_template-minimal",
+                "-Verbose"
             ]
         },
         {
@@ -28,7 +30,8 @@
             "script": "./prelude.ps1",
             "cwd": "${cwd}",
             "args": [
-                "-WorkflowPath", "./workflows/_template-message"
+                "-WorkflowPath", "./workflows/_template-message",
+                "-Verbose"
             ]
         },
         {
@@ -38,7 +41,8 @@
             "script": "./prelude.ps1",
             "cwd": "${cwd}",
             "args": [
-                "-WorkflowPath", "./workflows/_test-branding"
+                "-WorkflowPath", "./workflows/_test-branding",
+                "-Verbose"
             ]
         }
     ]

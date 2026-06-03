@@ -521,6 +521,57 @@ The entrypoint for all documentation about the workflow — what it does, how it
 
 ---
 
+## Logging
+
+Prelude uses a single routing function, `Write-Prelude_Log`, for all output. Callers specify the message and its severity level; the function decides where it goes.
+
+### Severity levels
+
+| Level | Purpose | Goes to file? |
+|---|---|---|
+| `Debug` | Trace detail — begin/end banners, parameter values, per-request verbose | Only when `file_level: "Debug"` |
+| `Info` | Operational events — modules loaded, hooks run, form submitted | Yes (default) |
+| `Warning` | Recoverable failures — source file not found, branding logo missing | Yes |
+| `Error` | Fatal failures before throw | Yes |
+
+### Routing
+
+| Property | Controls | Default |
+|---|---|---|
+| `logging.console_enabled` | Whether any output appears on the console | `false` |
+| `logging.enabled` | Whether a log file is written | `false` |
+| `logging.file_level` | Minimum severity written to the log file | `"Info"` |
+
+### `logging.console_enabled`
+
+When `true`, all `Write-Prelude_Log` messages are routed to the verbose console stream. Set to `true` during development and troubleshooting; `false` for production deployments where console output is not needed.
+
+### `logging.file_level`
+
+Controls the minimum severity written to the log file. Set in `workflow.json`:
+
+```json
+"logging": {
+    "enabled": true,
+    "console_enabled": true,
+    "file_level": "Info",
+    ...
+}
+```
+
+| Value | What goes to file |
+|---|---|
+| `"Debug"` | Everything — full trace including begin/end banners and parameter values |
+| `"Info"` | Operational events and above (default) |
+| `"Warning"` | Warnings and errors only |
+| `"Error"` | Errors only |
+
+→ See [`errors.md`](errors.md) for the full error handling model.
+
+<br>
+
+---
+
 ## Exit Codes
 
 | Code | Meaning |
