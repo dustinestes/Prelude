@@ -37,9 +37,6 @@ try {
     $Config.logging.path        = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.path)
     $Config.logging.filename    = $ExecutionContext.InvokeCommand.ExpandString($Config.logging.filename)
 
-    # Apply verbose preference before any further output
-    if ($Config.logging.verbose) { $VerbosePreference = 'Continue' }
-
     # Paths
     $Path_Form                  = Join-Path $WorkflowPath "forms.json"
     if ($Config.logging.enabled) {
@@ -54,12 +51,25 @@ try {
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #Region
 
-    Write-Verbose "  Import Framework Modules"
+    # log.psm1 is imported first — Write-Prelude_Log must exist before any instrumentation runs
+    try {
+        Import-Module -Name (Join-Path $PSScriptRoot "modules" "log.psm1") -Force -ErrorAction Stop
+    }
+    catch {
+        Write-Error "        log.psm1: Failed"
+        Write-Error "            $($PSItem.Exception.Message)"
+        throw
+    }
 
-    foreach ($File in (Get-ChildItem -Path (Join-Path $PSScriptRoot "modules") -Filter "*.psm1" -Recurse)) {
+    # Enable console output route before any Write-Prelude_Log calls run
+    if ($Config.logging.console_enabled) { Enable-Prelude_Console }
+
+    Write-Prelude_Log "  Import Framework Modules" -Severity Debug
+
+    foreach ($File in (Get-ChildItem -Path (Join-Path $PSScriptRoot "modules") -Filter "*.psm1" -Recurse | Where-Object { $_.Name -ne "log.psm1" })) {
         try {
             Import-Module -Name $File.FullName -Force -ErrorAction Stop
-            Write-Verbose "        $($File.Name): Success"
+            Write-Prelude_Log "        $($File.Name): Success" -Severity Debug
         }
         catch {
             Write-Error "        $($File.Name): Failed"
@@ -69,8 +79,7 @@ try {
     }
 
     Write-Prelude_Log "Framework modules loaded"
-    Write-Verbose "  End: Import Framework Modules"
-    Write-Verbose ""
+    Write-Prelude_Log "  End: Import Framework Modules" -Severity Debug
 
 #EndRegion Import Framework Modules
 
@@ -80,18 +89,18 @@ try {
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #Region
 
-    Write-Verbose "  Start Logging"
+    Write-Prelude_Log "  Start Logging" -Severity Debug
 
     if ($Config.logging.enabled) {
-        Start-Prelude_Logging -LogPath $Log_Path -Timestamp $Meta_Start_Formatted -Format $Config.logging.format_timestamp -EntryFormat $Config.logging.format_logentry
+        $FileLevel = if ($Config.logging.file_level) { $Config.logging.file_level } else { 'Info' }
+        Start-Prelude_Logging -LogPath $Log_Path -Timestamp $Meta_Start_Formatted -Format $Config.logging.format_timestamp -EntryFormat $Config.logging.format_logentry -FileLevel $FileLevel
         $LoggingActive = $true
     }
     else {
-        Write-Verbose "    - Status: Logging disabled (set logging.enabled = true in workflow.json to enable)"
+        Write-Prelude_Log "    - Status: Logging disabled (set logging.enabled = true in workflow.json to enable)" -Severity Debug
     }
 
-    Write-Verbose "  End: Start Logging"
-    Write-Verbose ""
+    Write-Prelude_Log "  End: Start Logging" -Severity Debug
 
 #EndRegion Start Logging
 
@@ -101,12 +110,12 @@ try {
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #Region
 
-    Write-Verbose "  Import Workflow Modules"
+    Write-Prelude_Log "  Import Workflow Modules" -Severity Debug
 
     foreach ($File in (Get-ChildItem -Path $WorkflowPath -Filter "*.psm1" -Recurse | Where-Object { $_.Name -notlike "#*" })) {
         try {
             Import-Module -Name $File.FullName -Force -ErrorAction Stop
-            Write-Verbose "    $($File.Name): Success"
+            Write-Prelude_Log "    $($File.Name): Success" -Severity Debug
         }
         catch {
             Write-Error "    $($File.Name): Failed"
@@ -116,8 +125,7 @@ try {
     }
 
     Write-Prelude_Log "Workflow modules loaded: $WorkflowPath"
-    Write-Verbose "  End: Import Workflow Modules"
-    Write-Verbose ""
+    Write-Prelude_Log "  End: Import Workflow Modules" -Severity Debug
 
 #EndRegion Import Workflow Modules
 
@@ -127,16 +135,16 @@ try {
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #Region
 
-    Write-Verbose "  Pre-Show Hooks"
+    Write-Prelude_Log "  Pre-Show Hooks" -Severity Debug
 
     if ($Config.hooks.pre) {
         foreach ($FunctionName in $Config.hooks.pre) {
-            Write-Verbose "    - $FunctionName"
+            Write-Prelude_Log "    - $FunctionName" -Severity Debug
             if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
                 try {
                     & $FunctionName -ErrorAction Stop
                     Write-Prelude_Log "Pre-show hook: $FunctionName — Complete"
-                    Write-Verbose "        Status: Complete"
+                    Write-Prelude_Log "        Status: Complete" -Severity Debug
                 }
                 catch {
                     Write-Error "        Error: $($PSItem.Exception.Message)"
@@ -144,16 +152,15 @@ try {
                 }
             }
             else {
-                Write-Verbose "        Status: Function not found — skipped"
+                Write-Prelude_Log "        Status: Function not found — skipped" -Severity Debug
             }
         }
     }
     else {
-        Write-Verbose "    - Status: No hooks defined"
+        Write-Prelude_Log "    - Status: No hooks defined" -Severity Debug
     }
 
-    Write-Verbose "  End: Pre-Show Hooks"
-    Write-Verbose ""
+    Write-Prelude_Log "  End: Pre-Show Hooks" -Severity Debug
 
 #EndRegion Pre-Show Hooks
 
@@ -163,19 +170,18 @@ try {
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #Region
 
-    Write-Verbose "  Show Configuration UI"
+    Write-Prelude_Log "  Show Configuration UI" -Severity Debug
 
-    Write-Verbose "    - Launch Renderer"
+    Write-Prelude_Log "    - Launch Renderer" -Severity Debug
     Write-Prelude_Log "Renderer: starting"
     Show-Prelude_Renderer -FormPath $Path_Form -Config $Config -PreludeVersion $PreludeVersion | Out-Null
-    Write-Verbose "        Button Choice: $Return_ButtonChoice"
-    Write-Verbose "    - Submitted Values"
+    Write-Prelude_Log "        Button Choice: $Return_ButtonChoice" -Severity Debug
+    Write-Prelude_Log "    - Submitted Values" -Severity Debug
     foreach ($Key in $Prelude_SubmittedValues.Keys) {
-        Write-Verbose "        $Key : $($Prelude_SubmittedValues[$Key])"
+        Write-Prelude_Log "        $Key : $($Prelude_SubmittedValues[$Key])" -Severity Debug
     }
 
-    Write-Verbose "  End: Show Configuration UI"
-    Write-Verbose ""
+    Write-Prelude_Log "  End: Show Configuration UI" -Severity Debug
 
 #EndRegion Show Configuration UI
 
@@ -187,20 +193,19 @@ try {
 
     if ($Return_ButtonChoice -eq "Cancel") {
         $ExitCode = 2
-        Write-Verbose "  Post-Submit Hooks: Skipped (user cancelled)"
-        Write-Verbose ""
+        Write-Prelude_Log "  Post-Submit Hooks: Skipped (user cancelled)" -Severity Debug
     }
     else {
-        Write-Verbose "  Post-Submit Hooks"
+        Write-Prelude_Log "  Post-Submit Hooks" -Severity Debug
 
         if ($Config.hooks.post) {
             foreach ($FunctionName in $Config.hooks.post) {
-                Write-Verbose "    - $FunctionName"
+                Write-Prelude_Log "    - $FunctionName" -Severity Debug
                 if (Get-Command $FunctionName -ErrorAction SilentlyContinue) {
                     try {
                         & $FunctionName -ErrorAction Stop
                         Write-Prelude_Log "Post-submit hook: $FunctionName — Complete"
-                        Write-Verbose "        Status: Complete"
+                        Write-Prelude_Log "        Status: Complete" -Severity Debug
                     }
                     catch {
                         Write-Error "        Error: $($PSItem.Exception.Message)"
@@ -208,16 +213,15 @@ try {
                     }
                 }
                 else {
-                    Write-Verbose "        Status: Function not found — skipped"
+                    Write-Prelude_Log "        Status: Function not found — skipped" -Severity Debug
                 }
             }
         }
         else {
-            Write-Verbose "    - Status: No hooks defined"
+            Write-Prelude_Log "    - Status: No hooks defined" -Severity Debug
         }
 
-        Write-Verbose "  End: Post-Submit Hooks"
-        Write-Verbose ""
+        Write-Prelude_Log "  End: Post-Submit Hooks" -Severity Debug
     }
 
 #EndRegion Post-Submit Hooks
@@ -240,14 +244,13 @@ finally {
 # ------------------------------------------------------------------------------------------------------------------------------------------
 #Region
 
-    Write-Verbose "  Stop Logging"
+    Write-Prelude_Log "  Stop Logging" -Severity Debug
 
-    Write-Verbose ""
     if ($LoggingActive) {
         Stop-Prelude_Logging -Start $Meta_Start
     }
 
-    Write-Verbose "  End: Stop Logging"
+    Write-Prelude_Log "  End: Stop Logging" -Severity Debug
 
 #EndRegion Stop Logging
 

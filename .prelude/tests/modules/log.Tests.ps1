@@ -12,6 +12,8 @@ AfterAll {
         $Script:LogPath         = $null
         $Script:TimestampFormat = $null
         $Script:EntryFormat     = $null
+        $Script:FileLevel       = 'Info'
+        $Script:ConsoleEnabled  = $false
     }
 }
 
@@ -27,6 +29,8 @@ Describe "Start-Prelude_Logging" {
             $Script:LogPath         = $null
             $Script:TimestampFormat = $null
             $Script:EntryFormat     = $null
+            $Script:FileLevel       = 'Info'
+            $Script:ConsoleEnabled  = $false
         }
     }
 
@@ -71,6 +75,18 @@ Describe "Start-Prelude_Logging" {
             Start-Prelude_Logging -LogPath $LogPath -Timestamp "2026-01-01" -Format "yyyy-MM-dd" -EntryFormat $CustomFmt
             InModuleScope log { $Script:EntryFormat } | Should -Be $CustomFmt
         }
+
+        It "sets Script:FileLevel to Info when FileLevel is not provided" {
+            $LogPath = Join-Path $TestDrive 'logs' 'session.log'
+            Start-Prelude_Logging -LogPath $LogPath -Timestamp "2026-01-01" -Format "yyyy-MM-dd"
+            InModuleScope log { $Script:FileLevel } | Should -Be 'Info'
+        }
+
+        It "sets Script:FileLevel to the provided FileLevel value" {
+            $LogPath = Join-Path $TestDrive 'logs' 'session.log'
+            Start-Prelude_Logging -LogPath $LogPath -Timestamp "2026-01-01" -Format "yyyy-MM-dd" -FileLevel 'Debug'
+            InModuleScope log { $Script:FileLevel } | Should -Be 'Debug'
+        }
     }
 
     Context "header content" {
@@ -109,6 +125,30 @@ Describe "Start-Prelude_Logging" {
             Mock -ModuleName log New-Item { throw "Simulated directory creation failure" }
             $LogPath = Join-Path $TestDrive 'mock-fail' 'session.log'
             { Start-Prelude_Logging -LogPath $LogPath -Timestamp "2026-01-01" -Format "yyyy-MM-dd" } | Should -Throw
+        }
+    }
+}
+
+
+#-------------------------------------------------------------------------------------------------------------#
+# Enable-Prelude_Console
+#-------------------------------------------------------------------------------------------------------------#
+
+Describe "Enable-Prelude_Console" {
+
+    AfterEach {
+        InModuleScope log { $Script:ConsoleEnabled = $false }
+    }
+
+    Context "console routing activation" {
+
+        It "sets Script:ConsoleEnabled to true" {
+            Enable-Prelude_Console
+            InModuleScope log { $Script:ConsoleEnabled } | Should -Be $true
+        }
+
+        It "Script:ConsoleEnabled is false before Enable-Prelude_Console is called" {
+            InModuleScope log { $Script:ConsoleEnabled } | Should -Be $false
         }
     }
 }
@@ -163,6 +203,18 @@ Describe "Stop-Prelude_Logging" {
             Stop-Prelude_Logging -Start (Get-Date).AddMinutes(-1)
             InModuleScope log { $Script:EntryFormat } | Should -BeNullOrEmpty
         }
+
+        It "resets Script:FileLevel to Info after closing the session" {
+            InModuleScope log { $Script:FileLevel = 'Debug' }
+            Stop-Prelude_Logging -Start (Get-Date).AddMinutes(-1)
+            InModuleScope log { $Script:FileLevel } | Should -Be 'Info'
+        }
+
+        It "resets Script:ConsoleEnabled to false after closing the session" {
+            InModuleScope log { $Script:ConsoleEnabled = $true }
+            Stop-Prelude_Logging -Start (Get-Date).AddMinutes(-1)
+            InModuleScope log { $Script:ConsoleEnabled } | Should -Be $false
+        }
     }
 
     Context "-WhatIf support" {
@@ -204,6 +256,8 @@ Describe "Write-Prelude_Log" {
             $Script:LogPath         = $null
             $Script:TimestampFormat = $null
             $Script:EntryFormat     = $null
+            $Script:FileLevel       = 'Info'
+            $Script:ConsoleEnabled  = $false
         }
     }
 
@@ -227,6 +281,39 @@ Describe "Write-Prelude_Log" {
             Write-Prelude_Log "FormatCheck" -Severity Warning
             # EntryFormat is '[$($Severity)] $($Message)' — verify both tokens appear in the output
             Get-Content $LogPath -Raw | Should -Match '\[Warning\] FormatCheck'
+        }
+    }
+
+    Context "file routing threshold (file_level)" {
+
+        It "writes an Info message to the file when file_level is Info" {
+            InModuleScope log { $Script:FileLevel = 'Info' }
+            Write-Prelude_Log "THRESHOLD_INFO_WRITTEN"
+            Get-Content $LogPath -Raw | Should -Match "THRESHOLD_INFO_WRITTEN"
+        }
+
+        It "does not write a Debug message to the file when file_level is Info" {
+            InModuleScope log { $Script:FileLevel = 'Info' }
+            Write-Prelude_Log "THRESHOLD_DEBUG_SUPPRESSED" -Severity Debug
+            Get-Content $LogPath -Raw | Should -Not -Match "THRESHOLD_DEBUG_SUPPRESSED"
+        }
+
+        It "writes a Debug message to the file when file_level is Debug" {
+            InModuleScope log { $Script:FileLevel = 'Debug' }
+            Write-Prelude_Log "THRESHOLD_DEBUG_WRITTEN" -Severity Debug
+            Get-Content $LogPath -Raw | Should -Match "THRESHOLD_DEBUG_WRITTEN"
+        }
+
+        It "writes a Warning message to the file regardless of file_level being Info" {
+            InModuleScope log { $Script:FileLevel = 'Info' }
+            Write-Prelude_Log "THRESHOLD_WARNING_WRITTEN" -Severity Warning
+            Get-Content $LogPath -Raw | Should -Match "THRESHOLD_WARNING_WRITTEN"
+        }
+
+        It "does not write an Info message to the file when file_level is Warning" {
+            InModuleScope log { $Script:FileLevel = 'Warning' }
+            Write-Prelude_Log "THRESHOLD_INFO_SUPPRESSED_AT_WARNING"
+            Get-Content $LogPath -Raw | Should -Not -Match "THRESHOLD_INFO_SUPPRESSED_AT_WARNING"
         }
     }
 }

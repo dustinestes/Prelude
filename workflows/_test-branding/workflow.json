@@ -46,7 +46,8 @@
     },
     "logging": {
         "enabled":          false,
-        "verbose":          false,
+        "file_level":  "Info",
+        "console_enabled": false,
         "path":             "$([IO.Path]::GetTempPath())prelude",
         "filename":         "$($Meta_Start_Formatted)_prelude_test-branding.log",
         "format_timestamp": "yyyy-MM-dd_HHmmssZ",

@@ -50,7 +50,8 @@
     },
     "logging": {
         "enabled":          true,
-        "verbose":          true,
+        "file_level":  "Info",
+        "console_enabled": true,
         "path":             "$([IO.Path]::GetTempPath())prelude",
         "filename":         "$($Meta_Start_Formatted)_prelude_template-full.log",
         "format_timestamp": "yyyy-MM-dd_HHmmssZ",

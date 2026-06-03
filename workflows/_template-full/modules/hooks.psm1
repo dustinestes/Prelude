@@ -12,19 +12,17 @@
         Param()
 
         begin {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
         }
 
         process {
             try {
-                Write-Verbose "    - Checking preconditions"
                 # ---------------------------------------------------------------------------
                 # Place pre-show logic here.
                 # Example: validate environment, check prerequisites, populate dynamic values.
                 # ---------------------------------------------------------------------------
-                Write-Verbose "    - Status: Complete"
             }
             catch {
                 # Re-throw with Prelude.WorkflowError to signal exit code 3 to the framework.
@@ -33,9 +31,9 @@
         }
 
         end {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
         }
     }
 
@@ -44,21 +42,19 @@
         Param()
 
         begin {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
         }
 
         process {
             try {
-                Write-Verbose "    - Submitted Values"
                 foreach ($Key in $Prelude_SubmittedValues.Keys) {
-                    Write-Verbose "        $Key = $($Prelude_SubmittedValues[$Key])"
+                    Write-Prelude_Log "Submitted value: $Key = $($Prelude_SubmittedValues[$Key])" -Severity Debug
                 }
 
                 Export-Prelude_Json -Path (Join-Path $Config.logging.path "submitted-values.json") -Force
-
-                Write-Verbose "    - Status: Complete"
+                Write-Prelude_Log "Submitted values exported to: $(Join-Path $Config.logging.path 'submitted-values.json')" -Severity Debug
             }
             catch {
                 # Re-throw with Prelude.WorkflowError to signal exit code 3 to the framework.
@@ -69,9 +65,9 @@
         }
 
         end {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
         }
     }
 

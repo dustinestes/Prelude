@@ -11,20 +11,18 @@
         [CmdletBinding()]
         Param()
 
-        begin {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
+        begin { 
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
         }
 
         process {
             try {
-                Write-Verbose "    - Checking preconditions"
                 # ---------------------------------------------------------------------------
                 # Place pre-show logic here.
                 # Example: validate environment, check prerequisites, populate dynamic values.
                 # ---------------------------------------------------------------------------
-                Write-Verbose "    - Status: Complete"
             }
             catch {
                 # Re-throw with Prelude.WorkflowError to signal exit code 3 to the framework.
@@ -33,9 +31,9 @@
         }
 
         end {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
         }
     }
 
@@ -51,31 +49,26 @@
         Param()
 
         begin {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
         }
 
         process {
+            Write-Prelude_Log "Return_ButtonChoice: $Return_ButtonChoice" -Severity Debug
             try {
-                Write-Verbose "    - Button Choice: $Return_ButtonChoice"
-
                 if ($Return_ButtonChoice -eq 'Submit') {
-                    Write-Verbose "    - Action: Proceeding"
                     # ---------------------------------------------------------------------------
                     # Place your proceed logic here.
                     # Example: trigger the update process, log the decision, etc.
                     # ---------------------------------------------------------------------------
                 }
                 else {
-                    Write-Verbose "    - Action: Deferring"
                     # ---------------------------------------------------------------------------
                     # Place your defer logic here.
                     # Example: schedule a re-run, log the deferral, notify a system, etc.
                     # ---------------------------------------------------------------------------
                 }
-
-                Write-Verbose "    - Status: Complete"
             }
             catch {
                 # Re-throw with Prelude.WorkflowError to signal exit code 3 to the framework.
@@ -84,9 +77,9 @@
         }
 
         end {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
         }
     }
 

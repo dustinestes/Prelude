@@ -53,11 +53,11 @@
         )
 
         begin {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "    - FieldName: $FieldName"
-            Write-Verbose "    - Value:     $Value"
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "    - FieldName: $FieldName" -Severity Debug
+            Write-Prelude_Log "    - Value:     $Value" -Severity Debug
         }
 
         process {
@@ -69,7 +69,7 @@
                 foreach ($Step in $Config_Form.steps) {
                     $DependentFields += $Step.fields | Where-Object { $_.parent -eq $FieldName }
                 }
-                Write-Verbose "    - Dependent fields: $($DependentFields.Count)"
+                Write-Prelude_Log "    - Dependent fields: $($DependentFields.Count)" -Severity Debug
 
                 foreach ($Field in $DependentFields) {
                     if (-not $Field.source -or -not $Field.source.path -or -not $Field.source.property) {
@@ -78,18 +78,18 @@
                     }
 
                     $SourcePath = Join-Path $WorkflowPath ($Field.source.path -replace '\\', '/')
-                    Write-Verbose "    - Field: $($Field.id) — loading source: $SourcePath"
+                    Write-Prelude_Log "    - Field: $($Field.id) — loading source: $SourcePath" -Severity Debug
                     $Content    = Get-Content -Path $SourcePath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
                     $ParentData = $Content.$Value
 
                     if ($ParentData -and $ParentData.($Field.source.property)) {
                         $Options           = @($ParentData.($Field.source.property).psobject.Properties.Value | Where-Object { $_ -ne "" })
                         $Return[$Field.id] = @{ options = $Options; enabled = $true }
-                        Write-Verbose "        $($Field.id): $($Options.Count) options loaded"
+                        Write-Prelude_Log "        $($Field.id): $($Options.Count) options loaded" -Severity Debug
                     }
                     else {
                         $Return[$Field.id] = @{ options = @(); enabled = $false }
-                        Write-Verbose "        $($Field.id): cleared — no match for '$Value'"
+                        Write-Prelude_Log "        $($Field.id): cleared — no match for '$Value'" -Severity Debug
                     }
                 }
 
@@ -101,10 +101,10 @@
         }
 
         end {
-            Write-Verbose "    - Return: $($Return.Count) field update(s)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Prelude_Log "    - Return: $($Return.Count) field update(s)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
 
             Return $Return
         }

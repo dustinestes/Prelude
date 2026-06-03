@@ -58,11 +58,11 @@
         )
 
         begin {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "    - Path:  $Path"
-            Write-Verbose "    - Force: $Force"
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "    - Path:  $Path" -Severity Debug
+            Write-Prelude_Log "    - Force: $Force" -Severity Debug
         }
 
         process {
@@ -73,13 +73,13 @@
                 return
             }
 
-            Write-Verbose "    - Values: $($Values.Count) field(s)"
+            Write-Prelude_Log "    - Values: $($Values.Count) field(s)" -Severity Debug
 
             $Parent = [System.IO.Path]::GetDirectoryName($Path)
             if ($Parent -and -not (Test-Path $Parent)) {
                 if ($PSCmdlet.ShouldProcess($Parent, "Create directory")) {
                     New-Item -ItemType Directory -Path $Parent -Force | Out-Null
-                    Write-Verbose "    - Created directory: $Parent"
+                    Write-Prelude_Log "    - Created directory: $Parent" -Severity Debug
                 }
             }
 
@@ -92,15 +92,15 @@
                 $Json     = $Values | ConvertTo-Json -Depth 5
                 $Encoding = [System.Text.UTF8Encoding]::new($false)
                 [System.IO.File]::WriteAllText($Path, $Json, $Encoding)
-                Write-Verbose "    - Written: $Path"
+                Write-Prelude_Log "    - Written: $Path" -Severity Debug
                 Write-Prelude_Log "JSON exported: $Path"
             }
         }
 
         end {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
         }
     }
 
@@ -161,11 +161,11 @@
         )
 
         begin {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "    - Path:   $Path"
-            Write-Verbose "    - Append: $Append"
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "    - Path:   $Path" -Severity Debug
+            Write-Prelude_Log "    - Append: $Append" -Severity Debug
         }
 
         process {
@@ -176,13 +176,13 @@
                 return
             }
 
-            Write-Verbose "    - Values: $($Values.Count) field(s)"
+            Write-Prelude_Log "    - Values: $($Values.Count) field(s)" -Severity Debug
 
             $Parent = [System.IO.Path]::GetDirectoryName($Path)
             if ($Parent -and -not (Test-Path $Parent)) {
                 if ($PSCmdlet.ShouldProcess($Parent, "Create directory")) {
                     New-Item -ItemType Directory -Path $Parent -Force | Out-Null
-                    Write-Verbose "    - Created directory: $Parent"
+                    Write-Prelude_Log "    - Created directory: $Parent" -Severity Debug
                 }
             }
 
@@ -200,22 +200,22 @@
             if ($Append -and (Test-Path $Path)) {
                 if ($PSCmdlet.ShouldProcess($Path, "Append CSV row")) {
                     [System.IO.File]::AppendAllText($Path, "$Eol$Row", $Encoding)
-                    Write-Verbose "    - Appended row: $Path"
+                    Write-Prelude_Log "    - Appended row: $Path" -Severity Debug
                     Write-Prelude_Log "CSV appended: $Path"
                 }
             } else {
                 if ($PSCmdlet.ShouldProcess($Path, "Write CSV file")) {
                     [System.IO.File]::WriteAllText($Path, "$Header$Eol$Row$Eol", $Encoding)
-                    Write-Verbose "    - Written: $Path"
+                    Write-Prelude_Log "    - Written: $Path" -Severity Debug
                     Write-Prelude_Log "CSV written: $Path"
                 }
             }
         }
 
         end {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
         }
     }
 
@@ -273,11 +273,11 @@
         )
 
         begin {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "    - Scope:  $Scope"
-            Write-Verbose "    - Prefix: $(if ($Prefix) { $Prefix } else { '(none)' })"
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  Begin: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "    - Scope:  $Scope" -Severity Debug
+            Write-Prelude_Log "    - Prefix: $(if ($Prefix) { $Prefix } else { '(none)' })" -Severity Debug
         }
 
         process {
@@ -288,7 +288,7 @@
                 return
             }
 
-            Write-Verbose "    - Values: $($Values.Count) field(s)"
+            Write-Prelude_Log "    - Values: $($Values.Count) field(s)" -Severity Debug
 
             if ($IsWindows) {
                 if ($Scope -eq "Machine") {
@@ -303,7 +303,7 @@
                     $VarName = "$Prefix$Key"
                     if ($PSCmdlet.ShouldProcess("[$Scope] $VarName", "Set environment variable")) {
                         [System.Environment]::SetEnvironmentVariable($VarName, $Values[$Key], $Scope)
-                        Write-Verbose "    - Set [$Scope] $VarName = $($Values[$Key])"
+                        Write-Prelude_Log "    - Set [$Scope] $VarName = $($Values[$Key])" -Severity Debug
                     }
                 }
                 Write-Prelude_Log "Environment variables set: $($Values.Count) variable(s) [$Scope]"
@@ -317,7 +317,7 @@
                     $VarName = "$Prefix$Key"
                     if ($PSCmdlet.ShouldProcess("[Process] $VarName", "Set environment variable")) {
                         [System.Environment]::SetEnvironmentVariable($VarName, $Values[$Key], "Process")
-                        Write-Verbose "    - Set [Process] $VarName = $($Values[$Key])"
+                        Write-Prelude_Log "    - Set [Process] $VarName = $($Values[$Key])" -Severity Debug
                     }
                 }
                 Write-Prelude_Log "Environment variables set: $($Values.Count) variable(s) [Process]"
@@ -325,9 +325,9 @@
         }
 
         end {
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
-            Write-Verbose "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)"
-            Write-Verbose "--------------------------------------------------------------------------------------------------"
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
+            Write-Prelude_Log "  End: [$(Split-Path $MyInvocation.MyCommand.ScriptBlock.File -Leaf)] $($MyInvocation.MyCommand)" -Severity Debug
+            Write-Prelude_Log "--------------------------------------------------------------------------------------------------" -Severity Debug
         }
     }
 
