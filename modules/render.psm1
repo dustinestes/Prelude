@@ -520,9 +520,16 @@
                     $Return = @{ title = $EntryTitle; content = $Content }
                 }
                 else {
-                    $EntryPath = Join-Path $WorkflowPath $Entry.path
+                    $EntryPath       = Join-Path $WorkflowPath $Entry.path
+                    $CanonicalEntry  = [System.IO.Path]::GetFullPath($EntryPath)
+                    $WorkflowPrefix  = [System.IO.Path]::GetFullPath($WorkflowPath).TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
 
-                    if (-not (Test-Path $EntryPath)) {
+                    if (-not $CanonicalEntry.StartsWith($WorkflowPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+                        Write-Prelude_Log "    - Action: path traversal rejected — $($Entry.path)" -Severity Debug
+                        Write-Warning "          Warning: Menu entry path '$($Entry.path)' resolves outside the workflow directory — rejected"
+                        $Content = "Error: path is outside the workflow directory."
+                    }
+                    elseif (-not (Test-Path $EntryPath)) {
                         Write-Prelude_Log "    - Action: file not found at $EntryPath" -Severity Debug
                         $Content = "Error: file not found at path '$($Entry.path)'"
                     }
@@ -619,6 +626,15 @@
                 if ($WorkflowPath -and -not [IO.Path]::IsPathRooted($SourcePath)) {
                     $Relative   = $SourcePath -replace '\\', '/' -replace '^\./', ''
                     $SourcePath = Join-Path $WorkflowPath $Relative
+                }
+
+                # Reject paths that escape the workflow directory via traversal (e.g. ../../sensitive)
+                if ($WorkflowPath) {
+                    $CanonicalSource = [System.IO.Path]::GetFullPath($SourcePath)
+                    $WorkflowPrefix  = [System.IO.Path]::GetFullPath($WorkflowPath).TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
+                    if (-not $CanonicalSource.StartsWith($WorkflowPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+                        throw "Source path '$($FieldDef.source.path)' resolves outside the workflow directory"
+                    }
                 }
 
                 Write-Prelude_Log "    - Source path: $SourcePath" -Severity Debug
