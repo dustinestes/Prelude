@@ -16,7 +16,7 @@ try {
 #Region
 
     # Framework version - updated automatically on release via CI
-    $PreludeVersion             = "0.0.0"
+    $PreludeVersion             = "1.0.0"
 
     # Metadata — captured before any I/O so the timestamp reflects true script start
     $Meta_Start                 = (Get-Date).ToUniversalTime()
