@@ -111,6 +111,52 @@ chore: remove unused validation helpers
 
 ---
 
+## Release Process
+
+Releases are built with `.prelude/tools/Build-Release.ps1`. The script reads the version from `prelude.ps1`, copies runtime artifacts into a staging area, and produces a versioned ZIP ready for distribution.
+
+**Runtime artifacts included in every release:**
+- `prelude.ps1`
+- `modules/`
+- `ui/`
+- `bin/`
+- `LICENSE`
+- `README.md`
+- All workflow directories (or a single caller-specified workflow)
+
+**Development-only artifacts excluded from releases:**
+- `.prelude/` (branding, tooling, audits, docs)
+- `CONTRIBUTING.md`
+
+### Running the build script
+
+```powershell
+# Package all workflows including templates (default — omit -WorkflowPath)
+.prelude/tools/Build-Release.ps1
+
+# Package a specific workflow
+.prelude/tools/Build-Release.ps1 -WorkflowPath workflows/Get-ChromiumPortable
+
+# Preview what would be staged (no files written)
+.prelude/tools/Build-Release.ps1 -WhatIf
+```
+
+Output is written to `.temp/` by default (`-OutputPath` overrides this):
+
+```
+.temp/Prelude-v1.0.0.zip
+.temp/Prelude-v1.0.0-Get-ChromiumPortable.zip
+```
+
+### Cutting a release
+
+1. Bump `$PreludeVersion` in `prelude.ps1` and update the version footer in `README.md` and `CONTRIBUTING.md`.
+2. Run the full local validation suite (PSScriptAnalyzer, Pester, JSON schema) — all three must pass.
+3. Merge the version bump to `main` via a PR.
+4. Create a GitHub Release tagged `v<version>` and attach the ZIP produced by `Build-Release.ps1 -All`.
+
+---
+
 ## Attribution Requirement
 
 Per the project license, any derivative work or fork that is publicly distributed must retain the footer attribution intact. Contributions to this repo are made under the same license terms. By submitting a pull request, you agree that your contribution may be distributed under the project's MIT + Attribution license.
