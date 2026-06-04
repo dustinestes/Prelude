@@ -8,11 +8,11 @@ name: JSON Schema Validation
       - '.prelude/docs/schema/*.json'
       - '.github/workflows/json-schema.yml'
   pull_request:
-    branches: [main]
     paths:
       - 'workflows/**/*.json'
       - '.prelude/docs/schema/*.json'
       - '.github/workflows/json-schema.yml'
+  workflow_dispatch:
 
 jobs:
   validate:
