@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prelude — Interactive Examples</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root[data-theme="dark"] {
+    --bg-app:              #111111;
+    --bg-sidebar:          #0d0d0d;
+    --bg-titlebar:         #0a0a0a;
+    --bg-input:            #0d0d0d;
+    --bg-step-active:      #1a1a1a;
+    --bg-overlay:          rgba(0,0,0,0.85);
+    --border:              #1e1e1e;
+    --border-input:        #2a2a2a;
+    --border-input-focus:  #555555;
+    --text-primary:        #e0e0e0;
+    --text-secondary:      #888888;
+    --text-muted:          #444444;
+    --text-dim:            #333333;
+    --accent-line:         #e0e0e0;
+    --rule:                #2a2a2a;
+    --step-active-border:  #e0e0e0;
+    --btn-bg:              #e0e0e0;
+    --btn-text:            #111111;
+    --btn-hover:           #f0f0f0;
+    --btn-cancel-text:     #555555;
+    --btn-cancel-hover:    #e0e0e0;
+    --btn-nav-border:      #333333;
+    --btn-nav-text:        #888888;
+    --btn-nav-hover-bg:    #1a1a1a;
+    --btn-nav-hover-text:  #e0e0e0;
+    --status-ok:           #22c55e;
+    --status-warn:         #f59e0b;
+    --status-idle:         #333333;
+    --tag-bg:              #1a1a1a;
+    --tag-border:          #2a2a2a;
+    --tag-text:            #555555;
+    --event-bg:            #0f1a0f;
+    --event-border:        #1a3a1a;
+    --event-text:          #22c55e;
+    --output-bg:           #0d0d0d;
+    --output-border:       #1e1e1e;
+    --output-key:          #888888;
+    --output-value:        #e0e0e0;
+    --switcher-bg:         #1a1a1a;
+    --switcher-border:     #2a2a2a;
+    --switcher-text:       #888888;
+    --switcher-active-bg:  #2a2a2a;
+    --switcher-active-text:#e0e0e0;
+    --desktop-bg:          #0f0f1a;
+    --desktop-label:       #444466;
+    --multiselect-sel:     #1a2a1a;
+  }
+
+  :root[data-theme="light"] {
+    --bg-app:              #f5f5f5;
+    --bg-sidebar:          #efefef;
+    --bg-titlebar:         #e8e8e8;
+    --bg-input:            #ffffff;
+    --bg-step-active:      #e4e4e4;
+    --bg-overlay:          rgba(255,255,255,0.92);
+    --border:              #dedede;
+    --border-input:        #d0d0d0;
+    --border-input-focus:  #999999;
+    --text-primary:        #111111;
+    --text-secondary:      #666666;
+    --text-muted:          #aaaaaa;
+    --text-dim:            #cccccc;
+    --accent-line:         #111111;
+    --rule:                #dddddd;
+    --step-active-border:  #111111;
+    --btn-bg:              #111111;
+    --btn-text:            #f5f5f5;
+    --btn-hover:           #2a2a2a;
+    --btn-cancel-text:     #aaaaaa;
+    --btn-cancel-hover:    #333333;
+    --btn-nav-border:      #d0d0d0;
+    --btn-nav-text:        #999999;
+    --btn-nav-hover-bg:    #e8e8e8;
+    --btn-nav-hover-text:  #333333;
+    --status-ok:           #16a34a;
+    --status-warn:         #d97706;
+    --status-idle:         #cccccc;
+    --tag-bg:              #eeeeee;
+    --tag-border:          #dddddd;
+    --tag-text:            #aaaaaa;
+    --event-bg:            #f0fff0;
+    --event-border:        #b8e8b8;
+    --event-text:          #16a34a;
+    --output-bg:           #ffffff;
+    --output-border:       #dedede;
+    --output-key:          #999999;
+    --output-value:        #111111;
+    --switcher-bg:         #e8e8e8;
+    --switcher-border:     #d8d8d8;
+    --switcher-text:       #999999;
+    --switcher-active-bg:  #ffffff;
+    --switcher-active-text:#111111;
+    --desktop-bg:          #d8d8d8;
+    --desktop-label:       #aaaaaa;
+    --multiselect-sel:     #e0f0e0;
+  }
+
+  body {
+    background: var(--desktop-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding: 2rem;
+    gap: 1.25rem;
+    font-family: 'Courier New', Courier, monospace;
+    transition: background 0.2s;
+  }
+
+  /* ── Top controls ──────────────────────────────────────────────── */
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .desktop-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--desktop-label);
+  }
+
+  .theme-switcher {
+    display: flex;
+    background: var(--switcher-bg);
+    border: 1px solid var(--switcher-border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .theme-btn {
+    padding: 5px 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--switcher-text);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .theme-btn.active {
+    background: var(--switcher-active-bg);
+    color: var(--switcher-active-text);
+  }
+
+  /* ── Window frame ──────────────────────────────────────────────── */
+
+  .window {
+    width: 800px;
+    height: 600px;
+    background: var(--bg-app);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: background 0.2s, border-color 0.2s;
+    position: relative;
+  }
+
+  .titlebar {
+    height: 32px;
+    background: var(--bg-titlebar);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .titlebar-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border-input);
+  }
+
+  .titlebar-text {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    margin-left: 8px;
+  }
+
+  .body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ── Sidebar ────────────────────────────────────────────────────── */
+
+  .sidebar {
+    width: 200px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 22px 18px;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .brand-mark { display: flex; flex-direction: column; margin-bottom: 28px; }
+  .brand-top  { display: flex; align-items: center; margin-bottom: 2px; }
+
+  .brand-accent {
+    height: 3px;
+    width: 34px;
+    background: var(--accent-line);
+    border-radius: 2px;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .brand-rule  { flex: 1; height: 1px; background: var(--rule); }
+
+  .brand-name {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text-primary);
+    letter-spacing: 3px;
+    line-height: 1.2;
+  }
+
+  .brand-bottom {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    margin-top: 3px;
+  }
+
+  .brand-short-rule { width: 32px; height: 1px; background: var(--rule); }
+
+  .brand-sub {
+    font-size: 8px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+  }
+
+  .workflow-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .workflow-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 16px;
+  }
+
+  .workflow-item {
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 5px 8px;
+    border-radius: 3px;
+    border-left: 2px solid transparent;
+    letter-spacing: 1px;
+    transition: color 0.2s;
+    cursor: default;
+  }
+
+  .workflow-item.active {
+    color: var(--text-primary);
+    background: var(--bg-step-active);
+    border-left-color: var(--step-active-border);
+  }
+
+  .workflow-item.done {
+    color: var(--text-secondary);
+  }
+
+  .sidebar-status {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .status-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  /* ── Main content ───────────────────────────────────────────────── */
+
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 32px 20px;
+    overflow: hidden;
+  }
+
+  .main-header { margin-bottom: 14px; }
+
+  .main-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+  }
+
+  .main-desc {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .rule { height: 1px; background: var(--border); margin-bottom: 18px; }
+
+  .field-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+
+  /* ── Fields ─────────────────────────────────────────────────────── */
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+
+  .field-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .field-tag {
+    font-size: 8px;
+    letter-spacing: 1px;
+    color: var(--tag-text);
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    border-radius: 2px;
+    padding: 1px 5px;
+  }
+
+  .field-input, .field-select, .field-multiselect {
+    height: 34px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-input);
+    border-radius: 3px;
+    padding: 0 11px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--text-primary);
+    outline: none;
+    width: 100%;
+    transition: border-color 0.15s, background 0.2s;
+  }
+
+  .field-input:focus, .field-select:focus, .field-multiselect:focus {
+    border-color: var(--border-input-focus);
+  }
+
+  .field-input::placeholder { color: var(--text-dim); }
+  .field-input.error        { border-color: #ef4444; }
+
+  .field-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666666' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    cursor: pointer;
+    padding-right: 30px;
+  }
+
+  .field-multiselect {
+    height: auto;
+    padding: 4px 6px;
+    min-height: 70px;
+  }
+
+  .field-multiselect option:checked {
+    background: var(--multiselect-sel);
+  }
+
+  .field-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 8px 0;
+  }
+
+  .field-checkbox input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+    accent-color: var(--accent-line);
+    flex-shrink: 0;
+  }
+
+  .field-checkbox-label {
+    font-size: 12px;
+    color: var(--text-primary);
+  }
+
+  .field-hint {
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .field-error {
+    font-size: 9px;
+    color: #ef4444;
+    letter-spacing: 1px;
+    display: none;
+  }
+
+  .field-error.visible { display: block; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  /* ── Event callout ──────────────────────────────────────────────── */
+
+  .event-callout {
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--event-text);
+    background: var(--event-bg);
+    border: 1px solid var(--event-border);
+    border-radius: 3px;
+    padding: 4px 10px;
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .event-callout.visible { display: flex; }
+
+  .event-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--event-text);
+    flex-shrink: 0;
+  }
+
+  /* ── Footer ─────────────────────────────────────────────────────── */
+
+  .footer {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .footer-meta {
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .footer-actions { display: flex; align-items: center; gap: 8px; }
+
+  .btn-primary {
+    height: 34px;
+    padding: 0 22px;
+    background: var(--btn-bg);
+    border: none;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--btn-text);
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-primary:hover  { background: var(--btn-hover); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-nav {
+    height: 34px;
+    padding: 0 16px;
+    background: transparent;
+    border: 1px solid var(--btn-nav-border);
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: var(--btn-nav-text);
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .btn-nav:hover {
+    background: var(--btn-nav-hover-bg);
+    color: var(--btn-nav-hover-text);
+    border-color: var(--border-input-focus);
+  }
+
+  .btn-nav[hidden] { display: none; }
+
+  /* ── Output overlay ─────────────────────────────────────────────── */
+
+  .output-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--bg-overlay);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    display: none;
+  }
+
+  .output-overlay.visible { display: flex; }
+
+  .output-panel {
+    width: 520px;
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .output-header {
+    background: var(--bg-titlebar);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .output-title {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+  }
+
+  .output-close {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-muted);
+    padding: 0 2px;
+    line-height: 1;
+    transition: color 0.15s;
+  }
+
+  .output-close:hover { color: var(--text-primary); }
+
+  .output-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 360px;
+    overflow-y: auto;
+    background: var(--output-bg);
+  }
+
+  .output-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0;
+    font-size: 11px;
+    line-height: 1.8;
+  }
+
+  .output-key {
+    color: var(--output-key);
+    min-width: 160px;
+    flex-shrink: 0;
+  }
+
+  .output-eq { color: var(--text-dim); margin: 0 8px; }
+
+  .output-val { color: var(--output-value); word-break: break-all; }
+
+  .output-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <div class="desktop-label">800 × 600 — INTERACTIVE EXAMPLE</div>
+  <div class="theme-switcher">
+    <button class="theme-btn active" id="btn-dark"  onclick="setTheme('dark')">DARK</button>
+    <button class="theme-btn"        id="btn-light" onclick="setTheme('light')">LIGHT</button>
+  </div>
+</div>
+
+<div class="window">
+
+  <!-- Title bar -->
+  <div class="titlebar">
+    <div class="titlebar-dot"></div>
+    <div class="titlebar-dot"></div>
+    <div class="titlebar-dot"></div>
+    <div class="titlebar-text">PRELUDE — DEVICE PROVISIONING</div>
+  </div>
+
+  <!-- App body -->
+  <div class="body">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="brand-mark">
+        <div class="brand-top">
+          <div class="brand-accent"></div>
+          <div class="brand-rule"></div>
+        </div>
+        <div class="brand-name">PRELUDE</div>
+        <div class="brand-bottom">
+          <div class="brand-short-rule"></div>
+          <div class="brand-sub">automation config</div>
+        </div>
+      </div>
+
+      <div class="workflow-label">WORKFLOW</div>
+      <div class="workflow-list" id="step-list"></div>
+
+      <div class="sidebar-status">
+        <div class="status-item">
+          <div class="status-dot" style="background:var(--status-ok)"></div>
+          <div class="status-label">NETWORK OK</div>
+        </div>
+        <div class="status-item">
+          <div class="status-dot" style="background:var(--status-ok)"></div>
+          <div class="status-label">MECM READY</div>
+        </div>
+        <div class="status-item">
+          <div class="status-dot" id="input-dot" style="background:var(--status-warn)"></div>
+          <div class="status-label" id="input-label">AWAITING INPUT</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+      <div class="main-header">
+        <div class="main-title" id="step-title"></div>
+        <div class="main-desc"  id="step-desc"></div>
+      </div>
+      <div class="rule"></div>
+
+      <div class="field-group" id="field-group"></div>
+
+      <div class="footer">
+        <div class="footer-meta">v1.0.0 · prelude</div>
+        <div class="footer-actions">
+          <button class="btn-nav" id="btn-back"   onclick="prevStep()">BACK</button>
+          <button class="btn-nav" id="btn-next"   onclick="nextStep()">NEXT</button>
+          <button class="btn-primary" id="btn-submit" onclick="submitForm()">SUBMIT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Output overlay -->
+  <div class="output-overlay" id="output-overlay">
+    <div class="output-panel">
+      <div class="output-header">
+        <div class="output-title">RESOLVED FIELD VALUES</div>
+        <button class="output-close" onclick="closeOutput()">&#x2715;</button>
+      </div>
+      <div class="output-body" id="output-body"></div>
+      <div class="output-footer">
+        <button class="btn-nav" onclick="closeOutput()">BACK</button>
+        <button class="btn-primary" onclick="resetForm()">START OVER</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ── Form definition ────────────────────────────────────────────────────────
+
+  var STEPS = [
+    {
+      id:     'requestor',
+      title:  'Requestor',
+      desc:   'Who is requesting this device?',
+      fields: [
+        { id: 'FullName',       type: 'text',    label: 'FULL NAME',       width: 'half',
+          placeholder: 'Jane Smith', required: true, maxlength: 64 },
+        { id: 'Department',     type: 'select',  label: 'DEPARTMENT',      width: 'half',
+          placeholder: 'Select a department...', required: true,
+          options: ['Engineering','Finance','Human Resources','IT Operations','Legal','Marketing','Operations','Sales'] },
+        { id: 'ManagerName',    type: 'text',    label: 'MANAGER NAME',    width: 'half',
+          placeholder: 'John Doe', required: true, maxlength: 64 },
+        { id: 'OfficeLocation', type: 'select',  label: 'OFFICE LOCATION', width: 'half',
+          placeholder: 'Select a location...', required: true,
+          options: ['Austin — HQ','Chicago — Regional','Denver — Regional','New York — Regional','Remote'] }
+      ]
+    },
+    {
+      id:     'device',
+      title:  'Device',
+      desc:   'Specify the device and software configuration.',
+      fields: [
+        { id: 'ComputerName',    type: 'text',        label: 'COMPUTER NAME', width: 'half',
+          placeholder: 'WKS-CORP-0042', required: true, maxlength: 15,
+          hint: 'Format: PREFIX-DEPT-####  ·  3–15 characters, letters and hyphens only.',
+          pattern: '^[a-zA-Z][a-zA-Z0-9-]{2,14}$' },
+        { id: 'DeviceType',      type: 'select',      label: 'DEVICE TYPE',   width: 'half',
+          placeholder: 'Select a type...', required: true,
+          options: ['Desktop','Laptop','Workstation'],
+          event: 'filterDependent:PrimaryRole' },
+        { id: 'PrimaryRole',     type: 'select',      label: 'PRIMARY ROLE',  width: 'full',
+          placeholder: 'Select a role...', required: true,
+          tag: 'dependent',
+          optionMap: {
+            '':            ['Developer Workstation','General Office','Kiosk / Shared','Lab / Testing','Executive'],
+            'Desktop':     ['General Office','Kiosk / Shared','Lab / Testing'],
+            'Laptop':      ['Developer Workstation','General Office','Executive'],
+            'Workstation': ['Developer Workstation','Lab / Testing','Executive']
+          }
+        },
+        { id: 'SoftwarePackages', type: 'multiselect', label: 'SOFTWARE PACKAGES', width: 'full',
+          hint: 'Hold Ctrl / Cmd to select multiple.',
+          options: ['Microsoft 365','Adobe Creative Cloud','Developer Tools','VPN Client','Endpoint Security','IT Management Agent'] }
+      ]
+    },
+    {
+      id:     'network',
+      title:  'Network',
+      desc:   'Configure network placement and access.',
+      fields: [
+        { id: 'NetworkSite',  type: 'select',   label: 'NETWORK SITE',  width: 'half',
+          placeholder: 'Select a site...', required: true,
+          options: ['Austin','Chicago','Denver','New York','Remote — VPN Only'] },
+        { id: 'AdminAccess',  type: 'checkbox', label: 'ADMIN ACCESS',  width: 'half',
+          checkboxLabel: 'Grant local administrator access', default: false },
+        { id: 'Notes',        type: 'text',     label: 'NOTES',         width: 'full',
+          placeholder: 'Any special configuration requirements...', maxlength: 256 }
+      ]
+    }
+  ];
+
+  // ── State ──────────────────────────────────────────────────────────────────
+
+  var currentStep = 0;
+  var values = {};   // fieldId → value
+  var errors = {};   // fieldId → message
+
+  // ── Init ───────────────────────────────────────────────────────────────────
+
+  buildStepList();
+  renderStep(currentStep);
+
+  // ── Step list ──────────────────────────────────────────────────────────────
+
+  function buildStepList() {
+    var list = document.getElementById('step-list');
+    list.innerHTML = '';
+    STEPS.forEach(function (step, i) {
+      var el = document.createElement('div');
+      el.className = 'workflow-item';
+      el.id = 'step-item-' + i;
+      el.textContent = pad(i + 1) + '  ' + step.title.toLowerCase();
+      list.appendChild(el);
+    });
+  }
+
+  function updateStepList() {
+    STEPS.forEach(function (_, i) {
+      var el = document.getElementById('step-item-' + i);
+      el.className = 'workflow-item' +
+        (i === currentStep ? ' active' : i < currentStep ? ' done' : '');
+    });
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  // ── Render step ────────────────────────────────────────────────────────────
+
+  function renderStep(idx) {
+    var step = STEPS[idx];
+    document.getElementById('step-title').textContent = step.title;
+    document.getElementById('step-desc').textContent  = step.desc;
+
+    var group = document.getElementById('field-group');
+    group.innerHTML = '';
+
+    var row = null;
+
+    step.fields.forEach(function (field) {
+      if (field.width === 'half') {
+        if (!row) {
+          row = document.createElement('div');
+          row.className = 'two-col';
+          group.appendChild(row);
+        }
+        row.appendChild(buildField(field));
+        if (row.children.length === 2) { row = null; }
+      } else {
+        row = null;
+        group.appendChild(buildField(field));
+      }
+    });
+
+    updateStepList();
+    updateButtons();
+  }
+
+  function buildField(field) {
+    var wrap = document.createElement('div');
+    wrap.className = 'field';
+    wrap.id = 'wrap-' + field.id;
+
+    // Label
+    var label = document.createElement('div');
+    label.className = 'field-label';
+    label.textContent = field.label;
+    if (field.tag) {
+      var tag = document.createElement('span');
+      tag.className = 'field-tag';
+      tag.textContent = field.tag.toUpperCase();
+      label.appendChild(tag);
+    }
+    wrap.appendChild(label);
+
+    // Input element
+    var input;
+
+    if (field.type === 'text') {
+      input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'field-input';
+      input.id = field.id;
+      if (field.placeholder) { input.placeholder = field.placeholder; }
+      if (field.maxlength)   { input.maxLength = field.maxlength; }
+      input.value = values[field.id] || '';
+      input.addEventListener('input', function () {
+        values[field.id] = input.value;
+        clearError(field.id);
+        updateStatusDot();
+      });
+
+    } else if (field.type === 'select') {
+      input = document.createElement('select');
+      input.className = 'field-select';
+      input.id = field.id;
+
+      var opts = field.optionMap
+        ? (field.optionMap[values['DeviceType'] || ''] || field.optionMap[''])
+        : field.options;
+
+      var blank = document.createElement('option');
+      blank.value = '';
+      blank.disabled = true;
+      blank.selected = true;
+      blank.textContent = field.placeholder || 'Select...';
+      input.appendChild(blank);
+
+      opts.forEach(function (o) {
+        var opt = document.createElement('option');
+        opt.value = o;
+        opt.textContent = o;
+        if (values[field.id] === o) { opt.selected = true; }
+        input.appendChild(opt);
+      });
+
+      input.addEventListener('change', function () {
+        values[field.id] = input.value;
+        clearError(field.id);
+        updateStatusDot();
+        if (field.event && field.event.startsWith('filterDependent:')) {
+          var target = field.event.split(':')[1];
+          updateDependent(target, input.value);
+        }
+      });
+
+    } else if (field.type === 'multiselect') {
+      input = document.createElement('select');
+      input.className = 'field-multiselect';
+      input.id = field.id;
+      input.multiple = true;
+      field.options.forEach(function (o) {
+        var opt = document.createElement('option');
+        opt.value = o;
+        opt.textContent = o;
+        var saved = values[field.id] || [];
+        if (saved.indexOf(o) !== -1) { opt.selected = true; }
+        input.appendChild(opt);
+      });
+      input.addEventListener('change', function () {
+        values[field.id] = Array.from(input.selectedOptions).map(function (o) { return o.value; });
+        updateStatusDot();
+      });
+
+    } else if (field.type === 'checkbox') {
+      var checkWrap = document.createElement('label');
+      checkWrap.className = 'field-checkbox';
+      input = document.createElement('input');
+      input.type = 'checkbox';
+      input.id = field.id;
+      input.checked = values[field.id] !== undefined ? values[field.id] : (field.default || false);
+      input.addEventListener('change', function () {
+        values[field.id] = input.checked;
+        updateStatusDot();
+      });
+      var checkLabel = document.createElement('span');
+      checkLabel.className = 'field-checkbox-label';
+      checkLabel.textContent = field.checkboxLabel || field.label;
+      checkWrap.appendChild(input);
+      checkWrap.appendChild(checkLabel);
+      wrap.appendChild(checkWrap);
+      if (field.hint) {
+        var hint = document.createElement('div');
+        hint.className = 'field-hint';
+        hint.textContent = field.hint;
+        wrap.appendChild(hint);
+      }
+      return wrap;
+    }
+
+    wrap.appendChild(input);
+
+    // Event callout (shown when a dependent field updates)
+    if (field.event) {
+      var callout = document.createElement('div');
+      callout.className = 'event-callout';
+      callout.id = 'callout-' + field.id;
+      var dot = document.createElement('div');
+      dot.className = 'event-dot';
+      callout.appendChild(dot);
+      callout.appendChild(document.createTextNode('FIELD EVENT — FilterDependent triggered'));
+      wrap.appendChild(callout);
+    }
+
+    if (field.hint) {
+      var hintEl = document.createElement('div');
+      hintEl.className = 'field-hint';
+      hintEl.textContent = field.hint;
+      wrap.appendChild(hintEl);
+    }
+
+    var errEl = document.createElement('div');
+    errEl.className = 'field-error';
+    errEl.id = 'err-' + field.id;
+    wrap.appendChild(errEl);
+
+    return wrap;
+  }
+
+  // ── Dependent select ───────────────────────────────────────────────────────
+
+  function updateDependent(targetId, parentValue) {
+    var targetField = findField(targetId);
+    if (!targetField || !targetField.optionMap) { return; }
+
+    var select = document.getElementById(targetId);
+    if (!select) { return; }
+
+    var opts = targetField.optionMap[parentValue] || targetField.optionMap[''];
+    var current = values[targetId];
+
+    while (select.options.length > 1) { select.remove(1); }
+
+    opts.forEach(function (o) {
+      var opt = document.createElement('option');
+      opt.value = o;
+      opt.textContent = o;
+      select.appendChild(opt);
+    });
+
+    if (opts.indexOf(current) === -1) {
+      select.selectedIndex = 0;
+      values[targetId] = '';
+    } else {
+      select.value = current;
+    }
+
+    // Flash callout on the parent field
+    var parentField = findFieldWithEvent('filterDependent:' + targetId);
+    if (parentField) {
+      var callout = document.getElementById('callout-' + parentField.id);
+      if (callout) {
+        callout.classList.add('visible');
+        clearTimeout(callout._timer);
+        callout._timer = setTimeout(function () {
+          callout.classList.remove('visible');
+        }, 2500);
+      }
+    }
+  }
+
+  function findField(id) {
+    for (var s = 0; s < STEPS.length; s++) {
+      for (var f = 0; f < STEPS[s].fields.length; f++) {
+        if (STEPS[s].fields[f].id === id) { return STEPS[s].fields[f]; }
+      }
+    }
+    return null;
+  }
+
+  function findFieldWithEvent(evt) {
+    for (var s = 0; s < STEPS.length; s++) {
+      for (var f = 0; f < STEPS[s].fields.length; f++) {
+        if (STEPS[s].fields[f].event === evt) { return STEPS[s].fields[f]; }
+      }
+    }
+    return null;
+  }
+
+  // ── Validation ─────────────────────────────────────────────────────────────
+
+  function validateStep(idx) {
+    var step = STEPS[idx];
+    var ok = true;
+    step.fields.forEach(function (field) {
+      var val = values[field.id];
+      if (field.required) {
+        var missing = val === undefined || val === '' || val === null ||
+                      (Array.isArray(val) && val.length === 0);
+        if (missing) {
+          showError(field.id, 'Required');
+          ok = false;
+          return;
+        }
+      }
+      if (field.pattern && val) {
+        if (!new RegExp(field.pattern).test(val)) {
+          showError(field.id, 'Invalid format');
+          ok = false;
+          return;
+        }
+      }
+      clearError(field.id);
+    });
+    return ok;
+  }
+
+  function showError(id, msg) {
+    var el = document.getElementById('err-' + id);
+    var input = document.getElementById(id);
+    if (el)    { el.textContent = msg; el.classList.add('visible'); }
+    if (input) { input.classList.add('error'); }
+  }
+
+  function clearError(id) {
+    var el = document.getElementById('err-' + id);
+    var input = document.getElementById(id);
+    if (el)    { el.classList.remove('visible'); }
+    if (input) { input.classList.remove('error'); }
+  }
+
+  // ── Navigation ─────────────────────────────────────────────────────────────
+
+  function nextStep() {
+    if (!validateStep(currentStep)) { return; }
+    if (currentStep < STEPS.length - 1) {
+      currentStep++;
+      renderStep(currentStep);
+    }
+  }
+
+  function prevStep() {
+    if (currentStep > 0) {
+      currentStep--;
+      renderStep(currentStep);
+    }
+  }
+
+  function updateButtons() {
+    document.getElementById('btn-back').hidden   = currentStep === 0;
+    document.getElementById('btn-next').hidden   = currentStep === STEPS.length - 1;
+    document.getElementById('btn-submit').hidden = currentStep !== STEPS.length - 1;
+  }
+
+  // ── Submit / Output ────────────────────────────────────────────────────────
+
+  function submitForm() {
+    if (!validateStep(currentStep)) { return; }
+
+    var body = document.getElementById('output-body');
+    body.innerHTML = '';
+
+    STEPS.forEach(function (step) {
+      step.fields.forEach(function (field) {
+        var val = values[field.id];
+        if (val === undefined || val === '') { val = '(empty)'; }
+        if (Array.isArray(val))             { val = val.length ? val.join(', ') : '(none selected)'; }
+        if (val === true)                   { val = 'True'; }
+        if (val === false)                  { val = 'False'; }
+
+        var row = document.createElement('div');
+        row.className = 'output-row';
+
+        var key = document.createElement('span');
+        key.className = 'output-key';
+        key.textContent = field.id;
+
+        var eq = document.createElement('span');
+        eq.className = 'output-eq';
+        eq.textContent = '=';
+
+        var v = document.createElement('span');
+        v.className = 'output-val';
+        v.textContent = String(val);
+
+        row.appendChild(key);
+        row.appendChild(eq);
+        row.appendChild(v);
+        body.appendChild(row);
+      });
+    });
+
+    document.getElementById('input-dot').style.background   = 'var(--status-ok)';
+    document.getElementById('input-label').textContent      = 'INPUT COMPLETE';
+    document.getElementById('output-overlay').classList.add('visible');
+  }
+
+  function closeOutput() {
+    document.getElementById('output-overlay').classList.remove('visible');
+  }
+
+  function resetForm() {
+    values = {};
+    errors = {};
+    currentStep = 0;
+    document.getElementById('output-overlay').classList.remove('visible');
+    document.getElementById('input-dot').style.background  = 'var(--status-warn)';
+    document.getElementById('input-label').textContent     = 'AWAITING INPUT';
+    renderStep(0);
+  }
+
+  // ── Status dot ─────────────────────────────────────────────────────────────
+
+  function updateStatusDot() {
+    var hasAny = Object.keys(values).some(function (k) {
+      var v = values[k];
+      return v !== '' && v !== null && v !== undefined &&
+             !(Array.isArray(v) && v.length === 0);
+    });
+    if (hasAny) {
+      document.getElementById('input-dot').style.background  = 'var(--status-warn)';
+      document.getElementById('input-label').textContent     = 'AWAITING INPUT';
+    }
+  }
+
+  // ── Theme ──────────────────────────────────────────────────────────────────
+
+  window.setTheme = function (theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('btn-dark').classList.toggle('active',  theme === 'dark');
+    document.getElementById('btn-light').classList.toggle('active', theme === 'light');
+  };
+
+  // ── Expose nav for inline onclick ─────────────────────────────────────────
+  window.nextStep    = nextStep;
+  window.prevStep    = prevStep;
+  window.submitForm  = submitForm;
+  window.closeOutput = closeOutput;
+  window.resetForm   = resetForm;
+
+}());
+</script>
+</body>
+</html>
